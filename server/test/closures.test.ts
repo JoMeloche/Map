@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { roadKeys } from "../src/closures/match.ts";
 import { parseMontreal } from "../src/closures/montreal.ts";
+import { inPeriods, parseOttawa } from "../src/closures/ottawa.ts";
 import { parseOntario } from "../src/closures/ontario511.ts";
 import { parseWarnings, parseWorks, severity } from "../src/closures/quebec511.ts";
 import { ClosureStore } from "../src/closures/store.ts";
@@ -135,6 +136,55 @@ test("reads Ontario events, and doesn't trust a repeating closure", () => {
   assert.equal(parseOntario([base], NOW)[0]!.properties.severity, "closed");
   assert.equal(parseOntario([base], NOW)[0]!.properties.direction, "E");
   assert.equal(parseOntario([{ ...base, Recurrence: "Nightly" }], NOW)[0]!.properties.severity, "partial");
+});
+
+const ottawaEvent = (properties: object, geometry: object = { type: "MultiLineString", coordinates: [[[-75.72, 45.39], [-75.73, 45.38]]] }) => ({
+  type: "Feature",
+  geometry,
+  properties: {
+    id: 30401,
+    status: "ACTIVE",
+    eventType: "CONSTRUCTION",
+    closureType: "ROAD_CLOSED",
+    mainStreet: "Byron",
+    headline: "(LRT) Byron W/B between Compton and Richardson",
+    message: "Closed for construction.",
+    updated: "2026-12-09 08:00:00",
+    schedule: [{ startDateTime: "2026-12-09T06:00", endDateTime: "2027-09-01T00:00" }],
+    ...properties,
+  },
+});
+
+test("reads Ottawa's events", () => {
+  const read = (properties: object) =>
+    parseOttawa({ features: [ottawaEvent(properties)] }, NOW)[0]!.properties;
+  const street = read({});
+  assert.deepEqual(
+    [street.id, street.severity, street.cause, street.road, street.direction],
+    ["ottawa:30401", "closed", "construction", "Byron", "W"],
+  );
+  assert.equal(street.starts_at, "2026-12-09T11:00:00Z");
+  assert.equal(street.ends_at, "2027-09-01T04:00:00Z");
+  assert.equal(read({ closureType: "LANES_CLOSED" }).severity, "partial");
+  assert.equal(read({ headline: "174 E/B Off-ramp at Blair", mainStreet: "174 E/B Off-ramp" }).severity, "partial");
+  assert.equal(read({ headline: "Bank between Riverside W/B and Collins" }).direction, "unknown");
+  assert.equal(read({ direction: "Eastbound", headline: "Highway 417 Eastbound" }).direction, "E");
+  assert.equal(read({ schedule: undefined }).severity, "closed");
+  // Noon is inside the first hours and outside the second.
+  assert.equal(read({ message: "Closed, December 9 to 24 between 9:00am and 3:00pm." }).severity, "closed");
+  assert.equal(read({ message: "Night closure between 8:00pm and 5:00am." }).severity, "info");
+  assert.equal(parseOttawa({ features: [ottawaEvent({}, { type: "MultiLineString", coordinates: [] })] }, NOW).length, 0);
+  assert.throws(() => parseOttawa({ error: "down" }, NOW));
+});
+
+test("follows the days and hours of an Ottawa event", () => {
+  const nightly = [{ startDateTime: "2026-12-21T00:00", endDateTime: "2026-12-31T00:00", days: [2], hours: "20000500" }];
+  const at = (iso: string) => inPeriods(nightly, new Date(iso));
+  assert.equal(at("2026-12-22T17:00:00Z"), false); // Tuesday noon
+  assert.equal(at("2026-12-23T02:00:00Z"), true); // Tuesday 9 pm
+  assert.equal(at("2026-12-23T09:00:00Z"), true); // Wednesday 4 am, still Tuesday's night
+  assert.equal(at("2026-12-24T02:00:00Z"), false); // Wednesday 9 pm
+  assert.equal(inPeriods([{ startDateTime: "2026-12-23T00:00" }], NOW), false);
 });
 
 test("compares road names across languages and feeds", () => {
