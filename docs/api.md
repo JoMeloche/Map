@@ -22,7 +22,7 @@ Conventions
 `200` when the server is up. Each part is `ok`, `degraded` or `down`.
 
 ```json
-{"status": "ok", "parts": {"routing": "ok", "search": "ok", "basemap": "ok", "places": "ok", "closures": "ok"}}
+{"status": "ok", "parts": {"routing": "ok", "search": "ok", "basemap": "ok", "places": "ok", "closures": "ok", "cameras": "ok"}}
 ```
 
 ## `POST /api/route`
@@ -171,6 +171,62 @@ The geometry is a `Point`, `LineString` or `MultiLineString`. Text is in the pub
 can be French for an English user. A source's `status` is `ok`, `stale` (showing older data) or
 `disabled` (no API key, or no public feed, as for `gatineau`). Show each closure's source and age, because the publishers don't
 guarantee accuracy.
+
+## Speed and red-light cameras
+
+`POST /api/route` tells the client which cameras each route drives past, so the phone never has to ask
+about cameras near it. The server compares its own list with the route it has just worked out. Every
+route in the answer, alternatives included, has a `cameras` list, in driving order:
+
+```json
+{"distance": 541000.0, "geometry": "...", "legs": [], "cameras": [{
+  "id": "quebec:3",
+  "kind": "red_light",
+  "name": "Boulevard Décarie en direction nord, à l'intersection de la rue Paré",
+  "distance": 12430,
+  "location": [-73.65531, 45.49612]
+}]}
+```
+
+- `distance` is in metres from the start of the route. `location` is the point on the route's line.
+- `name` is the publisher's text, often French. Show it if there is room, but don't speak it.
+- The same `id` can appear twice when a route passes the same camera twice.
+- The list is empty for `bicycle` and `pedestrian`. Treat a missing list, from an older server, as empty,
+  and ignore a `kind` you don't know.
+
+| `kind` | Meaning | Alert, English | Alert, French |
+| --- | --- | --- | --- |
+| `red_light` | Red-light camera | Red-light camera ahead | Caméra de feu rouge devant |
+| `speed` | Fixed speed camera | Speed camera ahead | Radar photo devant |
+| `speed_and_red_light` | Both at one intersection | Speed and red-light camera ahead | Radar photo et caméra de feu rouge devant |
+| `mobile_speed` | Road where a movable speed camera is sometimes set up | Possible mobile speed camera ahead | Radar photo mobile possible |
+
+How to alert, the same on both phones:
+
+- Alert during turn-by-turn directions only, when the camera is ahead by 15 seconds at the current speed,
+  but never less than 200 m or more than 500 m.
+- Show the alert with the distance until the camera is passed, and speak its text once. Don't talk over a
+  turn instruction, and stay silent when voice is off.
+- When two cameras are due together, speak only the nearer one. After a new route, don't repeat an `id`
+  that was announced in the last 2 minutes.
+- Work out the distance on the phone from the trip's progress. Send nothing for it.
+- One "Camera alerts" setting turns all of this on or off. It is on by default and saved on the device.
+- Next to the setting, say that the list isn't complete.
+
+`GET /api/cameras` is the whole list as GeoJSON, with the same `sources` as `GET /api/closures` and an
+`ETag`. Alerts don't need it. Use it for the attributions on the "About the data" screen.
+
+What the list covers:
+
+| Source | Cameras |
+| --- | --- |
+| `quebec` | Every photo radar and red-light camera site that the province publishes. For a mobile one there is a single point for a stretch of road, so the alert comes near that point only |
+| `toronto` | Red-light cameras. The city doesn't say which approach is watched, so the alert comes on all of them |
+| `ottawa` | Red-light cameras |
+| `peel`, `york` | Red-light cameras on regional roads, on all approaches as in Toronto |
+
+Ontario ended municipal speed cameras on November 14, 2025, so there are no speed alerts there. Red-light
+cameras in the rest of Ontario are missing.
 
 ## `GET /map/style/{style}.json`
 
