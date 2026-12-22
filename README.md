@@ -104,9 +104,9 @@ now, the server looks for one that avoids it. If there is no way around, the app
 - **No live traffic.** Arrival times are estimates without it.
 - **Closures are incomplete.** Québec 511, Toronto, Ottawa and Montréal work. Ontario 511 is off until you add a key,
   and has only been tested with sample records. Montréal's live feed stopped answering in December 2026, so the app
-  reads the city's daily list of street work instead. It has no accidents, and it places each closure with a single
-  point. About a third of those points aren't on the closed street, so those closures are shown but routes don't avoid
-  them. Gatineau's city streets are missing, because no public feed was found.
+  reads the city's daily list of street work instead. It has no accidents. The city's
+  points are often off the closed street, so the server finds the block by its street names. When it can't, the
+  closure is shown but routes may not avoid it. Gatineau's city streets are missing, because no public feed was found.
 - **Closures can be missed.** The feeds can be wrong or late, and some describe a closure only in words. Follow the
   signs on the road.
 - **Only the recommended route is checked for closures**, not the alternatives.

@@ -1,4 +1,5 @@
 import type { Position } from "../geo.ts";
+import { findBlock, streetsNear } from "./block.ts";
 import { fetchJson, records, text } from "./fetch.ts";
 import { localToIso } from "./time.ts";
 import { inSchedule } from "./toronto.ts";
@@ -13,24 +14,44 @@ const IMPACTS = `${TABLE}a2bc8014-488c-495d-941b-e7ae1999d1bd`;
 // The list changes once a day, so it isn't downloaded again on every refresh. Working hours are
 // still checked each time.
 const KEEP_MS = 3600_000;
-let kept: { at: number; tables: [unknown, unknown] } | undefined;
 
-export const montreal: ClosureSource = {
-  id: "montreal",
-  name: "Ville de Montréal",
-  attribution: "Ville de Montréal, CC-BY 4.0",
-  url: "https://donnees.montreal.ca/dataset/info-travaux",
-  enabled: true,
-  load: async (now) => {
-    if (!kept || now.getTime() - kept.at >= KEEP_MS) {
-      kept = { at: now.getTime(), tables: await Promise.all([fetchJson(PERMITS), fetchJson(IMPACTS)]) };
-    }
-    return parseMontreal(...kept.tables, now);
-  },
-};
+/** Reads the list, and places each closed street on the routing engine's map. */
+export function montreal(valhallaUrl: string): ClosureSource {
+  let kept: { at: number; tables: [unknown, unknown]; blocks: Blocks } | undefined;
+  return {
+    id: "montreal",
+    name: "Ville de Montréal",
+    attribution: "Ville de Montréal, CC-BY 4.0",
+    url: "https://donnees.montreal.ca/dataset/info-travaux",
+    enabled: true,
+    load: async (now) => {
+      if (!kept || now.getTime() - kept.at >= KEEP_MS) {
+        const tables: [unknown, unknown] = await Promise.all([fetchJson(PERMITS), fetchJson(IMPACTS)]);
+        kept = { at: now.getTime(), tables, blocks: new Map() };
+      }
+      await findBlocks(kept.tables, kept.blocks, valhallaUrl);
+      return parseMontreal(...kept.tables, now, kept.blocks);
+    },
+  };
+}
+
+/** The lines of each closed block, or null when the map doesn't show one that fits. */
+type Blocks = Map<string, Position[][] | null>;
+
+interface Work {
+  permit: Record<string, unknown>;
+  impact: string;
+  closed: boolean;
+  point: Position;
+  street: string;
+  from: string;
+  to: string;
+  /** The same for every permit on the same block. */
+  block: string;
+}
 
 /** A permit says where and when; its impacts say what happens to each street. */
-export function parseMontreal(permits: unknown, impacts: unknown, now: Date): Closure[] {
+function readWork(permits: unknown, impacts: unknown): Work[] {
   const byId = new Map(rows(permits).map((p) => [text(p.id), p]));
   return rows(impacts).flatMap((r) => {
     const permit = byId.get(text(r.id_request));
@@ -40,33 +61,55 @@ export function parseMontreal(permits: unknown, impacts: unknown, now: Date): Cl
     if (!permit || !(closed || /voie de circulation/i.test(impact))) return [];
     const point: Position = [Number(permit.longitude), Number(permit.latitude)];
     if (!point[0] || !point[1]) return [];
+    const [street, from, to] = [streetName(r.name), streetName(r.fromname), streetName(r.toname)];
+    return [{ permit, impact, closed, point, street, from, to, block: [point, street, from, to].join("|") }];
+  });
+}
 
-    const street = streetName(r.name);
-    const from = streetName(r.fromname);
-    const to = streetName(r.toname);
+/**
+ * The city's point is often off the closed street, so the block is found by its three street names.
+ * If the routing engine isn't answering, the points stay and the next refresh tries again.
+ */
+async function findBlocks(tables: [unknown, unknown], blocks: Blocks, valhallaUrl: string): Promise<void> {
+  try {
+    for (const { closed, point, street, from, to, block } of readWork(...tables)) {
+      if (!closed || !street || !from || !to || blocks.has(block)) continue;
+      blocks.set(block, findBlock(await streetsNear(valhallaUrl, point, street), point, street, from, to));
+    }
+  } catch {
+    // Handled by the next refresh.
+  }
+}
+
+export function parseMontreal(
+  permits: unknown,
+  impacts: unknown,
+  now: Date,
+  blocks: Blocks = new Map(),
+): Closure[] {
+  return readWork(permits, impacts).map(({ permit, impact, closed, point, street, from, to, block }) => {
+    const lines = closed ? blocks.get(block) : null;
     const startsAt = permitTime(permit.duration_start_date);
     const severity = !closed ? "partial" : inSchedule(week(permit), now) ? "closed" : "info";
     const reason = text(permit.reason_category);
-    return [
-      makeClosure(
-        { type: "Point", coordinates: point },
-        {
-          id: `montreal:${text(permit.permit_permit_id) || text(permit.id)}`,
-          source: "montreal",
-          severity: severityNow(severity, startsAt, now),
-          cause: cause(reason),
-          road: street || null,
-          direction: "unknown",
-          title: street && from && to
-            ? `${street}, entre ${from} et ${to}`
-            : street || text(permit.occupancy_name) || "Entrave",
-          description: [impact, reason === "Autre" ? "" : reason].filter(Boolean).join(". "),
-          starts_at: startsAt,
-          ends_at: permitTime(permit.duration_end_date),
-          updated_at: localToIso(permit.load_date),
-        },
-      ),
-    ];
+    return makeClosure(
+      lines ? { type: "MultiLineString", coordinates: lines } : { type: "Point", coordinates: point },
+      {
+        id: `montreal:${text(permit.permit_permit_id) || text(permit.id)}`,
+        source: "montreal",
+        severity: severityNow(severity, startsAt, now),
+        cause: cause(reason),
+        road: street || null,
+        direction: "unknown",
+        title: street && from && to
+          ? `${street}, entre ${from} et ${to}`
+          : street || text(permit.occupancy_name) || "Entrave",
+        description: [impact, reason === "Autre" ? "" : reason].filter(Boolean).join(". "),
+        starts_at: startsAt,
+        ends_at: permitTime(permit.duration_end_date),
+        updated_at: localToIso(permit.load_date),
+      },
+    );
   });
 }
 

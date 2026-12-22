@@ -8,5 +8,5 @@ import { toronto } from "./toronto.ts";
 import type { ClosureSource } from "./types.ts";
 
 export function closureSources(config: Config): ClosureSource[] {
-  return [ontario511(config.ontario511Key), quebec511, montreal, toronto, ottawa, gatineau];
+  return [ontario511(config.ontario511Key), quebec511, montreal(config.valhallaUrl), toronto, ottawa, gatineau];
 }

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { roadKeys } from "../src/closures/match.ts";
+import { closureOnRoute, roadKeys } from "../src/closures/match.ts";
+import { findBlock } from "../src/closures/block.ts";
 import { parseMontreal, permitTime } from "../src/closures/montreal.ts";
 import { inPeriods, parseOttawa } from "../src/closures/ottawa.ts";
 import { parseOntario } from "../src/closures/ontario511.ts";
@@ -8,7 +9,8 @@ import { parseWarnings, parseWorks, severity } from "../src/closures/quebec511.t
 import { ClosureStore } from "../src/closures/store.ts";
 import { localToIso } from "../src/closures/time.ts";
 import { inSchedule, parseToronto } from "../src/closures/toronto.ts";
-import type { Closure, ClosureSource } from "../src/closures/types.ts";
+import { type Closure, type ClosureSource, makeClosure } from "../src/closures/types.ts";
+import { LineIndex, type Position } from "../src/geo.ts";
 
 const NOW = new Date("2026-12-22T17:00:00Z"); // Tuesday noon in Toronto
 
@@ -251,4 +253,52 @@ test("keeps old closures when a feed fails, and says so", async () => {
   now = new Date(NOW.getTime() + 7 * 3600_000);
   await store.refresh();
   assert.equal(store.current().length, 0);
+});
+
+// Two avenues crossed by three streets, 100 m apart, with the point on the wrong avenue.
+const X = 0.00128;
+const Y = 0.0009;
+const at = (x: number, y: number): Position => [-73.6 + x * X, 45.5 + y * Y];
+const edge = (name: string, ...line: Position[]) => ({ names: name ? [name] : [], line });
+const GRID = [0, 1].flatMap((y) => [
+  ...[0, 1].map((x) => edge(y ? "Avenue Laval" : "Rue Drolet", at(x, y), at(x + 1, y))),
+  ...["Rue Rachel Est", "Rue Marie-Anne Est", "Rue Napoléon"].map((name, x) => edge(name, at(x, y), at(x, y + 1))),
+]);
+
+test("finds a closed block by its street names, not by the nearest street", () => {
+  const block = (street: string, from: string, to: string, point = at(0.5, 0)) =>
+    findBlock(GRID, point, street, from, to);
+
+  assert.deepEqual(block("avenue Laval", "rue Rachel Est", "rue Marie-Anne Est"), [[at(0, 1), at(1, 1)]]);
+  assert.deepEqual(block("avenue Laval", "rue Napoléon", "rue Rachel Est"), [[at(2, 1), at(1, 1), at(0, 1)]]);
+  // Nothing is guessed when a name is unknown, repeated, or far from the point.
+  assert.equal(block("avenue Laval", "rue Rachel Est", "rue Roy Est"), null);
+  assert.equal(block("avenue Laval", "rue Rachel Est", "avenue Laval"), null);
+  assert.equal(block("avenue Laval", "rue Rachel Est", "rue Marie-Anne Est", at(5, 1)), null);
+});
+
+test("closes only the named block", () => {
+  const lines = findBlock(GRID, at(0.5, 0), "avenue Laval", "rue Rachel Est", "rue Marie-Anne Est")!;
+  const closure = makeClosure({ type: "MultiLineString", coordinates: lines }, {
+    ...parseMontreal(
+      { result: { records: [{ id: 1, longitude: -73.6, latitude: 45.5 }] } },
+      { result: { records: [{ id_request: 1, streetimpacttype: "Rue barrée", name: "avenue Laval" }] } },
+      NOW,
+    )[0]!.properties,
+  });
+  const names = new Set(GRID.flatMap((e) => e.names.flatMap(roadKeys)));
+  const hit = GRID.filter((e) => closureOnRoute(closure, new LineIndex(e.line), names).length > 0);
+  assert.deepEqual(hit.map((e) => e.line), [[at(0, 1), at(1, 1)]]);
+});
+
+test("finds both sides of a divided street, and leaves out the crossing between them", () => {
+  const side = (y: number) => [
+    edge("Boulevard Viau", at(0, y), at(0.4, y)),
+    edge("", at(0.4, y), at(0.5, y)),
+    edge("Boulevard Viau", at(0.5, y), at(1, y)),
+  ];
+  const cross = [0, 1].flatMap((x) => [edge(x ? "Rue B" : "Rue A", at(x, 0), at(x, 0.15))]);
+  const lines = findBlock([...side(0), ...side(0.15), ...cross], at(0.5, 0), "boulevard Viau", "rue A", "rue B")!;
+  assert.equal(lines.length, 4);
+  assert.ok(lines.every((l) => l[0]![1] === l[1]![1]));
 });
