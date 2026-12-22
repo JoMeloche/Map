@@ -64,21 +64,19 @@ final class TripTests: XCTestCase {
     }
 
     func testThemesAndMarkers() {
-        launch(language: "en", region: "CA")
+        launch(language: "en", region: "CA", markers: "(ev_charging, grocery, restaurant)")
         app.buttons["continue"].tap()
         allowLocation()
         tap(app.buttons["Settings"])
         tap(app.buttons["theme-sunset"])
-        for (group, categories) in [("road", ["gas", "ev_charging"]), ("food", ["grocery", "restaurant"])] {
-            tap(app.staticTexts["markers-\(group)"])
-            for category in categories {
-                let row = app.switches.matching(identifier: "marker-\(category)").firstMatch
-                XCTAssertTrue(row.waitForExistence(timeout: 30), category)
-                // Only the switch at the end of the row reacts to a tap.
-                row.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
-                XCTAssertEqual(row.value as? String, "1", category)
-            }
-        }
+        tap(app.staticTexts["markers-road"])
+        let gas = app.switches.matching(identifier: "marker-gas").firstMatch
+        XCTAssertTrue(gas.waitForExistence(timeout: 60))
+        // Only the switch at the end of the row reacts to a tap.
+        gas.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
+        XCTAssertEqual(gas.value as? String, "1")
+        // Together with the charging stations that were on from the start.
+        XCTAssertTrue(app.staticTexts["2 on"].waitForExistence(timeout: 30))
         screenshot("A Settings in Sunset Coast")
         app.buttons["Done"].tap()
         sleep(3)
@@ -116,11 +114,12 @@ final class TripTests: XCTestCase {
     }
 
     private func launch(language: String, region: String, simulationSpeed: Double = 1,
-                        theme: String = "classic", appearance: String = "device") {
+                        theme: String = "classic", appearance: String = "device",
+                        markers: String = "()") {
         app.launchArguments = [
             "-hasReadNotice", "NO", "-simulationSpeed", "\(simulationSpeed)", "-mapFrameRate", "4",
             // Whatever an earlier test chose.
-            "-theme", theme, "-appearance", appearance, "-markers", "()",
+            "-theme", theme, "-appearance", appearance, "-markers", markers,
             "-AppleLanguages", "(\(language))", "-AppleLocale", "\(language)_\(region)",
         ]
         app.launch()

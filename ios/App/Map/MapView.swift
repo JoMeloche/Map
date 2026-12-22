@@ -43,7 +43,12 @@ struct MapView: UIViewRepresentable {
         #if DEBUG
         // The test machines draw the map without a graphics card. At full speed, nothing else gets a turn.
         let frames = UserDefaults.standard.integer(forKey: "mapFrameRate")
-        if frames > 0 { map.preferredFramesPerSecond = MLNMapViewPreferredFramesPerSecond(rawValue: frames) }
+        if frames > 0 {
+            map.preferredFramesPerSecond = MLNMapViewPreferredFramesPerSecond(rawValue: frames)
+            // For VoiceOver, the map looks up every street and place it shows. The tests would wait for that each
+            // time they look for a button.
+            map.accessibilityElementsHidden = true
+        }
         #endif
         map.accessibilityIdentifier = "map"
         context.coordinator.addGestures(to: map)

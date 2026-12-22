@@ -24,7 +24,7 @@ jobs:
   test:
     # Not macos-26: GitHub's Apple silicon Macs were out of capacity for longer than a job may wait.
     runs-on: macos-26-intel
-    timeout-minutes: 60
+    timeout-minutes: 75
     defaults:
       run:
         working-directory: ios
@@ -51,7 +51,7 @@ jobs:
         run: |
           xcrun simctl bootstatus "iPhone 17" -b
           # It says it is ready while it is still busy.
-          for _ in {1..30}; do
+          for _ in {1..60}; do
             load=$(sysctl -n vm.loadavg | awk '{print int($2)}')
             echo "load $load"
             [ "$load" -lt 5 ] && break
