@@ -1,34 +1,11 @@
 :root {
-  color-scheme: light;
-  --panel: #fff;
-  --ink: #14201f;
-  --muted: #55635f;
-  --line: #d8dedb;
-  --hover: #eef3f1;
-  --accent: #0d5c63;
-  --on-accent: #fff;
-  --route: #3d43cf;
-  --closed: #c92a1c;
-  --partial: #c96a00;
-  --info: #4f7286;
-  --closed-soft: #fdecea;
+  /* Colours and --radius come from themes/themes.json, through src/themes.ts. */
+  --radius-small: min(calc(var(--radius) * 0.72), 14px);
+  --radius-pill: min(calc(var(--radius) * 1.3), 18px);
   --shadow: 0 1px 2px rgb(10 25 25 / 0.18), 0 6px 22px rgb(10 25 25 / 0.16);
   font: 16px/1.45 'Overpass Variable', system-ui, sans-serif;
 }
-:root[data-theme='dark'] {
-  color-scheme: dark;
-  --panel: #182022;
-  --ink: #e9efed;
-  --muted: #a3b1ad;
-  --line: #354145;
-  --hover: #243033;
-  --accent: #6cc5cb;
-  --on-accent: #08282b;
-  --route: #9aa5ff;
-  --closed: #ff6b57;
-  --partial: #ffb02e;
-  --info: #8fb3c7;
-  --closed-soft: #3b1f1c;
+:root[data-mode='dark'] {
   --shadow: 0 1px 2px rgb(0 0 0 / 0.5), 0 6px 22px rgb(0 0 0 / 0.45);
 }
 * {
@@ -85,7 +62,7 @@ button {
   min-height: 44px;
   padding: 0 12px;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--radius-small);
   background: none;
   color: inherit;
   font: inherit;
@@ -155,7 +132,7 @@ main {
 }
 main > * {
   flex: none;
-  border-radius: 14px;
+  border-radius: var(--radius);
   background: var(--panel);
   box-shadow: var(--shadow);
   pointer-events: auto;
@@ -193,7 +170,7 @@ main > .sheet {
   height: 44px;
   padding: 0 10px;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--radius-small);
   background: none;
   color: inherit;
   font: inherit;
@@ -210,14 +187,14 @@ main > .sheet {
   max-height: min(420px, 50dvh);
   overflow-y: auto;
   padding: 6px;
-  border-radius: 12px;
+  border-radius: var(--radius);
   background: var(--panel);
   box-shadow: var(--shadow);
 }
 .results [role='option'] {
   display: grid;
   padding: 8px 10px;
-  border-radius: 8px;
+  border-radius: var(--radius-small);
   cursor: pointer;
 }
 .results [aria-selected='true'],
@@ -264,7 +241,7 @@ main > .sheet {
   align-items: center;
 }
 .stops .field {
-  border-radius: 10px;
+  border-radius: var(--radius-small);
   box-shadow: inset 0 0 0 1px var(--line);
 }
 .stops li:not(:last-child)::before {
@@ -321,7 +298,7 @@ main > .sheet {
 }
 .chips button {
   min-height: 36px;
-  border-radius: 18px;
+  border-radius: var(--radius-pill);
   box-shadow: inset 0 0 0 1px var(--line);
 }
 .chips [aria-pressed='true'] {
@@ -372,7 +349,7 @@ main > .sheet {
 .notice {
   margin-top: 14px;
   padding: 10px 12px;
-  border-radius: 10px;
+  border-radius: var(--radius-small);
   background: var(--hover);
 }
 .notice.closed {
@@ -468,7 +445,8 @@ dialog header {
   margin-bottom: 4px;
   font-weight: 650;
 }
-.filter label {
+.filter label,
+.markers label {
   display: flex;
   clear: both;
   align-items: center;
@@ -476,7 +454,8 @@ dialog header {
   min-height: 36px;
   cursor: pointer;
 }
-.filter input {
+.filter input,
+.markers input {
   width: 18px;
   height: 18px;
   margin: 0;
@@ -523,7 +502,7 @@ dialog header {
   bottom: 0;
   z-index: 1;
   padding: 2px 8px;
-  border-radius: 8px 0 0;
+  border-radius: var(--radius-small) 0 0;
   background: color-mix(in srgb, var(--panel) 85%, transparent);
   color: var(--ink);
   font-size: 13px;
@@ -542,7 +521,7 @@ dialog header {
 .pin.place {
   height: 34px;
   border-radius: 0;
-  background: var(--accent);
+  background: var(--pin);
   clip-path: path('M12 34C12 34 24 20 24 12A12 12 0 1 0 0 12C0 20 12 34 12 34ZM12 7A5 5 0 1 1 12 17A5 5 0 1 1 12 7Z');
 }
 
@@ -551,7 +530,7 @@ dialog {
   max-height: calc(100dvh - 32px);
   padding: 0;
   border: 0;
-  border-radius: 16px;
+  border-radius: var(--radius);
   background: var(--panel);
   color: var(--ink);
   box-shadow: var(--shadow);
@@ -571,6 +550,76 @@ dialog .chips {
 .sources li {
   display: grid;
   margin-top: 10px;
+}
+
+.looks {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-top: 14px;
+}
+.looks button {
+  flex-direction: column;
+  justify-content: start;
+  gap: 6px;
+  padding: 6px 6px 10px;
+  line-height: 1.2;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.looks [aria-pressed='true'] {
+  box-shadow: inset 0 0 0 3px var(--accent);
+  font-weight: 650;
+}
+.preview {
+  width: 100%;
+  height: 72px;
+  border-radius: calc(var(--radius-small) * 0.7);
+  fill: none;
+}
+.markers {
+  margin-top: 22px;
+}
+.markers legend {
+  padding: 0;
+  margin-bottom: 4px;
+  font-weight: 650;
+}
+.markers label {
+  min-height: 44px;
+}
+.marker-sign {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  fill: none;
+  stroke-width: 2.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Sunset Coast */
+[data-theme='sunset'] .primary {
+  background: linear-gradient(100deg, var(--accent), #8a1fa8);
+}
+[data-theme='sunset'][data-mode='dark'] .primary {
+  background: linear-gradient(100deg, var(--accent), #ffb066);
+}
+/* Street Circuit */
+[data-theme='circuit'] :is(h2, .routes strong) {
+  font-style: italic;
+  font-weight: 800;
+}
+[data-theme='circuit'] main > .top::before,
+[data-theme='circuit'] dialog::before {
+  content: '';
+  display: block;
+  height: 5px;
+  border-radius: var(--radius) var(--radius) 0 0;
+  background: repeating-linear-gradient(115deg, #ffd400 0 14px, #14181b 14px 28px);
+}
+[data-theme='circuit'][data-mode='dark'] main > .top::before,
+[data-theme='circuit'][data-mode='dark'] dialog::before {
+  background: linear-gradient(90deg, var(--accent), var(--route));
 }
 
 @media (max-width: 720px) {

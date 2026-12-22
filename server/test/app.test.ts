@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, test } from "node:test";
+import { PNG } from "pngjs";
 import { buildApp } from "../src/app.ts";
 import { ClosureStore } from "../src/closures/store.ts";
 import { loadConfig } from "../src/config.ts";
@@ -25,6 +26,16 @@ await new Promise<void>((done) => photon.listen(0, done));
 
 const dir = mkdtempSync(join(tmpdir(), "map-"));
 for (const d of ["map/fonts", "map/sprites", "web"]) mkdirSync(join(dir, d), { recursive: true });
+const icon = new PNG({ width: 20, height: 20 });
+icon.data.fill(255);
+for (const file of ["light", "light@2x", "dark", "dark@2x"]) {
+  writeFileSync(join(dir, `map/sprites/${file}.png`), PNG.sync.write(icon));
+  writeFileSync(join(dir, `map/sprites/${file}.json`), '{"park": {"x": 0, "y": 0, "width": 20, "height": 20, "pixelRatio": 1}}');
+}
+writeFileSync(join(dir, "map/places.geojsonseq"), [
+  { type: "Feature", id: "n7", geometry: { type: "Point", coordinates: [-79.38, 43.65] }, properties: { amenity: "fuel", name: "Corner Gas" } },
+  "",
+].map((line) => line && JSON.stringify(line)).join("\n"));
 writeFileSync(join(dir, "web/index.html"), "<!doctype html><title>Map</title>");
 const app = await buildApp(
   {
@@ -112,6 +123,37 @@ test("serves a style that points only at this server", async () => {
   assert.deepEqual([...new Set(hosts)], ["http://map.test:8080"]);
   assert.equal((await app.inject("/map/style/pink.json")).statusCode, 404);
   assert.equal((await app.inject("/map/tiles/3/9/0.mvt")).statusCode, 404);
+});
+
+test("serves every theme with hidden marker layers after the labels", async () => {
+  const { themes, markers } = JSON.parse(readFileSync(new URL("../../themes/themes.json", import.meta.url), "utf8"));
+  for (const { style } of themes.flatMap((theme: any) => [theme.light, theme.dark])) {
+    const r = await app.inject(`/map/style/${style}.json`);
+    assert.equal(r.statusCode, 200, style);
+    const { layers, sprite } = r.json();
+    const last = layers.slice(-markers.length);
+    assert.deepEqual(last.map((l: any) => l.id).sort(), markers.map((m: any) => m.layer).sort());
+    assert.ok(last.every((l: any) => l.layout.visibility === "none"));
+
+    const path = new URL(sprite).pathname;
+    for (const scale of ["", "@2x"]) {
+      const icons = (await app.inject(`${path}${scale}.json`)).json();
+      const png = PNG.sync.read((await app.inject(`${path}${scale}.png`)).rawPayload);
+      for (const name of ["park", ...markers.map((m: any) => m.layer)]) {
+        assert.ok(icons[name].x + icons[name].width <= png.width && icons[name].y + icons[name].height <= png.height, name);
+      }
+    }
+  }
+  assert.equal((await app.inject("/map/icons/pink.png")).statusCode, 404);
+});
+
+test("serves places as tiles", async () => {
+  const [x, y] = [4579, 5979];
+  const r = await app.inject(`/map/places/14/${x}/${y}.mvt`);
+  assert.equal(r.statusCode, 200);
+  assert.match(r.rawPayload.toString("latin1"), /Corner Gas/);
+  assert.equal((await app.inject("/map/places/14/0/0.mvt")).statusCode, 204);
+  assert.equal((await app.inject("/map/places/9/143/186.mvt")).statusCode, 404);
 });
 
 test("serves the web app and blocks other hosts in the browser", async () => {

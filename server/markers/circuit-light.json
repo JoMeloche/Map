@@ -1,0 +1,30 @@
+{
+ "marker-grocery": {
+  "x": 0,
+  "y": 0,
+  "width": 30,
+  "height": 30,
+  "pixelRatio": 1
+ },
+ "marker-gas": {
+  "x": 30,
+  "y": 0,
+  "width": 30,
+  "height": 30,
+  "pixelRatio": 1
+ },
+ "marker-fast_food": {
+  "x": 60,
+  "y": 0,
+  "width": 30,
+  "height": 30,
+  "pixelRatio": 1
+ },
+ "marker-restaurant": {
+  "x": 90,
+  "y": 0,
+  "width": 30,
+  "height": 30,
+  "pixelRatio": 1
+ }
+}
