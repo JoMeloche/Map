@@ -6,7 +6,7 @@ read it or carry a copy, so change a name or colour here first.
 | Theme | Look |
 | --- | --- |
 | `classic` | The original look |
-| `sunset` | Sunset Coast: warm sand, turquoise water and coral by day; violet, pink and glowing highways at night |
+| `sunset` | Sunset Coast: soft stone streets, muted sea blue, sage parks and pale sand, with pink routes and buttons. Taller buildings stand up in 3D from zoom 14, in steel blue, slate, ochre and brick. Night is the same coast after dusk |
 | `circuit` | Street Circuit: concrete and asphalt by day; black with acid-lime highways at night |
 
 Every theme has a light and a dark version, so "Same as device, Light, Dark" stays a separate choice.

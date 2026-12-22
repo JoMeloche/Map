@@ -184,7 +184,8 @@ is a `404`. Give this URL to MapLibre and it loads the tiles, fonts and icons fr
 - `/map/icons/{style}.json` and `.png`, with `@2x`
 
 Draw your own route and closure lines below the first `symbol` layer so labels stay readable. In every
-style, the marker layers come last, after all the labels.
+style, the marker layers come last, after all the labels. The two `sunset` styles also raise taller buildings
+in 3D from zoom 14, under the roads and so under your lines.
 
 ## Themes
 

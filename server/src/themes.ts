@@ -1,3 +1,4 @@
+import type { ExpressionSpecification } from "@maplibre/maplibre-gl-style-spec";
 import { type Flavor, layers, namedFlavor } from "@protomaps/basemaps";
 import list from "../../themes/themes.json" with { type: "json" };
 
@@ -29,29 +30,33 @@ interface Look {
   pois: NonNullable<Flavor["pois"]>;
   /** Light that spills from highways at night. */
   glow?: string;
+  /** Raises buildings in 3D: one colour up to about six floors, and a mix of colours above that. */
+  towers?: { low: string; tall: string[] };
 }
 
 const LOOKS: Record<string, Look> = {
   "sunset-light": {
     base: "light",
-    land: "#fbe6dc", built: "#f6dbd3", water: "#7fd8d8", park: "#cfe5c0", wood: "#b9dbb3", sand: "#ffe9b8",
-    building: "#efcdc6", minor: "#fffaf7", major: "#ffffff", highway: "#ff9d7e", casing: "#ecc4bd",
-    highwayCasing: "#e0705a", tunnel: "#f3d5cf", rail: "#c79ab0", border: "#b0719c",
-    label: "#5a2a52", softLabel: "#86587a", waterLabel: "#14676f", halo: "#fff4ee",
+    land: "#d6d0c8", built: "#cec8c0", water: "#6f9fad", park: "#9cb896", wood: "#8bab88", sand: "#e8dcbc",
+    building: "#c3bbb2", minor: "#f3f0ea", major: "#fbf9f5", highway: "#ffffff", casing: "#bab2a9",
+    highwayCasing: "#a39a92", tunnel: "#cbc4bc", rail: "#9a919a", border: "#85798a",
+    label: "#2c2731", softLabel: "#5c545f", waterLabel: "#17404d", halo: "#f3f0ea",
+    towers: { low: "#beb6ad", tall: ["#7ea3c4", "#8a8791", "#96a4b5", "#cdb67e", "#77747f", "#8fb0cb", "#ad6a55"] },
     pois: {
-      blue: "#0c6f92", green: "#1c7a5c", lapis: "#5b3fc0", pink: "#c2185b", red: "#c4354f", slategray: "#76507f",
-      tangerine: "#b4560f", turquoise: "#0b7a80",
+      blue: "#24608a", green: "#2f6440", lapis: "#4a4a9c", pink: "#a82768", red: "#a83a34", slategray: "#5a5363",
+      tangerine: "#8c4c0c", turquoise: "#1a6470",
     },
   },
   "sunset-dark": {
     base: "dark",
-    land: "#241238", built: "#2b1642", water: "#0b3350", park: "#1d2f45", wood: "#1a2c40", sand: "#4a2a48",
-    building: "#351d50", minor: "#4a2c66", major: "#7a4290", highway: "#ff6fae", casing: "#1c0d2d",
-    highwayCasing: "#5a1f58", tunnel: "#35204d", rail: "#6b4b86", border: "#b06ac0",
-    label: "#fbdcee", softLabel: "#c79fce", waterLabel: "#63c7d8", halo: "#1c0c2e", glow: "#ff3f9a",
+    land: "#2d2b35", built: "#32303a", water: "#1d4351", park: "#2f4539", wood: "#2a3f34", sand: "#544c42",
+    building: "#393643", minor: "#4a4754", major: "#666170", highway: "#8b8393", casing: "#211f28",
+    highwayCasing: "#211f28", tunnel: "#383540", rail: "#5c5666", border: "#9a8aa6",
+    label: "#f6eff4", softLabel: "#b5abb8", waterLabel: "#86bfd0", halo: "#211e28",
+    towers: { low: "#403c4a", tall: ["#44688c", "#57525f", "#5c6b80", "#7d6c45", "#4b4754", "#4f7594", "#744539"] },
     pois: {
-      blue: "#62cdf5", green: "#6fe3ae", lapis: "#a9a0ff", pink: "#ff9ac9", red: "#ff8a9c", slategray: "#c3a6d8",
-      tangerine: "#ffb066", turquoise: "#4fe3dc",
+      blue: "#8ac2ec", green: "#8fcf9f", lapis: "#aeb0f5", pink: "#ff9ccb", red: "#ff9a8c", slategray: "#b9afc2",
+      tangerine: "#f0b070", turquoise: "#7fd2de",
     },
   },
   "circuit-light": {
@@ -143,7 +148,41 @@ function mapLayers(style: string, lang: Lang): Layer[] {
     };
     all.splice(above, 0, glow);
   }
+  if (look.towers) raiseBuildings(all, look.towers);
   return all;
+}
+
+/** From this zoom, buildings stand up. They stay under the roads, so a tower never hides a turn. */
+const TOWERS_ZOOM = 14;
+/** Houses stay flat, which keeps streets clear and spares phones the work. */
+const LOWEST_TOWER_M = 12;
+
+function raiseBuildings(all: Layer[], { low, tall }: NonNullable<Look["towers"]>) {
+  const flat = all.findIndex((layer) => layer.id === "buildings");
+  if (flat < 0) return;
+  const height: ExpressionSpecification = ["coalesce", ["get", "height"], 0];
+  const grow = (to: ExpressionSpecification): ExpressionSpecification => [
+    "interpolate", ["linear"], ["zoom"], TOWERS_ZOOM, 0, TOWERS_ZOOM + 0.6, to,
+  ];
+  all.splice(flat + 1, 0, {
+    id: "buildings_3d",
+    type: "fill-extrusion",
+    source: "basemap",
+    "source-layer": "buildings",
+    minzoom: TOWERS_ZOOM,
+    filter: ["all", ["in", ["get", "kind"], ["literal", ["building", "building_part"]]], [">=", height, LOWEST_TOWER_M]],
+    paint: {
+      // The height also picks the colour, so neighbours differ. Tiles below zoom 15 round heights to 5 m,
+      // so this does too, or colours would change on the way in.
+      "fill-extrusion-color": [
+        "case", ["<", height, 20], low,
+        ["to-color", ["at", ["%", ["round", ["/", height, 5]], tall.length], ["literal", tall]]],
+      ],
+      "fill-extrusion-height": grow(height),
+      "fill-extrusion-base": grow(["coalesce", ["get", "min_height"], 0]),
+      "fill-extrusion-opacity": 0.9,
+    },
+  });
 }
 
 export type MarkerKind = keyof (typeof list.themes)[number]["light"]["colors"]["markers"];
@@ -193,6 +232,8 @@ export function mapStyle(base: string, style: string, lang: Lang, maxZoom: numbe
   const attribution = '<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>';
   return {
     version: 8,
+    // The low sun of late afternoon, from the south-west.
+    ...(LOOKS[style]?.towers && { light: { anchor: "map", color: "#ffffff", intensity: 0.3, position: [1.2, 225, 50] } }),
     glyphs: `${base}/map/fonts/{fontstack}/{range}.pbf`,
     sprite: `${base}/map/icons/${style}`,
     sources: {
