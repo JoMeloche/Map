@@ -191,7 +191,8 @@ Show `© OpenStreetMap contributors` on every map, and the `attribution` of each
 
 The server serves the built web app from `web/dist` at `/`. During development, proxy `/api` and `/map`
 to `BASE`. The page is sent with a content security policy that allows connections only to this server,
-so a stray request to any other host fails.
+so a stray request to any other host fails. Browser location is switched off too, because browsers get it
+from Google or Apple.
 
 ## Limits
 

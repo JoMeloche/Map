@@ -90,6 +90,7 @@ test("serves the web app and blocks other hosts in the browser", async () => {
   const r = await app.inject("/");
   assert.equal(r.statusCode, 200);
   assert.match(r.headers["content-security-policy"] as string, /connect-src 'self'/);
+  assert.equal(r.headers["permissions-policy"], "geolocation=()");
 });
 
 test("limits each client", async () => {

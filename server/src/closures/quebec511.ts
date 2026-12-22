@@ -67,11 +67,13 @@ export function parseWorks(feed: unknown, now: Date): Closure[] {
 export function parseWarnings(feed: unknown, now: Date): Closure[] {
   return features(feed).map(({ geometry, p }) => {
     const startsAt = localToIso(p.enVigueurDepuis);
+    // Some warnings say everything, "pont fermé" included, in the place description.
+    const state = text(p.entrave) || text(p.localisation);
     return makeClosure(geometry, {
       id: `quebec511:e${text(p.identifiant)}`,
       source: "quebec511",
-      severity: severityNow(severity(text(p.entrave)), startsAt, now),
-      cause: warningCause(text(p.cause)),
+      severity: severityNow(severity(state), startsAt, now),
+      cause: warningCause(text(p.cause) || state),
       road: roadName(text(p.numeroRoute)),
       direction: direction(text(p.direction)),
       title: text(p.localisation) || "Avertissement routier",
@@ -95,8 +97,10 @@ export function severity(value: string): Severity {
   if (!t) return "info";
   const closes = /\bferme(?:e|s|es|ture)?\b/.test(t);
   const partOnly = /\b(?:voies?|acces|bretelles?|sorties?|entrees?|accotements?|trottoirs?|piste)\b/.test(t);
+  // One carriageway or lane is closed, but traffic is let through on the other or beside the road.
+  const letThrough = /\b(?:contresens|alternance|deviees?|deviation)\b/.test(t);
   const sometimes = /\b(?:nuits?|soirs?|jours?|semaine|fin de semaine|heures?|intermittence|occasionnel\w*|entre \d|de \d+ ?h)\b/.test(t);
-  if (closes && !partOnly && (!sometimes || /en tout temps/.test(t))) return "closed";
+  if (closes && !partOnly && !letThrough && (!sometimes || /en tout temps/.test(t))) return "closed";
   return "partial";
 }
 

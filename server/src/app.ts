@@ -40,7 +40,8 @@ export async function buildApp(config: Config, store: ClosureStore): Promise<Fas
     reply.header("x-content-type-options", "nosniff");
     reply.header("referrer-policy", "no-referrer");
     reply.header("content-security-policy", CONTENT_POLICY);
-    reply.header("permissions-policy", "geolocation=(self)");
+    // Browsers ask Google or Apple for a position, so pages here may not.
+    reply.header("permissions-policy", "geolocation=()");
   });
 
   app.setErrorHandler((error: Error & { statusCode?: number }, _request, reply) => {
@@ -108,7 +109,7 @@ export async function buildApp(config: Config, store: ClosureStore): Promise<Fas
       if (!flavor) throw new ApiError("not_found", "There is no such map style");
       const base = config.publicUrl || `${request.protocol}://${request.host}`;
       reply.header("cache-control", "no-cache");
-      return mapStyle(base, flavor, request.query.lang === "fr" ? "fr" : "en");
+      return mapStyle(base, flavor, request.query.lang === "fr" ? "fr" : "en", await basemap.maxZoom().catch(() => 15));
     },
   );
 
