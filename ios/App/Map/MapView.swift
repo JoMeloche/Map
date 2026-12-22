@@ -35,6 +35,11 @@ struct MapView: UIViewRepresentable {
         map.attributionButton.isHidden = true
         map.compassViewPosition = .topRight
         map.maximumZoomLevel = 19
+        #if DEBUG
+        // The test machines draw the map without a graphics card. At full speed, nothing else gets a turn.
+        let frames = UserDefaults.standard.integer(forKey: "mapFrameRate")
+        if frames > 0 { map.preferredFramesPerSecond = MLNMapViewPreferredFramesPerSecond(rawValue: frames) }
+        #endif
         map.accessibilityIdentifier = "map"
         context.coordinator.addGestures(to: map)
         return map

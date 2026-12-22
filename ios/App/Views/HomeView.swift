@@ -64,12 +64,12 @@ struct HomeView: View {
         var content = MapView.Content(styleURL: model.settings.server.mapStyle(
             dark: colorScheme == .dark, language: Preferences.isFrench ? "fr" : "en"
         ))
-        content.closures = model.closures.closures.filter { $0.isActive(at: Date()) }
+        content.closures = model.activeClosures
         content.destination = model.place?.coordinate
         content.location = model.location.current
         content.isDriving = isDriving
-        if let route = model.navigator.route {
-            content.routes = [route.geometry.map(\.place)]
+        if model.navigator.route != nil {
+            content.routes = [model.navigator.line.points]
             content.location = model.navigator.state?.preferredUserLocation?.clLocation ?? content.location
         } else if case let .ready(plan) = model.planning {
             var routes = plan.routes.map { $0.geometry.map(\.place) }

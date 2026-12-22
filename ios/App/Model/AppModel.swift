@@ -15,7 +15,12 @@ import Observation
     let location: LocationService
     let navigator: Navigator
 
-    private(set) var closures = ClosureFeed.empty
+    private(set) var closures = ClosureFeed.empty {
+        didSet { activeClosures = closures.closures.filter { $0.isActive(at: Date()) } }
+    }
+
+    /// The closures to draw. Kept, because the map asks for them each time the car moves.
+    private(set) var activeClosures: [RoadClosure] = []
     /// False when the last refresh failed, so that the map can say its closures may be out of date.
     private(set) var closuresAreFresh = true
     private(set) var place: Place?
@@ -152,7 +157,8 @@ import Observation
     }
 
     private static let simulatedStepsPerSecond: Double =
-        UserDefaults.standard.double(forKey: "simulationSpeed").clamped(to: 2 ... 50)
+        (UserDefaults.standard.object(forKey: "simulationSpeed") == nil
+            ? 2 : UserDefaults.standard.double(forKey: "simulationSpeed")).clamped(to: 0.5 ... 50)
 
     private func waypoint(_ place: Place) -> Waypoint {
         Waypoint(

@@ -24,7 +24,8 @@ import Observation
     @ObservationIgnored private let location: LocationService
     @ObservationIgnored private let relay = CoreRelay()
     @ObservationIgnored private var subscription: AnyCancellable?
-    @ObservationIgnored private var line = RouteLine([])
+    /// The route as the map draws it.
+    private(set) var line = RouteLine([])
     @ObservationIgnored private var alerts = ClosureAlerts()
     @ObservationIgnored private var feed = ClosureFeed.empty
     @ObservationIgnored private var remaining: Set<String> = []
