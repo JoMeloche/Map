@@ -1,37 +1,56 @@
 import { createHash } from "node:crypto";
 import { type Closure, type ClosureSource, isCurrent } from "./types.ts";
 
-/** Closures older than this are dropped rather than shown as if they still applied. */
-const KEEP_STALE_MS = 6 * 3600_000;
+interface Feature {
+  id: string;
+  properties: { id: string };
+}
 
-interface State {
-  closures: Closure[];
+export interface FeedSource<F> {
+  id: string;
+  name: string;
+  attribution: string;
+  url: string;
+  /** False when the source can't run, for example without its API key. */
+  enabled: boolean;
+  load(now: Date): Promise<F[]>;
+}
+
+export interface StoreOptions {
+  now?: () => Date;
+  log?: (message: string) => void;
+}
+
+interface State<F> {
+  features: F[];
   updatedAt: Date | null;
   failed: boolean;
 }
 
-export interface ClosureFile {
+export interface FeedFile {
   body: string;
   etag: string;
 }
 
-/** Holds the latest closures from every source in memory and refreshes them on a schedule. */
-export class ClosureStore {
-  private readonly sources: ClosureSource[];
-  private readonly states = new Map<string, State>();
+/** Holds the latest data from every source in memory and refreshes it on a schedule. */
+export class FeedStore<F extends Feature> {
+  private readonly label: string;
+  private readonly keepStaleMs: number;
+  private readonly sources: FeedSource<F>[];
+  private readonly states = new Map<string, State<F>>();
   private readonly now: () => Date;
   private readonly log: (message: string) => void;
   private timer: NodeJS.Timeout | undefined;
-  private file: ClosureFile;
+  private file: FeedFile;
 
-  constructor(
-    sources: ClosureSource[],
-    options: { now?: () => Date; log?: (message: string) => void } = {},
-  ) {
+  /** Data older than `keepStaleMs` is dropped rather than shown as if it still applied. */
+  constructor(label: string, sources: FeedSource<F>[], keepStaleMs: number, options: StoreOptions = {}) {
+    this.label = label;
+    this.keepStaleMs = keepStaleMs;
     this.sources = sources;
     this.now = options.now ?? (() => new Date());
     this.log = options.log ?? (() => {});
-    for (const s of sources) this.states.set(s.id, { closures: [], updatedAt: null, failed: false });
+    for (const s of sources) this.states.set(s.id, { features: [], updatedAt: null, failed: false });
     this.file = this.render();
   }
 
@@ -54,15 +73,14 @@ export class ClosureStore {
       this.sources.filter((s) => s.enabled).map(async (source) => {
         const state = this.states.get(source.id)!;
         try {
-          const closures = await source.load(now);
-          state.closures = uniqueIds(closures);
+          state.features = uniqueIds(await source.load(now));
           state.updatedAt = now;
           state.failed = false;
         } catch (error) {
           state.failed = true;
-          this.log(`closures: ${source.id} failed: ${describe(error)}`);
-          if (state.updatedAt && now.getTime() - state.updatedAt.getTime() > KEEP_STALE_MS) {
-            state.closures = [];
+          this.log(`${this.label}: ${source.id} failed: ${describe(error)}`);
+          if (state.updatedAt && now.getTime() - state.updatedAt.getTime() > this.keepStaleMs) {
+            state.features = [];
           }
         }
       }),
@@ -70,9 +88,13 @@ export class ClosureStore {
     this.file = this.render();
   }
 
-  current(): Closure[] {
+  current(): F[] {
     const now = this.now();
-    return [...this.states.values()].flatMap((s) => s.closures.filter((c) => isCurrent(c, now)));
+    return [...this.states.values()].flatMap((s) => s.features.filter((f) => this.applies(f, now)));
+  }
+
+  protected applies(_feature: F, _now: Date): boolean {
+    return true;
   }
 
   /** Oldest successful refresh among the sources in use, so clients never overstate freshness. */
@@ -90,11 +112,11 @@ export class ClosureStore {
     return good === used.length ? "ok" : good > 0 ? "degraded" : "down";
   }
 
-  geojson(): ClosureFile {
+  geojson(): FeedFile {
     return this.file;
   }
 
-  private render(): ClosureFile {
+  private render(): FeedFile {
     const sources = this.sources.map((s) => {
       const state = this.states.get(s.id)!;
       return {
@@ -116,10 +138,20 @@ export class ClosureStore {
   }
 }
 
+export class ClosureStore extends FeedStore<Closure> {
+  constructor(sources: ClosureSource[], options?: StoreOptions) {
+    super("closures", sources, 6 * 3600_000, options);
+  }
+
+  protected override applies(closure: Closure, now: Date): boolean {
+    return isCurrent(closure, now);
+  }
+}
+
 /** Some feeds repeat an id for each stretch of one closure. */
-function uniqueIds(closures: Closure[]): Closure[] {
+function uniqueIds<F extends Feature>(features: F[]): F[] {
   const seen = new Map<string, number>();
-  return closures.map((c) => {
+  return features.map((c) => {
     const count = (seen.get(c.id) ?? 0) + 1;
     seen.set(c.id, count);
     if (count === 1) return c;
