@@ -90,6 +90,8 @@ struct DriveView: View {
                     isClosed ? .red : .orange
                 )
             }
+            // Otherwise the text takes the accent colour.
+            .buttonStyle(.plain)
             .accessibilityIdentifier("closure-alert")
         }
     }
