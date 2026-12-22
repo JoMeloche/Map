@@ -71,6 +71,7 @@ import io.github.jomeloche.map.Panel
 import io.github.jomeloche.map.Problem
 import io.github.jomeloche.map.R
 import io.github.jomeloche.map.RouteOption
+import io.github.jomeloche.map.core.CameraAhead
 import io.github.jomeloche.map.core.Closure
 import io.github.jomeloche.map.core.ClosureAhead
 import io.github.jomeloche.map.core.ClosureSource
@@ -80,6 +81,7 @@ import io.github.jomeloche.map.core.formatDuration
 import io.github.jomeloche.map.trip.Trip
 import io.github.jomeloche.map.trip.TripNotice
 import io.github.jomeloche.map.trip.VoiceStatus
+import io.github.jomeloche.map.trip.text
 import java.text.NumberFormat
 import java.util.Date
 import kotlin.math.roundToInt
@@ -430,7 +432,21 @@ fun TripAlerts(trip: Trip.Active, isRecalculating: Boolean, source: (String) -> 
         trip.notice == TripNotice.NO_WAY_AROUND ->
             Banner(stringResource(R.string.trip_no_way_around), null, LocalPalette.current.closed)
     }
+    trip.cameraAhead?.let { CameraBanner(it) }
     trip.closureAhead?.let { ClosureBanner(it, source(it.closure.sourceId)) }
+}
+
+@Composable
+private fun CameraBanner(ahead: CameraAhead) {
+    val distance = formatDistance(ahead.distanceMeters, currentLocale())
+    Banner(
+        title = stringResource(ahead.camera.kind.text),
+        detail = listOf(distance, ahead.camera.name).filter { it.isNotBlank() }.joinToString(" · "),
+        color = LocalPalette.current.info,
+        icon = R.drawable.ic_camera,
+        // The distance changes every second, and a screen reader would read it each time.
+        isAnnounced = false,
+    )
 }
 
 @Composable
@@ -447,15 +463,15 @@ private fun ClosureBanner(ahead: ClosureAhead, source: ClosureSource?) {
 }
 
 @Composable
-private fun Banner(title: String, detail: String?, color: Color) {
+private fun Banner(title: String, detail: String?, color: Color, icon: Int = R.drawable.ic_warning, isAnnounced: Boolean = true) {
     Surface(
         shape = LocalPalette.current.cardShape,
         shadowElevation = 6.dp,
-        modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
+        modifier = Modifier.fillMaxWidth().semantics { if (isAnnounced) liveRegion = LiveRegionMode.Polite },
     ) {
         Row(Modifier.padding(14.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(36.dp).background(color, CircleShape), contentAlignment = Alignment.Center) {
-                Icon(painterResource(R.drawable.ic_warning), contentDescription = null, tint = LocalPalette.current.signEdge, modifier = Modifier.size(20.dp))
+                Icon(painterResource(icon), contentDescription = null, tint = LocalPalette.current.signEdge, modifier = Modifier.size(20.dp))
             }
             Column {
                 Text(title, style = MaterialTheme.typography.titleMedium)

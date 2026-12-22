@@ -11,6 +11,7 @@ import io.github.jomeloche.map.core.ApiErrorCode
 import io.github.jomeloche.map.core.ApiException
 import io.github.jomeloche.map.core.Closure
 import io.github.jomeloche.map.core.ClosureOnRoute
+import io.github.jomeloche.map.core.ClosureSource
 import io.github.jomeloche.map.core.LatLng
 import io.github.jomeloche.map.core.MapApi
 import io.github.jomeloche.map.core.Place
@@ -130,6 +131,9 @@ class MapViewModel(private val services: Services) : ViewModel(), NavigationView
             if (ui.isNavigating()) ui else ui.copy(location = fix?.toUserLocation())
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(stopTimeoutMillis = 5_000), NavigationUiState.empty())
 
+    private val _cameraSources = MutableStateFlow<List<ClosureSource>>(emptyList())
+    val cameraSources: StateFlow<List<ClosureSource>> = _cameraSources.asStateFlow()
+
     private var searchJob: Job? = null
     private var previewJob: Job? = null
     private var styleJob: Job? = null
@@ -157,6 +161,17 @@ class MapViewModel(private val services: Services) : ViewModel(), NavigationView
                 MapStyle.Ready(services.api.mapStyle(name, services.language))
             } catch (_: IOException) {
                 MapStyle.Failed
+            }
+        }
+    }
+
+    /** For the page about the data. An older server has none. */
+    fun loadCameraSources() {
+        viewModelScope.launch {
+            try {
+                _cameraSources.value = services.api.cameraSources()
+            } catch (_: IOException) {
+                // The page shows the other sources, and asks again the next time it opens.
             }
         }
     }

@@ -34,6 +34,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -89,6 +90,9 @@ fun SettingsScreen(model: MapViewModel, onClose: () -> Unit) {
     val context = LocalContext.current
     val route by model.settings.route.collectAsStateWithLifecycle()
     val closures by model.closures.collectAsStateWithLifecycle()
+    val cameraAlerts by model.settings.cameraAlerts.collectAsStateWithLifecycle()
+    val cameraSources by model.cameraSources.collectAsStateWithLifecycle()
+    LaunchedEffect(Unit) { model.loadCameraSources() }
 
     Surface(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().safeDrawingPadding()) {
@@ -109,6 +113,15 @@ fun SettingsScreen(model: MapViewModel, onClose: () -> Unit) {
                 Option(R.string.avoid_ferries, route.avoidFerries) { model.settings.setRoute(route.copy(avoidFerries = it)) }
                 HorizontalDivider()
 
+                Title(R.string.driving_title)
+                Option(R.string.camera_alerts, cameraAlerts, onChange = model.settings::setCameraAlerts)
+                Text(
+                    stringResource(R.string.camera_alerts_detail),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                HorizontalDivider()
+
                 Title(R.string.server_title)
                 ServerForm(model, button = stringResource(R.string.server_save))
                 HorizontalDivider()
@@ -127,6 +140,10 @@ fun SettingsScreen(model: MapViewModel, onClose: () -> Unit) {
                 Text(stringResource(R.string.data_warning))
                 SourceText(stringResource(R.string.data_osm), stringResource(R.string.data_osm_detail), null)
                 closures.feed?.sources.orEmpty().forEach { SourceText(it.name, it.attribution, it.state()) }
+                if (cameraSources.isNotEmpty()) {
+                    Text(stringResource(R.string.data_cameras), style = MaterialTheme.typography.titleSmall)
+                    cameraSources.forEach { SourceText(it.name, it.attribution, it.state()) }
+                }
             }
         }
     }

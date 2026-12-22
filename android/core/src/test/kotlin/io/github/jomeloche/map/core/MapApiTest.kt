@@ -50,7 +50,9 @@ class MapApiTest {
     @Test
     fun `route request follows the contract and closures come back`() = runBlocking {
         respond(
-            """{"code":"Ok","routes":[{"distance":541000.0,"duration":19800.0,"geometry":"x","legs":[{"summary":"ON 401, A-20"}]},
+            """{"code":"Ok","routes":[{"distance":541000.0,"duration":19800.0,"geometry":"x","legs":[{"summary":"ON 401, A-20"}],
+                "cameras":[{"id":"quebec:3","kind":"red_light","name":"Rue Paré","distance":12430,"location":[-73.6,45.4]},
+                  {"id":"quebec:4","kind":"something_new","distance":13000}]},
                {"distance":560000.0,"duration":20400.0,"geometry":"y","legs":[]}],"waypoints":[],
                "closures":{"avoided":["quebec511:1"],"remaining":["toronto:2"],"updated_at":"2026-12-22T12:10:00Z"}}""",
         )
@@ -65,6 +67,8 @@ class MapApiTest {
         )
 
         assertEquals(listOf(541000.0, 560000.0), answer.routes.map { it.distanceMeters })
+        assertEquals(listOf(RouteCamera("quebec:3", CameraKind.RED_LIGHT, "Rue Paré", 12430.0)), answer.routes[0].cameras)
+        assertEquals(emptyList<RouteCamera>(), answer.routes[1].cameras)
         assertEquals(listOf("ON 401, A-20", ""), answer.routes.map { it.roads })
         assertEquals(listOf("quebec511:1"), answer.avoidedClosureIds)
         assertEquals(listOf("toronto:2"), answer.remainingClosureIds)

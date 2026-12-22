@@ -61,6 +61,7 @@ data class RouteSummary(
     val durationSeconds: Double,
     /** The main roads, such as "Front Street West, Bay Street". May be empty. */
     val roads: String,
+    val cameras: List<RouteCamera> = emptyList(),
 )
 
 class RouteAnswer(
@@ -103,6 +104,7 @@ class MapApi(private val http: OkHttpClient, private val server: () -> ServerAdd
                         distanceMeters = route.distance,
                         durationSeconds = route.duration,
                         roads = route.legs.mapNotNull { it.summary?.ifBlank { null } }.joinToString(),
+                        cameras = route.cameras.mapNotNull { it.toCamera() },
                     )
                 },
                 avoidedClosureIds = dto.closures.avoided,
@@ -138,6 +140,12 @@ class MapApi(private val http: OkHttpClient, private val server: () -> ServerAdd
             decoding { ClosuresFeed.parse(bytes.decodeToString()) }
                 .also { cachedClosures = CachedFeed(address, response.header("ETag"), it) }
         }
+    }
+
+    /** Who publishes the camera list. The request says nothing about where the phone is. */
+    suspend fun cameraSources(): List<ClosureSource> {
+        val bytes = get("api/cameras")
+        return decoding { apiJson.decodeFromString<CameraListDto>(bytes.decodeToString()).sources }
     }
 
     /** True when a compatible server answers, even if part of it is degraded. */
@@ -273,7 +281,18 @@ private class RouteSummaryDto(
     val distance: Double,
     val duration: Double,
     val legs: List<LegDto> = emptyList(),
+    val cameras: List<CameraDto> = emptyList(),
 )
+
+@Serializable
+private class CameraDto(val id: String, val kind: String, val name: String = "", val distance: Double) {
+    /** Null for a kind that this version of the app doesn't know. */
+    fun toCamera(): RouteCamera? =
+        CameraKind.entries.firstOrNull { it.apiName == kind }?.let { RouteCamera(id, it, name, distance) }
+}
+
+@Serializable
+private class CameraListDto(val sources: List<ClosureSource> = emptyList())
 
 @Serializable
 private class LegDto(val summary: String? = null)

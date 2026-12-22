@@ -40,6 +40,9 @@ class Settings(context: Context) {
     )
     val route: StateFlow<RoutePreferences> = _route.asStateFlow()
 
+    private val _cameraAlerts = MutableStateFlow(stored.getBoolean(CAMERA_ALERTS, true))
+    val cameraAlerts: StateFlow<Boolean> = _cameraAlerts.asStateFlow()
+
     private val _look = MutableStateFlow(
         Look(
             theme = Themes.shared.theme(stored.getString(THEME, null)),
@@ -68,6 +71,11 @@ class Settings(context: Context) {
         _route.value = preferences
     }
 
+    fun setCameraAlerts(isOn: Boolean) {
+        stored.edit { putBoolean(CAMERA_ALERTS, isOn) }
+        _cameraAlerts.value = isOn
+    }
+
     fun setLook(look: Look) {
         stored.edit {
             putString(THEME, look.theme.id)
@@ -80,6 +88,7 @@ class Settings(context: Context) {
     companion object {
         private const val SERVER = "server"
         private const val WELCOMED = "welcomed"
+        private const val CAMERA_ALERTS = "camera_alerts"
         private const val THEME = "theme"
         private const val APPEARANCE = "appearance"
         private const val MARKERS = "markers"

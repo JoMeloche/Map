@@ -90,6 +90,14 @@
     <string name="place_plugs">Prises : %s</string>
     <string name="place_power">Jusqu’à %s kW</string>
     <string name="place_park_ride">Stationnement incitatif</string>
+    <string name="camera_red_light">Caméra de feu rouge devant</string>
+    <string name="camera_speed">Radar photo devant</string>
+    <string name="camera_speed_and_red_light">Radar photo et caméra de feu rouge devant</string>
+    <string name="camera_mobile_speed">Radar photo mobile possible</string>
+    <string name="driving_title">En conduisant</string>
+    <string name="camera_alerts">Alertes de caméras</string>
+    <string name="camera_alerts_detail">Pour les radars photo et les caméras de feu rouge sur votre trajet. La liste n’est pas complète : respectez la signalisation.</string>
+    <string name="data_cameras">Radars photo et caméras de feu rouge</string>
 
     <string name="avoid_title">Éviter si possible</string>
     <string name="avoid_tolls">Péages</string>

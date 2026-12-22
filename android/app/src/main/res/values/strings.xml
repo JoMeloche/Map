@@ -88,6 +88,14 @@
     <string name="place_plugs">Plugs: %s</string>
     <string name="place_power">Up to %s kW</string>
     <string name="place_park_ride">Park and ride</string>
+    <string name="camera_red_light">Red-light camera ahead</string>
+    <string name="camera_speed">Speed camera ahead</string>
+    <string name="camera_speed_and_red_light">Speed and red-light camera ahead</string>
+    <string name="camera_mobile_speed">Possible mobile speed camera ahead</string>
+    <string name="driving_title">While driving</string>
+    <string name="camera_alerts">Camera alerts</string>
+    <string name="camera_alerts_detail">For speed and red-light cameras on your route. The list isn’t complete, so follow the signs and signals.</string>
+    <string name="data_cameras">Speed and red-light cameras</string>
 
     <string name="avoid_title">Avoid when possible</string>
     <string name="avoid_tolls">Tolls</string>
