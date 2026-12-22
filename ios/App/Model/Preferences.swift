@@ -22,6 +22,21 @@ import Observation
         didSet { Self.store.set(miles, forKey: "miles") }
     }
 
+    var themeID = Preferences.store.string(forKey: "theme") {
+        didSet { Self.store.set(themeID, forKey: "theme") }
+    }
+
+    var theme: Theme { ThemeCatalog.bundled.theme(themeID) }
+
+    var appearance = Preferences.store.string(forKey: "appearance").flatMap(Appearance.init) ?? .device {
+        didSet { Self.store.set(appearance.rawValue, forKey: "appearance") }
+    }
+
+    /// The ids of the marker categories that always show on the map.
+    var shownMarkers = Set(Preferences.store.stringArray(forKey: "markers") ?? []) {
+        didSet { Self.store.set(shownMarkers.sorted(), forKey: "markers") }
+    }
+
     var hasReadNotice = Preferences.store.bool(forKey: "hasReadNotice") {
         didSet { Self.store.set(hasReadNotice, forKey: "hasReadNotice") }
     }

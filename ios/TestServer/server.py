@@ -115,7 +115,19 @@ CLOSURES = {
 }
 
 
-def style(dark):
+MARKERS = [
+    ("grocery", "Test Grocery", 43.6470, -79.3790), ("gas", "Test Gas", 43.6453, -79.3786),
+    ("fast_food", "Test Burgers", 43.6440, -79.3820), ("restaurant", None, 43.6465, -79.3822),
+]
+STYLES = {name + mode: colors for name, mode, colors in [
+    ("", "light", ("#eef0ea", "#ffffff")), ("", "dark", ("#22262b", "#3a4048")),
+    ("sunset-", "light", ("#fbe6dc", "#ffffff")), ("sunset-", "dark", ("#241238", "#4d2f66")),
+    ("circuit-", "light", ("#d9dcdd", "#ffffff")), ("circuit-", "dark", ("#0c1013", "#303a41")),
+]}
+
+
+def style(name):
+    land, street = STYLES[name]
     streets = [[[-79.41 + i * 0.003, 43.63], [-79.41 + i * 0.003, 43.67]] for i in range(20)]
     streets += [[[-79.41, 43.63 + i * 0.0025], [-79.35, 43.63 + i * 0.0025]] for i in range(17)]
     return {
@@ -124,12 +136,20 @@ def style(dark):
             "streets": {"type": "geojson", "data": {
                 "type": "Feature", "properties": {}, "geometry": {"type": "MultiLineString", "coordinates": streets}}},
             "foreign": {"type": "vector", "tiles": ["https://tiles.example.com/{z}/{x}/{y}.mvt"], "maxzoom": 14},
+            "markers": {"type": "geojson", "data": {"type": "FeatureCollection", "features": [
+                {"type": "Feature", "geometry": {"type": "Point", "coordinates": [lon, lat]},
+                 "properties": {"id": "N-" + kind, "kind": kind, **({"name": name} if name else {})}}
+                for kind, name, lat, lon in MARKERS]}},
         },
         "layers": [
-            {"id": "land", "type": "background", "paint": {"background-color": "#22262b" if dark else "#eef0ea"}},
+            {"id": "land", "type": "background", "paint": {"background-color": land}},
             {"id": "foreign", "type": "line", "source": "foreign", "source-layer": "roads"},
             {"id": "streets", "type": "line", "source": "streets",
-             "paint": {"line-color": "#3a4048" if dark else "#ffffff", "line-width": 6}},
+             "paint": {"line-color": street, "line-width": 6}},
+            # The real ones are pictures with a name. These are dots in the same layers.
+            *({"id": "marker-" + kind, "type": "circle", "source": "markers", "filter": ["==", ["get", "kind"], kind],
+               "layout": {"visibility": "none"}, "paint": {"circle-color": "#b0417a", "circle-radius": 9}}
+              for kind, *_ in MARKERS),
         ],
     }
 
@@ -146,8 +166,8 @@ class Handler(BaseHTTPRequestHandler):
                 self.answer(None, 304)
             else:
                 self.answer(CLOSURES)
-        elif path in ("/map/style/light.json", "/map/style/dark.json"):
-            self.answer(style("dark" in path))
+        elif path.startswith("/map/style/") and path[11:-5] in STYLES:
+            self.answer(style(path[11:-5]))
         else:
             self.fail(404, "not_found")
 

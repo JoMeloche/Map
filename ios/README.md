@@ -35,6 +35,8 @@ ready-made screens import Apple's MapKit, which this app must not contain.
 - No MapKit, no Apple geocoding or search, no analytics, no crash reporter. See [PRIVACY.md](PRIVACY.md).
 - Every request goes through `ServerOnly`, which refuses other hosts.
 - Never save or log a coordinate, a search or a trip.
+- Colours come from `../themes/themes.json`, which the web map and the Android app share. `Look.swift` turns them into
+  SwiftUI's. Classic keeps the system's own materials.
 - New text needs a French translation in `App/Localizable.xcstrings`.
 
 ## Before the App Store

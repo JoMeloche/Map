@@ -27,7 +27,7 @@ final class TripTests: XCTestCase {
     }
 
     func testArrival() {
-        launch(language: "en", region: "CA", simulationSpeed: 2)
+        launch(language: "en", region: "CA", simulationSpeed: 2, theme: "circuit", appearance: "dark")
         chooseRoute(takingScreenshots: false)
         app.buttons["simulate"].tap()
         let lastStreet = app.buttons.matching(identifier: "next-turn")
@@ -59,6 +59,33 @@ final class TripTests: XCTestCase {
         screenshot("9 Privacy in French")
     }
 
+    func testThemesAndMarkers() {
+        launch(language: "en", region: "CA")
+        app.buttons["continue"].tap()
+        allowLocation()
+        tap(app.buttons["Settings"])
+        tap(app.buttons["theme-sunset"])
+        for category in ["grocery", "gas", "fast_food", "restaurant"] {
+            let row = app.switches.matching(identifier: "marker-\(category)").firstMatch
+            for _ in 0 ..< 3 where !row.isHittable { app.swipeUp() }
+            // Only the switch at the end of the row reacts to a tap.
+            row.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
+            XCTAssertEqual(row.value as? String, "1", category)
+        }
+        screenshot("A Settings in Sunset Coast")
+        app.buttons["Done"].tap()
+        sleep(3)
+        screenshot("B Map with markers")
+        // The gas station of the test server, 0.002 degrees east of the position in the middle of the map.
+        app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            .withOffset(CGVector(dx: 87, dy: 0)).tap()
+        XCTAssertTrue(app.staticTexts["Test Gas"].waitForExistence(timeout: 30))
+        tap(app.buttons["directions"])
+        XCTAssertTrue(app.buttons["start"].waitForExistence(timeout: 30))
+        sleep(2)
+        screenshot("C Directions to a marker")
+    }
+
     // MARK: -
 
     /// From the welcome screen to the choice of routes to City Hall.
@@ -81,9 +108,12 @@ final class TripTests: XCTestCase {
         if takingScreenshots { screenshot("3 Routes") }
     }
 
-    private func launch(language: String, region: String, simulationSpeed: Double = 1) {
+    private func launch(language: String, region: String, simulationSpeed: Double = 1,
+                        theme: String = "classic", appearance: String = "device") {
         app.launchArguments = [
             "-hasReadNotice", "NO", "-simulationSpeed", "\(simulationSpeed)", "-mapFrameRate", "4",
+            // Whatever an earlier test chose.
+            "-theme", theme, "-appearance", appearance, "-markers", "()",
             "-AppleLanguages", "(\(language))", "-AppleLocale", "\(language)_\(region)",
         ]
         app.launch()

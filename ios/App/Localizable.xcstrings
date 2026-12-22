@@ -31,6 +31,16 @@
         }
       }
     },
+    "Always show on the map": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toujours afficher sur la carte"
+          }
+        }
+      }
+    },
     "Asks the server for the map tiles around what you look at, which shows it the area.": {
       "localizations": {
         "fr": {
@@ -167,6 +177,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Continuer"
+          }
+        }
+      }
+    },
+    "Dark": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sombre"
           }
         }
       }
@@ -357,6 +377,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Voie fermée devant."
+          }
+        }
+      }
+    },
+    "Light": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clair"
+          }
+        }
+      }
+    },
+    "Light or dark": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clair ou sombre"
           }
         }
       }
@@ -581,6 +621,16 @@
         }
       }
     },
+    "Same as device": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comme l’appareil"
+          }
+        }
+      }
+    },
     "Search": {
       "localizations": {
         "fr": {
@@ -767,6 +817,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Le serveur a un problème. Réessayez plus tard."
+          }
+        }
+      }
+    },
+    "Theme": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thème"
           }
         }
       }
@@ -977,6 +1037,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vous utilisez cette app de guidage routier en temps réel à vos propres risques. Les données de localisation peuvent être inexactes."
+          }
+        }
+      }
+    },
+    "Zoom in to a city to see them. Tap one for directions.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zoomez sur une ville pour les voir. Touchez un repère pour obtenir l’itinéraire."
           }
         }
       }

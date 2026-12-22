@@ -173,11 +173,11 @@ final class ServerTests: XCTestCase {
     func testMapStyle() {
         let server = ServerAddress("https://map.example.ca")!
         XCTAssertEqual(
-            server.mapStyle(dark: true, language: "fr").absoluteString,
+            server.mapStyle("dark", language: "fr").absoluteString,
             "https://map.example.ca/map/style/dark.json?lang=fr"
         )
         XCTAssertEqual(
-            server.mapStyle(dark: false, language: "en").absoluteString,
+            server.mapStyle("light", language: "en").absoluteString,
             "https://map.example.ca/map/style/light.json"
         )
     }
@@ -271,5 +271,33 @@ extension URLSessionConfiguration {
         let configuration = URLSessionConfiguration.ephemeral
         configuration.protocolClasses = [Stub.self]
         return configuration
+    }
+}
+
+final class ThemeTests: XCTestCase {
+    func testReadsTheSharedThemes() throws {
+        // ios/MapCore/Tests/MapCoreTests/MapCoreTests.swift, five levels below the repository.
+        var root = URL(fileURLWithPath: #filePath)
+        for _ in 0 ..< 5 { root.deleteLastPathComponent() }
+        let catalog = try ThemeCatalog(json: Data(contentsOf: root.appendingPathComponent("themes/themes.json")))
+
+        XCTAssertEqual(catalog.themes.map(\.id), ["classic", "sunset", "circuit"])
+        XCTAssertEqual(catalog.theme("sunset").variant(dark: true).style, "sunset-dark")
+        XCTAssertEqual(catalog.theme("from-the-future").id, "classic")
+        XCTAssertEqual(catalog.theme(nil).id, "classic")
+        XCTAssertEqual(catalog.markers.map(\.id), ["grocery", "gas", "fast_food", "restaurant"])
+        for theme in catalog.themes {
+            for variant in [theme.light, theme.dark] {
+                XCTAssertEqual(Set(variant.colors.markers.keys), Set(catalog.markers.map(\.id)), theme.id)
+            }
+        }
+    }
+
+    func testColors() throws {
+        let color = try XCTUnwrap(HexColor("#ff8000"))
+        XCTAssertEqual(color.red, 1)
+        XCTAssertEqual(color.green, 0.502, accuracy: 0.001)
+        XCTAssertEqual(color.blue, 0)
+        for text in ["ff8000", "#ff80", "#ff800g", ""] { XCTAssertNil(HexColor(text), text) }
     }
 }

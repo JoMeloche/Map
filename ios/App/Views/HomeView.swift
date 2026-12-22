@@ -9,6 +9,7 @@ struct HomeView: View {
     @State private var showsSettings = false
     @State private var panelHeight: CGFloat = 0
 
+    private var look: Look { Look(model.settings.theme, dark: colorScheme == .dark) }
     private var isDriving: Bool { model.navigator.phase != .idle }
 
     var body: some View {
@@ -18,6 +19,10 @@ struct HomeView: View {
                 onFollowingChange: { model.isFollowing = $0 },
                 onClosureTap: { id in
                     model.selectedClosure = id.flatMap { id in model.closures.closures.first { $0.id == id } }
+                },
+                onMarkerTap: { place in
+                    // Not during a trip: it would replace the destination.
+                    if !isDriving { model.show(place) }
                 },
                 onLongPress: { model.showPlace(at: $0) }
             )
@@ -29,14 +34,18 @@ struct HomeView: View {
                 browse
             }
         }
+        .themed(look)
         .sheet(item: $model.selectedClosure) { closure in
             ClosureView(closure: closure, source: model.closures.source(of: closure))
+                .themed(look)
                 .presentationDetents([.medium, .large])
         }
-        .sheet(isPresented: $showsSettings) { SettingsView(model: model) }
+        .sheet(isPresented: $showsSettings) { SettingsView(model: model).themed(look) }
         .fullScreenCover(isPresented: .constant(!model.settings.hasReadNotice)) {
-            WelcomeView { model.settings.hasReadNotice = true }
+            WelcomeView { model.settings.hasReadNotice = true }.themed(look)
         }
+        .onAppear { model.settings.appearance.apply() }
+        .onChange(of: model.settings.appearance) { _, appearance in appearance.apply() }
         .onChange(of: scenePhase, initial: true) { _, phase in
             switch phase {
             case .active:
@@ -66,8 +75,10 @@ struct HomeView: View {
 
     private var mapContent: MapView.Content {
         var content = MapView.Content(styleURL: model.settings.server.mapStyle(
-            dark: colorScheme == .dark, language: Preferences.isFrench ? "fr" : "en"
+            model.settings.theme.variant(dark: colorScheme == .dark).style, language: Preferences.isFrench ? "fr" : "en"
         ))
+        content.colors = look.map
+        content.markers = ThemeCatalog.bundled.markers.filter { model.settings.shownMarkers.contains($0.id) }
         content.closures = model.activeClosures
         content.destination = model.place?.coordinate
         content.location = model.location.current
@@ -91,7 +102,7 @@ struct HomeView: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.horizontal, 16)
                         .frame(height: 50)
-                        .background(.regularMaterial, in: .capsule)
+                        .background(look.panel, in: .rect(cornerRadius: look.isClassic ? 25 : min(look.radius, 25)))
                 }
                 .accessibilityIdentifier("search")
                 RoundButton("Settings", systemImage: "gearshape") { showsSettings = true }
@@ -102,7 +113,7 @@ struct HomeView: View {
                 Label("Can’t reach the server. Closures may be out of date.", systemImage: "wifi.exclamationmark")
                     .font(.footnote)
                     .padding(10)
-                    .background(.regularMaterial, in: .rect(cornerRadius: 12))
+                    .background(look.panel, in: .rect(cornerRadius: min(look.radius, 12)))
             }
 
             Spacer()
@@ -126,11 +137,13 @@ struct HomeView: View {
                 isSearching = false
                 model.show(place)
             }
+            .themed(look)
         }
     }
 }
 
 struct RoundButton: View {
+    @Environment(\.look) private var look
     private let title: LocalizedStringKey
     private let systemImage: String
     private let action: () -> Void
@@ -147,7 +160,7 @@ struct RoundButton: View {
                 .labelStyle(.iconOnly)
                 .font(.title3)
                 .frame(width: 50, height: 50)
-                .background(.regularMaterial, in: .circle)
+                .background(look.panel, in: .rect(cornerRadius: min(look.isClassic ? 25 : look.radius, 25)))
         }
         .foregroundStyle(.primary)
     }
@@ -155,11 +168,13 @@ struct RoundButton: View {
 
 /// The credit that OpenStreetMap's licence requires on every map.
 struct MapCredit: View {
+    @Environment(\.look) private var look
+
     var body: some View {
         Text(verbatim: "© OpenStreetMap contributors")
             .font(.caption2)
             .padding(.horizontal, 6)
             .padding(.vertical, 2)
-            .background(.thinMaterial, in: .capsule)
+            .background(look.isClassic ? AnyShapeStyle(.thinMaterial) : look.panel, in: .capsule)
     }
 }

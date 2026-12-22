@@ -6,6 +6,7 @@ struct SearchView: View {
     let onChoose: (Place) -> Void
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.look) private var look
     @State private var text = ""
     @State private var results: [Place] = []
     @State private var failure: ServerError?
@@ -15,18 +16,22 @@ struct SearchView: View {
     var body: some View {
         NavigationStack {
             List {
-                if let failure {
-                    Text(failure.message).foregroundStyle(.secondary)
-                } else if results.isEmpty, answered.count >= 2 {
-                    Text("Nothing found for “\(answered)”").foregroundStyle(.secondary)
+                Group {
+                    if let failure {
+                        Text(failure.message).foregroundStyle(.secondary)
+                    } else if results.isEmpty, answered.count >= 2 {
+                        Text("Nothing found for “\(answered)”").foregroundStyle(.secondary)
+                    }
+                    ForEach(results) { place in
+                        Button { onChoose(place) } label: { row(place) }
+                            .buttonStyle(.plain)
+                            .accessibilityIdentifier("result")
+                    }
                 }
-                ForEach(results) { place in
-                    Button { onChoose(place) } label: { row(place) }
-                        .buttonStyle(.plain)
-                        .accessibilityIdentifier("result")
-                }
+                .listRowBackground(look.page)
             }
             .listStyle(.plain)
+            .themedPage(look)
             .safeAreaInset(edge: .top) {
                 TextField("Address or place", text: $text)
                     .focused($isFocused)
