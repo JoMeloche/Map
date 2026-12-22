@@ -1,4 +1,5 @@
 import type { Position } from "../geo.ts";
+import type { FeedSource } from "./store.ts";
 
 export type Severity = "closed" | "partial" | "info";
 export type Cause = "construction" | "incident" | "event" | "weather" | "other";
@@ -30,15 +31,7 @@ export interface Closure {
   properties: ClosureProperties;
 }
 
-export interface ClosureSource {
-  id: string;
-  name: string;
-  attribution: string;
-  url: string;
-  /** False when the source can't run, for example without its API key. */
-  enabled: boolean;
-  load(now: Date): Promise<Closure[]>;
-}
+export type ClosureSource = FeedSource<Closure>;
 
 export function makeClosure(geometry: ClosureGeometry, properties: ClosureProperties): Closure {
   return { type: "Feature", id: properties.id, geometry, properties };

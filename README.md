@@ -102,8 +102,11 @@ now, the server looks for one that avoids it. If there is no way around, the app
 ## Known limits
 
 - **No live traffic.** Arrival times are estimates without it.
-- **Closures are incomplete.** Québec 511 and Toronto work. Ontario 511 is off until you add a key, and has only been
-  tested with sample records. Montréal's feed was answering "not found" on 22 December 2026.
+- **Closures are incomplete.** Québec 511, Toronto, Ottawa and Montréal work. Ontario 511 is off until you add a key,
+  and has only been tested with sample records. Montréal's live feed stopped answering in December 2026, so the app
+  reads the city's daily list of street work instead. It has no accidents. The city's
+  points are often off the closed street, so the server finds the block by its street names. When it can't, the
+  closure is shown but routes may not avoid it. Gatineau's city streets are missing, because no public feed was found.
 - **Closures can be missed.** The feeds can be wrong or late, and some describe a closure only in words. Follow the
   signs on the road.
 - **Only the recommended route is checked for closures**, not the alternatives.
@@ -119,8 +122,9 @@ Database License. Closures come from:
 | Source | Licence |
 | --- | --- |
 | [Québec 511](https://www.quebec511.info) | Ministère des Transports et de la Mobilité durable, CC-BY 4.0 |
-| [Ville de Montréal](https://donnees.montreal.ca/dataset/entraves-circulation) | CC-BY 4.0 |
+| [Ville de Montréal](https://donnees.montreal.ca/dataset/info-travaux) | CC-BY 4.0 |
 | [City of Toronto](https://open.toronto.ca/dataset/road-restrictions/) | Open Government Licence – Toronto |
+| [City of Ottawa](https://traffic.ottawa.ca/en/opendata) | Not named on the feed's page, still to confirm with the city |
 | [Ontario 511](https://511on.ca) | Open Government Licence – Ontario |
 
 ## Licence
