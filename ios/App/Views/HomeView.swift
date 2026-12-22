@@ -55,6 +55,10 @@ struct HomeView: View {
             // The first position: go there, unless the person is already looking at something.
             if !isUnknown, model.place == nil, !isDriving { model.camera = CameraRequest(.follow) }
         }
+        .onChange(of: model.navigator.phase) { _, phase in
+            // Stop moving with the car, and show where it is relative to the destination.
+            if phase == .arrived, let place = model.place { model.camera = CameraRequest(.place(place.coordinate)) }
+        }
         .onChange(of: isDriving, initial: true) { _, isDriving in
             UIApplication.shared.isIdleTimerDisabled = isDriving
         }
