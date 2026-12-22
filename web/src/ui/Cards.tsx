@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'preact/hooks'
 import { formatAge, formatDate } from '../format'
 import { locale, t } from '../i18n'
-import { aboutOpen, closureFile, missingSources, openDirections, selected, selectPlace, selectedClosure, selectedClosureId, shown, theme } from '../state'
+import { aboutOpen, closureFile, missingSources, openDirections, selected, selectPlace, selectedClosure, selectedClosureId, shown } from '../state'
 import type { Severity } from '../types'
 import { Icon, SeverityMark } from './icons'
 
@@ -17,6 +17,7 @@ export function PlaceCard() {
         </button>
       </header>
       {place.label && <p>{place.label}</p>}
+      {place.note && <p>{place.note}</p>}
       <div class="actions">
         <button type="button" class="primary" onClick={() => openDirections(null, place)}>
           <Icon name="directions" />
@@ -131,14 +132,6 @@ export function About() {
         <p>{t().accuracy}</p>
         <h3>{t().basemap}</h3>
         <p><a href="https://www.openstreetmap.org/copyright" {...outside}>{t().osm}</a></p>
-        <h3 id="theme-title">{t().theme}</h3>
-        <div class="chips" role="group" aria-labelledby="theme-title">
-          {(['auto', 'light', 'dark'] as const).map((choice) => (
-            <button key={choice} type="button" aria-pressed={theme.value === choice} onClick={() => (theme.value = choice)}>
-              {t().themes[choice]}
-            </button>
-          ))}
-        </div>
       </div>
     </dialog>
   )

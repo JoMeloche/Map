@@ -9,19 +9,25 @@ import { afterRender, bearing, mapStatus, northUp, showPoint, startMap, zoomBy }
 import {
   aboutOpen,
   closuresFailed,
+  colors,
   dark,
   openDirections,
+  placesFailed,
   selectPlace,
   selected,
   selectedClosureId,
   startClosures,
   startRouting,
+  themeId,
+  themesOpen,
   view,
 } from './state'
+import { cssVariables, themeById } from './themes'
 import { About, ClosureCard, ClosureFilter, PlaceCard } from './ui/Cards'
 import { TripForm, TripResult } from './ui/Directions'
 import { Icon } from './ui/icons'
 import { PlaceField } from './ui/PlaceField'
+import { Themes } from './ui/Themes'
 
 function MapView() {
   const container = useRef<HTMLDivElement>(null)
@@ -56,7 +62,9 @@ function App() {
         ? t().basemapFailed
         : closuresFailed.value
           ? t().closuresOff
-          : null
+          : placesFailed.value
+            ? t().placesOff
+            : null
   const directions = view.value === 'directions'
   return (
     <>
@@ -72,6 +80,9 @@ function App() {
       <nav class="controls" aria-label={t().map}>
         <button type="button" class="wide" lang={lang.value === 'fr' ? 'en' : 'fr'} onClick={() => (lang.value = lang.value === 'fr' ? 'en' : 'fr')}>
           {t().language}
+        </button>
+        <button type="button" aria-label={t().themesTitle} title={t().themesTitle} onClick={() => (themesOpen.value = true)}>
+          <Icon name="palette" />
         </button>
         <button type="button" aria-label={t().about} title={t().about} onClick={() => (aboutOpen.value = true)}>
           <Icon name="info" />
@@ -91,6 +102,7 @@ function App() {
       <a class="credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">
         {t().osm}
       </a>
+      <Themes />
       <About />
     </>
   )
@@ -101,7 +113,12 @@ effect(() => {
   document.title = t().map
 })
 effect(() => {
-  document.documentElement.dataset.theme = dark.value ? 'dark' : 'light'
+  const root = document.documentElement
+  const theme = themeById(themeId.value)
+  root.dataset.theme = theme.id
+  root.dataset.mode = dark.value ? 'dark' : 'light'
+  root.style.colorScheme = root.dataset.mode
+  for (const [name, value] of Object.entries(cssVariables(theme, colors.value))) root.style.setProperty(name, value)
 })
 
 startRouting()

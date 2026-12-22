@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Downloads the map and builds the routing data. Every step can be run again on its own:
-#   docker compose run --rm setup [map] [routing] [search]
+#   docker compose run --rm setup [map] [routing] [places] [search]
 set -euo pipefail
 
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -45,8 +45,10 @@ map() {
   mv "$DATA/map/new.pmtiles" "$DATA/map/basemap.pmtiles"
 }
 
-routing() {
-  mkdir -p "$DATA/osm" "$DATA/valhalla"
+# Downloads the OpenStreetMap data once, for the steps that need it.
+region() {
+  [ ! -f "$DATA/osm/region.osm.pbf" ] || return 0
+  mkdir -p "$DATA/osm"
   local files=() file
   for url in $EXTRACTS; do
     echo "Roads: $url"
@@ -55,8 +57,14 @@ routing() {
     files+=("$file")
   done
   # Roads on the border are in both files, so they have to be merged first.
-  osmium merge --overwrite -o "$DATA/osm/region.osm.pbf" "${files[@]}"
+  osmium merge --overwrite -o "$DATA/osm/merged.osm.pbf" "${files[@]}"
+  rm "${files[@]}"
+  mv "$DATA/osm/merged.osm.pbf" "$DATA/osm/region.osm.pbf"
+}
 
+routing() {
+  region
+  mkdir -p "$DATA/valhalla"
   local out=$DATA/valhalla
   rm -rf "$out/tiles"
   valhalla_build_config --mjolnir-tile-dir "$out/tiles" --mjolnir-tile-extract "$out/tiles.tar" \
@@ -68,7 +76,22 @@ routing() {
   valhalla_build_admins -c "$out/valhalla.json" "$DATA/osm/country.osm.pbf"
   valhalla_build_tiles -c "$out/valhalla.json" "$DATA/osm/region.osm.pbf"
   valhalla_build_extract -c "$out/valhalla.json" --overwrite
-  rm -rf "$out/tiles" "$DATA/osm"
+  rm -rf "$out/tiles"
+}
+
+places() {
+  region
+  echo "Stores, gas stations and other marked places"
+  mkdir -p "$DATA/map"
+  # The kinds that src/places.ts shows.
+  osmium tags-filter --overwrite -o "$DATA/osm/places.osm.pbf" "$DATA/osm/region.osm.pbf" \
+    nwr/shop=supermarket,grocery,greengrocer,coffee,car_repair,tyres \
+    nwr/amenity=fuel,fast_food,restaurant,cafe,charging_station,parking,car_wash,hospital,pharmacy,toilets,atm,bank \
+    nwr/highway=rest_area,services \
+    nwr/tourism=hotel,motel,camp_site,caravan_site,attraction,museum,viewpoint,zoo,aquarium,theme_park
+  osmium export --overwrite -f geojsonseq -x print_record_separator=false --add-unique-id=type_id \
+    --geometry-types=point,polygon -o "$DATA/map/places.new" "$DATA/osm/places.osm.pbf"
+  mv "$DATA/map/places.new" "$DATA/map/places.geojsonseq"
 }
 
 search() {
@@ -81,10 +104,12 @@ search() {
   mv "$DATA/photon.new" "$DATA/photon"
 }
 
-[ $# -gt 0 ] || set -- map routing search
+[ $# -gt 0 ] || set -- map routing places search
+rm -rf "$DATA/osm" # Left over if an earlier run stopped halfway.
 for step in "$@"; do
   case $step in
-    map | routing | search) "$step" ;;
+    map | routing | places | search) "$step" ;;
     *) echo "Unknown step: $step" >&2 && exit 2 ;;
   esac
 done
+rm -rf "$DATA/osm"

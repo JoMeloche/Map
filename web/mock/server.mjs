@@ -1,6 +1,7 @@
 // A stand-in for the real server, so the web map can be worked on alone: node mock/server.mjs
 // It answers with made-up data in the shapes that docs/api.md describes, and draws no background map.
 import { createServer } from 'node:http'
+import list from '../../themes/themes.json' with { type: 'json' }
 
 const PORT = Number(process.env.PORT ?? 8080)
 const ago = (hours) => new Date(Date.now() - hours * 3_600_000).toISOString()
@@ -101,11 +102,21 @@ function route({ locations, language, alternates = 0, costing = 'auto' }) {
   }
 }
 
-const style = (dark) => ({
+const shops = [['gas', 'Sample Gas', -79.3835, 43.6475], ['grocery', 'Sample Grocer', -79.379, 43.648], ['fast_food', 'Sample Burgers', -79.3775, 43.6462], ['restaurant', 'Sample Bistro', -79.3822, 43.6438], ['ev_charging', 'Sample Chargers', -79.384, 43.6445, { plugs: 'CCS, CHAdeMO', power_kw: 150 }], ['parking', 'Sample Parking', -79.3765, 43.6445, { park_ride: true }]]
+
+const style = (colors) => ({
   version: 8,
   glyphs: '/map/fonts/{fontstack}/{range}.pbf',
-  sources: {},
-  layers: [{ id: 'background', type: 'background', paint: { 'background-color': dark ? '#1d2225' : '#eceeea' } }],
+  sources: {
+    places: { type: 'geojson', data: collection(shops.map(([kind, name, lon, lat, more]) => ({ type: 'Feature', geometry: point(lon, lat), properties: { kind, name, address: '1 Sample Street', ...more } }))) },
+  },
+  layers: [
+    { id: 'background', type: 'background', paint: { 'background-color': colors.land } },
+    ...list.markers.map(({ id, layer }) => ({
+      id: layer, type: 'circle', source: 'places', minzoom: 10, filter: ['==', ['get', 'kind'], id], layout: { visibility: 'none' },
+      paint: { 'circle-radius': 9, 'circle-color': colors.markers[id], 'circle-stroke-color': colors.markerSign, 'circle-stroke-width': 2 },
+    })),
+  ],
 })
 
 const fold = (text) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
@@ -119,7 +130,7 @@ createServer(async (req, res) => {
     res.end(JSON.stringify(value))
   }
   const path = `${req.method} ${req.url.split('?')[0]}`
-  if (path === 'GET /api/health') return send(200, { status: 'ok', parts: { routing: 'ok', search: 'ok', basemap: 'ok', closures: 'ok' } })
+  if (path === 'GET /api/health') return send(200, { status: 'ok', parts: { routing: 'ok', search: 'ok', basemap: 'ok', places: 'ok', closures: 'ok' } })
   if (path === 'GET /api/closures') return send(200, closures)
   if (path === 'POST /api/search') return send(200, collection(places.map(feature).filter((f) => fold(`${f.properties.name} ${f.properties.label}`).includes(fold(body.q)))))
   if (path === 'POST /api/reverse') return send(200, collection([feature(['Sample address', '123 Sample Street, Ontario', body.lon, body.lat], 0)]))
@@ -127,7 +138,7 @@ createServer(async (req, res) => {
     if (body.locations.some((l) => l.lat < 41 || l.lon < -96)) return send(400, { error: { code: 'outside_region', message: 'Outside the region' } })
     return send(200, route(body))
   }
-  const theme = /^GET \/map\/style\/(light|dark)\.json$/.exec(path)
-  if (theme) return send(200, style(theme[1] === 'dark'))
+  const wanted = list.themes.flatMap((theme) => [theme.light, theme.dark]).find((s) => path === `GET /map/style/${s.style}.json`)
+  if (wanted) return send(200, style(wanted.colors))
   send(404, { error: { code: 'not_found', message: 'Not found' } })
 }).listen(PORT, () => console.log(`Mock server on http://localhost:${PORT}`))
