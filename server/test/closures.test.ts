@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { roadKeys } from "../src/closures/match.ts";
-import { parseMontreal } from "../src/closures/montreal.ts";
+import { parseMontreal, permitTime } from "../src/closures/montreal.ts";
 import { inPeriods, parseOttawa } from "../src/closures/ottawa.ts";
 import { parseOntario } from "../src/closures/ontario511.ts";
 import { parseWarnings, parseWorks, severity } from "../src/closures/quebec511.ts";
@@ -121,14 +121,41 @@ test("closes a Toronto street when only the note says so", () => {
   assert.equal(severity("Full closure of the road. Nightly, 9:00pm to 5:00am.", "Activity Schedule"), "partial");
 });
 
-test("reads Montreal's CIFS feed", () => {
-  const [c] = parseMontreal(
-    { incidents: [{ id: "a1", type: "ROAD_CLOSED", subtype: "ROAD_CLOSED_CONSTRUCTION", street: "Rue Sherbrooke O", polyline: "45.50 -73.57 45.51 -73.58", starttime: "2026-12-01T00:00:00-05:00", direction: "BOTH_DIRECTIONS" }] },
-    NOW,
-  );
-  assert.deepEqual(c!.geometry, { type: "LineString", coordinates: [[-73.57, 45.5], [-73.58, 45.51]] });
-  assert.equal(c!.properties.severity, "closed");
-  assert.equal(c!.properties.starts_at, "2026-12-01T05:00:00Z");
+test("reads Montreal's permits and what they do to each street", () => {
+  const permit = {
+    id: "p1",
+    permit_permit_id: "OCC-1",
+    duration_start_date: "2026-12-20T19:00:00Z",
+    duration_end_date: "2026-12-31T18:59:59Z",
+    reason_category: "Égouts et aqueducs - Excavation",
+    duration_days_tue_active: "t",
+    duration_days_tue_all_day_round: "f",
+    duration_days_tue_start_time: "07:00",
+    duration_days_tue_end_time: "17:00",
+    load_date: "2026-12-22T00:03:38Z",
+    longitude: "-73.5",
+    latitude: "45.6",
+  };
+  const impact = { id_request: "p1", streetimpacttype: "Rue barrée", name: "rue Victoria  (P.-A.-T.)", fromname: "31e avenue", toname: "32e avenue" };
+  const read = (change: object, now = NOW) =>
+    parseMontreal({ result: { records: [permit] } }, { result: { records: [{ ...impact, ...change }] } }, now);
+  const c = read({})[0]!.properties;
+  assert.deepEqual([c.id, c.severity, c.cause, c.road], ["montreal:OCC-1", "closed", "construction", "rue Victoria"]);
+  assert.equal(c.title, "rue Victoria, entre 31e avenue et 32e avenue");
+  assert.equal(c.starts_at, "2026-12-21T05:00:00Z");
+  assert.equal(c.ends_at, "2027-01-01T04:59:59Z");
+  assert.equal(read({}, new Date("2026-12-23T01:00:00Z"))[0]!.properties.severity, "info"); // Tuesday 8 pm
+  assert.equal(read({}, new Date("2026-12-23T17:00:00Z"))[0]!.properties.severity, "info"); // Wednesday
+  assert.equal(read({ streetimpacttype: "Voie de circulation obstruée" })[0]!.properties.severity, "partial");
+  assert.equal(read({ streetimpacttype: "Voie de stationnement obstruée" }).length, 0);
+  assert.equal(read({ id_request: "other" }).length, 0);
+  assert.throws(() => parseMontreal({ success: false }, { success: false }, NOW));
+});
+
+test("corrects Montreal's permit times", () => {
+  assert.equal(permitTime("2026-07-02T20:00:00Z"), "2026-07-03T04:00:00Z");
+  assert.equal(permitTime("2027-06-30T19:59:59Z"), "2027-07-01T03:59:59Z");
+  assert.equal(permitTime("2027-01-01T04:59:59Z"), "2027-01-01T04:59:59Z");
 });
 
 test("reads Ontario events, and doesn't trust a repeating closure", () => {
