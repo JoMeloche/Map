@@ -625,10 +625,10 @@ dialog .chips {
 
 /* Sunset Coast */
 [data-theme='sunset'] .primary {
-  background: linear-gradient(100deg, var(--accent), #8a1fa8);
+  background: linear-gradient(100deg, var(--accent), #a3238f);
 }
 [data-theme='sunset'][data-mode='dark'] .primary {
-  background: linear-gradient(100deg, var(--accent), #ffb066);
+  background: linear-gradient(100deg, var(--accent), #ffab9a);
 }
 /* Street Circuit */
 [data-theme='circuit'] :is(h2, .routes strong) {

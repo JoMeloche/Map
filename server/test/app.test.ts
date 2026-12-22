@@ -5,6 +5,7 @@ import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, test } from "node:test";
+import { validateStyleMin } from "@maplibre/maplibre-gl-style-spec";
 import { PNG } from "pngjs";
 import { buildApp } from "../src/app.ts";
 import { ClosureStore } from "../src/closures/store.ts";
@@ -131,6 +132,8 @@ test("serves every theme with hidden marker layers after the labels", async () =
     const r = await app.inject(`/map/style/${style}.json`);
     assert.equal(r.statusCode, 200, style);
     const { layers, sprite } = r.json();
+    // MapLibre shows nothing at all when any part of a style is wrong.
+    assert.deepEqual(validateStyleMin(r.json()).map((e) => e.message), [], style);
     const last = layers.slice(-markers.length);
     assert.deepEqual(last.map((l: any) => l.id).sort(), markers.map((m: any) => m.layer).sort());
     assert.ok(last.every((l: any) => l.layout.visibility === "none"));
