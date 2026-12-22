@@ -48,7 +48,15 @@ jobs:
 
       # A simulator's first start keeps the machine busy for minutes. Tests that start meanwhile time out.
       - name: Start the simulator
-        run: xcrun simctl bootstatus "iPhone 17" -b
+        run: |
+          xcrun simctl bootstatus "iPhone 17" -b
+          # It says it is ready while it is still busy.
+          for _ in {1..30}; do
+            load=$(sysctl -n vm.loadavg | awk '{print int($2)}')
+            echo "load $load"
+            [ "$load" -lt 5 ] && break
+            sleep 10
+          done
 
       - name: Test the app
         run: |
@@ -56,11 +64,32 @@ jobs:
           # Every address that the app connects to while the tests run.
           (while true; do lsof -nP -a -i -c Map -F n 2>/dev/null | grep '^n' || true; sleep 0.3; done > connections.log) &
           set -o pipefail
-          xcodebuild test-without-building -project Map.xcodeproj -scheme Map \
-            -destination 'platform=iOS Simulator,name=iPhone 17' -derivedDataPath build \
-            -resultBundlePath Tests.xcresult 2>&1 \
-            | tee test.log | grep -E "( error: |Test Case|\*\*|^ +t = )" \
-            || (tail -80 test.log; exit 1)
+          run() {
+            name=$1; shift
+            xcodebuild test-without-building -project Map.xcodeproj -scheme Map \
+              -destination 'platform=iOS Simulator,name=iPhone 17' -derivedDataPath build \
+              -resultBundlePath "$name.xcresult" "$@" 2>&1 \
+              | tee "$name.log" | grep -E "( error: |Test Case|\*\*|^ +t = )"
+          }
+          # On a slow machine, iOS sometimes doesn't let the test runner start in time. Then no screen test has
+          # run yet, and one more start is fair. A test that fails is never repeated.
+          run_or_restart() {
+            name=$1; shift
+            run "$name" "$@" && return
+            if grep -q "failed to initialize for UI testing" "$name.log"; then
+              echo "The test runner didn't start. Starting it once more."
+              name=$name-again
+              run "$name" "$@" && return
+            fi
+            tail -80 "$name.log"
+            exit 1
+          }
+          foreign=MapUITests/TripTests/testForeignHostIsRefused
+          run_or_restart light -skip-testing:$foreign
+          # Setting this from inside a test had no effect on the app.
+          xcrun simctl ui "iPhone 17" appearance dark
+          run_or_restart dark -only-testing:$foreign
+          grep -q "style/dark.json" requests.log
 
       - name: Check that the app contacted only its own server
         run: |
@@ -71,7 +100,10 @@ jobs:
 
       - name: Collect the screenshots
         if: always()
-        run: xcrun xcresulttool export attachments --path Tests.xcresult --output-path screenshots || true
+        run: |
+          for result in *.xcresult; do
+            xcrun xcresulttool export attachments --path "$result" --output-path "screenshots/${result%.xcresult}" || true
+          done
 
       - uses: actions/upload-artifact@v4
         if: always()
