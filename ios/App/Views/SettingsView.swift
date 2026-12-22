@@ -20,6 +20,8 @@ struct SettingsView: View {
                         Picker("Light or dark", selection: $settings.appearance) {
                             ForEach(Appearance.allCases, id: \.self) { Text($0.name).tag($0) }
                         }
+                        // A new one for each theme: the menu keeps the tint it was made with.
+                        .id(model.settings.theme.id)
                         .accessibilityIdentifier("appearance")
                     }
                     Section {

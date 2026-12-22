@@ -53,7 +53,10 @@ final class TripTests: XCTestCase {
         screenshot("7 Map in French")
         tap(app.buttons["Réglages"])
         screenshot("8 Settings in French")
-        tap(app.buttons["Ce qui quitte ce téléphone"])
+        // Below the themes and markers, and not there at all until it is close to the screen.
+        let privacy = app.buttons["Ce qui quitte ce téléphone"]
+        for _ in 0 ..< 5 where !(privacy.exists && privacy.isHittable) { app.swipeUp() }
+        tap(privacy)
         let refused = app.staticTexts["tiles.example.com"]
         for _ in 0 ..< 8 where !refused.exists { app.swipeUp() }
         XCTAssertTrue(refused.exists)
