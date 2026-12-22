@@ -54,7 +54,7 @@ jobs:
           set -o pipefail
           xcodebuild test-without-building -project Map.xcodeproj -scheme Map \
             -destination 'platform=iOS Simulator,name=iPhone 17' -derivedDataPath build \
-            -resultBundlePath Tests.xcresult 2>&1 | grep -E "(error|Test Case|Test Suite|\*\*|Failing)"
+            -resultBundlePath Tests.xcresult 2>&1 | tee test.log | grep -E "( error: |Test Case|\*\*|^ +t = )"
 
       - name: Check that the app contacted only its own server
         run: |

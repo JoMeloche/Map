@@ -37,7 +37,7 @@ final class TripTests: XCTestCase {
         XCTAssertTrue(app.buttons["next-turn"].waitForExistence(timeout: 10))
         XCTAssertTrue(app.buttons["closure-alert"].waitForExistence(timeout: 10), "the lane closure on Bay Street")
         screenshot("4 Driving")
-        XCTAssertTrue(app.buttons["done"].waitForExistence(timeout: 90), "arrival")
+        XCTAssertTrue(app.buttons["done"].waitForExistence(timeout: 180), "arrival")
         screenshot("5 Arrived")
         app.buttons["done"].tap()
         XCTAssertTrue(app.buttons["search"].waitForExistence(timeout: 10))
@@ -65,7 +65,7 @@ final class TripTests: XCTestCase {
 
     private func launch(language: String, region: String) {
         app.launchArguments = [
-            "-hasReadNotice", "NO", "-simulationSpeed", "5",
+            "-hasReadNotice", "NO", "-simulationSpeed", "2",
             "-AppleLanguages", "(\(language))", "-AppleLocale", "\(language)_\(region)",
         ]
         app.launch()
