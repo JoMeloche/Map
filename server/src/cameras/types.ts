@@ -32,3 +32,8 @@ export function notEmpty(cameras: Camera[]): Camera[] {
   if (cameras.length === 0) throw new Error("no cameras in the feed");
   return cameras;
 }
+
+/** The roads of an intersection, from texts such as "Main Street & First Avenue / Second Avenue". */
+export function splitRoads(intersection: string): string[] {
+  return intersection.split(/\s*[&/]\s*|\s+(?:and|at)\s+/).filter(Boolean);
+}

@@ -38,8 +38,8 @@ Put a proxy with HTTPS in front before using it from a phone, and **turn off or 
 
 ## Speed and red-light cameras
 
-The server reads the official lists from Quebec, Toronto and Ottawa every hour (`src/cameras/`), and adds
-the cameras along a route to the route itself. A camera counts only if the route uses a road that it
+The server reads the official lists from Quebec, Toronto, Ottawa, Peel and York every hour (`src/cameras/`),
+and adds the cameras along a route to the route itself. A camera counts only if the route uses a road that it
 watches, in its direction when that is published. OpenStreetMap isn't used, because it still has the speed
 cameras that Ontario banned in November 2025.
 

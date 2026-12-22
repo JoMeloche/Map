@@ -3,9 +3,11 @@ import { test } from "node:test";
 import { CameraStore } from "../src/cameras/index.ts";
 import { addCameras, camerasOnRoute } from "../src/cameras/match.ts";
 import { parseOttawa } from "../src/cameras/ottawa.ts";
+import { parsePeel } from "../src/cameras/peel.ts";
 import { parseQuebec, readRoads } from "../src/cameras/quebec.ts";
 import { parseToronto } from "../src/cameras/toronto.ts";
 import { type Camera, makeCamera } from "../src/cameras/types.ts";
+import { parseYork } from "../src/cameras/york.ts";
 import type { Position } from "../src/geo.ts";
 import { askValhalla, readRouteRequest, routeAroundClosures } from "../src/route.ts";
 
@@ -58,6 +60,19 @@ test("reads Toronto and Ottawa red-light cameras", () => {
   assert.equal(ottawa("Bank Street & Hunt Club Road").heading, 90);
   assert.deepEqual(ottawa("Carline Avenue and Merivale Road").roads, ["Carling Avenue", "Merivale Road"]);
   assert.deepEqual(ottawa("Heron Road 155m west of Bank Street").roads, ["Heron Road", "Bank Street"]);
+});
+
+test("reads Peel and York red-light cameras", () => {
+  const geometry = { type: "Point", coordinates: [-79.7345, 43.709] };
+  const [peel] = parsePeel({
+    features: [{ geometry, properties: { CAMERA_NUM: 26, NAME: "Queen Street East @ West Drive", Street: "Queen Street East", StrInt1: "West Drive", StrInt2: " " } }],
+  });
+  assert.deepEqual([peel!.id, peel!.properties.roads], ["peel:26", ["Queen Street East", "West Drive"]]);
+
+  const york = (LIFECYCLESTATUS: string) =>
+    parseYork({ features: [{ geometry, properties: { AssetID: "3054 ", LOCATIONDESC: "Weston Road and Colossus Road / Rowntree Dairy Road", LIFECYCLESTATUS } }] });
+  assert.deepEqual([york("Active")[0]!.id, york("Active")[0]!.properties.roads], ["york:3054", ["Weston Road", "Colossus Road", "Rowntree Dairy Road"]]);
+  assert.equal(york("Retired").length, 0);
 });
 
 test("keeps the last list when a feed breaks or comes back empty", async () => {

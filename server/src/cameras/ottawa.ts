@@ -1,5 +1,5 @@
 import { fetchJson, records, text } from "../closures/fetch.ts";
-import { type Camera, type CameraSource, makeCamera, notEmpty } from "./types.ts";
+import { type Camera, type CameraSource, makeCamera, notEmpty, splitRoads } from "./types.ts";
 
 const URL = "https://traffic.ottawa.ca/map/service/red_light_camera";
 const HEADINGS: Record<string, number> = { Northbound: 0, Eastbound: 90, Southbound: 180, Westbound: 270 };
@@ -32,12 +32,11 @@ export function parseOttawa(feed: unknown): Camera[] {
   });
 }
 
-/** From texts such as "Bank Street & Hunt Club Road" and "Heron Road 155m west of Bank Street". */
+/** Also handles texts such as "Heron Road 155m west of Bank Street". */
 function readRoads(location: string): string[] {
-  return location
+  const intersection = location
     .replace(/\s\d+\s*m(?:etres)?\s+(?:north|south|east|west) of /gi, " & ")
     // The city misspells one of its main roads.
-    .replace(/\bCarline\b/g, "Carling")
-    .split(/\s*[&/]\s*|\s+(?:and|at)\s+/)
-    .filter(Boolean);
+    .replace(/\bCarline\b/g, "Carling");
+  return splitRoads(intersection);
 }

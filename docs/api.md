@@ -224,9 +224,10 @@ What the list covers:
 | `quebec` | Every photo radar and red-light camera site that the province publishes. For a mobile one there is a single point for a stretch of road, so the alert comes near that point only |
 | `toronto` | Red-light cameras. The city doesn't say which approach is watched, so the alert comes on all of them |
 | `ottawa` | Red-light cameras |
+| `peel`, `york` | Red-light cameras on regional roads, on all approaches as in Toronto |
 
 Ontario ended municipal speed cameras on November 14, 2025, so there are no speed alerts there. Red-light
-cameras in Ontario outside Toronto and Ottawa are missing.
+cameras in the rest of Ontario are missing.
 
 ## `GET /map/style/light.json` and `/map/style/dark.json`
 
