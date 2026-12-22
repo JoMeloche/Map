@@ -25,7 +25,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // Before the first frame, so that nothing flashes in the phone's own colours.
-        showSystemBars(model.settings.look.value.isDark(resources.configuration.isNightModeActive()))
+        showSystemBars(model.settings.look.value.isDark(resources.configuration.isNight()))
         setContent {
             val look by model.settings.look.collectAsStateWithLifecycle()
             MapTheme(look) {
@@ -49,5 +49,5 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-private fun Configuration.isNightModeActive(): Boolean =
+private fun Configuration.isNight(): Boolean =
     uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
