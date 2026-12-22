@@ -22,12 +22,8 @@ jobs:
         run: swift test --package-path ios/MapCore
 
   test:
-    strategy:
-      fail-fast: false
-      matrix:
-        # GitHub's Apple silicon Macs can be out of capacity for longer than a job may wait.
-        runner: [macos-26, macos-26-intel]
-    runs-on: ${{ matrix.runner }}
+    # Not macos-26: GitHub's Apple silicon Macs were out of capacity for longer than a job may wait.
+    runs-on: macos-26-intel
     timeout-minutes: 60
     defaults:
       run:
@@ -74,7 +70,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: ios-tests-${{ matrix.runner }}
+          name: ios-tests
           path: |
             ios/screenshots
             ios/*.log
