@@ -27,31 +27,36 @@ final class TripTests: XCTestCase {
     }
 
     func testArrival() {
-        launch(language: "en", region: "CA", simulationSpeed: 10)
+        launch(language: "en", region: "CA", simulationSpeed: 2)
         chooseRoute(takingScreenshots: false)
         app.buttons["simulate"].tap()
+        let lastStreet = app.buttons.matching(identifier: "next-turn")
+            .matching(NSPredicate(format: "label CONTAINS 'arrived'")).firstMatch
+        XCTAssertTrue(lastStreet.waitForExistence(timeout: 180), "the turn")
+        sleep(3)
+        screenshot("5 After the turn")
         XCTAssertTrue(app.buttons["done"].waitForExistence(timeout: 180), "arrival")
-        screenshot("5 Arrived")
+        sleep(3)
+        screenshot("6 Arrived")
         app.buttons["done"].tap()
         XCTAssertTrue(app.buttons["search"].waitForExistence(timeout: 60))
     }
 
     /// The test server's map style names a foreign host. The map library must not reach it.
+    /// CI runs this one with the simulator in dark mode.
     func testForeignHostIsRefused() {
-        XCUIDevice.shared.appearance = .dark
-        addTeardownBlock { XCUIDevice.shared.appearance = .light }
         launch(language: "fr", region: "CA")
         app.buttons["continue"].tap()
         allowLocation()
         sleep(3)
-        screenshot("6 Map in the dark")
+        screenshot("7 Map in French")
         tap(app.buttons["Réglages"])
-        screenshot("7 Settings in French")
+        screenshot("8 Settings in French")
         tap(app.buttons["Ce qui quitte ce téléphone"])
         let refused = app.staticTexts["tiles.example.com"]
         for _ in 0 ..< 8 where !refused.exists { app.swipeUp() }
         XCTAssertTrue(refused.exists)
-        screenshot("8 Privacy in French")
+        screenshot("9 Privacy in French")
     }
 
     // MARK: -

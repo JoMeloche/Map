@@ -56,11 +56,20 @@ jobs:
           # Every address that the app connects to while the tests run.
           (while true; do lsof -nP -a -i -c Map -F n 2>/dev/null | grep '^n' || true; sleep 0.3; done > connections.log) &
           set -o pipefail
-          xcodebuild test-without-building -project Map.xcodeproj -scheme Map \
-            -destination 'platform=iOS Simulator,name=iPhone 17' -derivedDataPath build \
-            -resultBundlePath Tests.xcresult 2>&1 \
-            | tee test.log | grep -E "( error: |Test Case|\*\*|^ +t = )" \
-            || (tail -80 test.log; exit 1)
+          run() {
+            name=$1; shift
+            xcodebuild test-without-building -project Map.xcodeproj -scheme Map \
+              -destination 'platform=iOS Simulator,name=iPhone 17' -derivedDataPath build \
+              -resultBundlePath "$name.xcresult" "$@" 2>&1 \
+              | tee "$name.log" | grep -E "( error: |Test Case|\*\*|^ +t = )" \
+              || (tail -80 "$name.log"; exit 1)
+          }
+          foreign=MapUITests/TripTests/testForeignHostIsRefused
+          run light -skip-testing:$foreign
+          # Setting this from inside a test had no effect on the app.
+          xcrun simctl ui "iPhone 17" appearance dark
+          run dark -only-testing:$foreign
+          grep -q "style/dark.json" requests.log
 
       - name: Check that the app contacted only its own server
         run: |
@@ -71,7 +80,10 @@ jobs:
 
       - name: Collect the screenshots
         if: always()
-        run: xcrun xcresulttool export attachments --path Tests.xcresult --output-path screenshots || true
+        run: |
+          for name in light dark; do
+            xcrun xcresulttool export attachments --path $name.xcresult --output-path screenshots/$name || true
+          done
 
       - uses: actions/upload-artifact@v4
         if: always()
