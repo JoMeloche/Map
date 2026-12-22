@@ -211,25 +211,52 @@ colours before it reaches a server.
 
 ## Always-shown markers
 
-Every style has four more layers, all hidden to begin with. To show a category, set the `visibility` of
-its layer to `visible`, and do it again whenever a style has loaded. The server's style brings the data,
-pictures and label rules, so there is nothing else to draw.
+Every style has one more layer per marker category, all hidden to begin with. To show a category, set the
+`visibility` of its layer to `visible`, and do it again whenever a style has loaded. The server's style
+brings the data, pictures and label rules, so there is nothing else to draw.
 
-| Category | Layer | OpenStreetMap tags |
+`themes.json` lists the categories in the order to show them. Build the settings list from it instead of
+naming the categories in code, so a new one needs no other change.
+
+- `markerGroups[]` are the headings, and `markers[].group` says which one a category is under.
+- `markers[].layer` is the layer, always `marker-` and the category's `id`.
+- `markers[].name` is for the settings list ("Gas stations"), and `markers[].single` is for one place
+  ("Gas station").
+- `markers[].sign` is the symbol as an SVG path on a 24 by 24 grid: a line 2.3 wide with round ends and no
+  fill, in the `markerSign` colour on a background of the category's `markers` colour.
+
+| Group | Category | OpenStreetMap tags |
 | --- | --- | --- |
-| `grocery` | `marker-grocery` | `shop=supermarket`, `grocery` or `greengrocer` |
-| `gas` | `marker-gas` | `amenity=fuel` |
-| `fast_food` | `marker-fast_food` | `amenity=fast_food` |
-| `restaurant` | `marker-restaurant` | `amenity=restaurant` |
+| food | `grocery` | `shop=supermarket`, `grocery` or `greengrocer` |
+| food | `restaurant` | `amenity=restaurant` |
+| food | `fast_food` | `amenity=fast_food`, except coffee shops |
+| food | `coffee` | `amenity=cafe`, `shop=coffee`, or fast food with `cuisine=coffee_shop` |
+| road | `gas` | `amenity=fuel` |
+| road | `ev_charging` | `amenity=charging_station` |
+| road | `parking` | `amenity=parking` that has a name or fee, or is marked public or park and ride |
+| road | `rest_area` | `highway=rest_area` or `services` |
+| road | `car_repair` | `shop=car_repair` or `tyres` |
+| road | `car_wash` | `amenity=car_wash` |
+| health | `hospital` | `amenity=hospital` |
+| health | `pharmacy` | `amenity=pharmacy` |
+| health | `washroom` | `amenity=toilets` |
+| travel | `atm` | `amenity=atm`, or a bank with `atm=yes` |
+| travel | `hotel` | `tourism=hotel` or `motel` |
+| travel | `campground` | `tourism=camp_site` or `caravan_site` |
+| travel | `sight` | `tourism=attraction`, `museum`, `viewpoint`, `zoo`, `aquarium` or `theme_park`, with a name |
+
+Places marked private or closed to the public are left out, and each place has one category only.
 
 - The markers show from zoom 10. Below zoom 14 the server sends a few per area, spread out; from zoom 14 it
   sends all of them, and MapLibre leaves out the ones that would overlap.
 - To make them tappable, query the rendered features of the visible `marker-` layers. Each is a `Point`
-  with the properties `id` (such as `N123456`), `kind` (the category), `name` and `address`. `name` and
-  `address` are left out when unknown; show the category's name instead.
-- All four are off by default, and one choice applies to every theme. Save it on the device only.
+  with the properties `id` (such as `N123456`), `kind` (the category), and, when known, `name` and
+  `address`. Without a `name`, show the category's `single` name.
+- Some places have more to show, each left out when unknown: `plugs` (such as `CCS, CHAdeMO`, ready to
+  show in either language), `power_kw` (a number, the fastest plug), and `park_ride` (`true`).
+- All are off by default, and one choice applies to every theme. Save it on the device only.
 - The tiles are requested the same way as the map itself, so they tell the server nothing that
-  `/map/tiles` doesn't. The categories never appear in a request.
+  `/map/tiles` doesn't. They always hold every category, so the server can't tell which ones someone shows.
 - If the server has no place data yet, these tiles answer `502` and the rest of the map still works.
 
 ## Attribution
