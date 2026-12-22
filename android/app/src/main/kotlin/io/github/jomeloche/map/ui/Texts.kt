@@ -11,6 +11,7 @@ import io.github.jomeloche.map.core.ClosureSource
 import io.github.jomeloche.map.core.Severity
 import java.time.Instant
 import java.time.format.DateTimeParseException
+import java.util.Locale
 
 @get:StringRes
 val Problem.text: Int
@@ -40,9 +41,10 @@ val Severity.color: Color
         Severity.INFO -> MapColors.Info
     }
 
+/** For the middle of a sentence. Android starts it with a capital, which is wrong there in French. */
 fun Instant.relative(): String = DateUtils.getRelativeTimeSpanString(
     toEpochMilli(), System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS,
-).toString()
+).toString().replaceFirstChar { if (Locale.getDefault().language == "fr") it.lowercase() else it.toString() }
 
 /** Says who reported it and how old that is, because the publishers don't guarantee accuracy. */
 fun Closure.sourceLine(context: Context, source: ClosureSource?): String {

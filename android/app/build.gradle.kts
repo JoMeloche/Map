@@ -61,6 +61,15 @@ android {
     }
 }
 
+// MapLibre's default draws with Vulkan and keeps phones without it from installing the app.
+configurations.configureEach {
+    resolutionStrategy.dependencySubstitution {
+        substitute(module("org.maplibre.gl:android-sdk"))
+            .using(module(libs.maplibre.android.opengl.get().toString()))
+            .because("OpenGL works on every phone the app supports")
+    }
+}
+
 dependencies {
     implementation(project(":core"))
     implementation(libs.ferrostar.core)
