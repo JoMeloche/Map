@@ -1,5 +1,6 @@
 import { REGION } from "./config.ts";
 import { ApiError } from "./errors.ts";
+import { distance, type Position } from "./geo.ts";
 import { callUpstream } from "./upstream.ts";
 
 const coordinate = (value: unknown, limit: number) =>
@@ -23,7 +24,8 @@ export async function search(photonUrl: string, input: unknown): Promise<unknown
     params.set("lat", String(lat));
     params.set("lon", String(lon));
   }
-  return ask(`${photonUrl}/api?${params}`);
+  const features = await ask(`${photonUrl}/api?${params}`);
+  return collection(/^\d/.test(q) ? bestAtAddress(features) : features);
 }
 
 export async function reverse(photonUrl: string, input: unknown): Promise<unknown> {
@@ -32,17 +34,70 @@ export async function reverse(photonUrl: string, input: unknown): Promise<unknow
   const lon = coordinate(body.lon, 180);
   if (lat === undefined || lon === undefined) throw new ApiError("bad_request", "Send lat and lon");
   const lang = body.lang === "fr" ? "fr" : "en";
-  return ask(`${photonUrl}/reverse?${new URLSearchParams({ lat: `${lat}`, lon: `${lon}`, lang, limit: "1" })}`);
+  const features = await ask(
+    `${photonUrl}/reverse?${new URLSearchParams({ lat: `${lat}`, lon: `${lon}`, lang, limit: "15" })}`,
+  );
+  const best = bestNearby(features, [lon, lat]);
+  return collection(best ? [best] : []);
 }
 
-async function ask(url: string): Promise<unknown> {
+/** The nearest place or address, else the road. The very nearest entry is often a footway or a bare postcode. */
+export function bestNearby(features: any[], at: Position): any {
+  const useful = features.filter((f) => !isMinor(f) && f.properties?.osm_value !== "postcode");
+  return (
+    useful.find((f) => f.properties?.type === "house" && distance(at, f.geometry.coordinates) <= NEARBY_M) ??
+    useful.find((f) => f.properties?.osm_key !== "highway" || !FOOTWAYS.has(f.properties.osm_value)) ??
+    features[0]
+  );
+}
+
+/**
+ * Puts the building or main place first among the results that share the top result's address, so a
+ * bicycle stand doesn't hide the city hall. Other addresses keep their order: the same number and
+ * street in another town must not move up.
+ */
+export function bestAtAddress(features: any[]): any[] {
+  const top = addressKey(features[0]);
+  if (!top) return features;
+  const same = features.filter((f) => addressKey(f) === top).sort((a, b) => rank(a) - rank(b));
+  return features.map((f) => (addressKey(f) === top ? same.shift() : f));
+}
+
+const NEARBY_M = 50;
+const FOOTWAYS = new Set(["footway", "path", "steps", "pedestrian", "corridor", "cycleway"]);
+const MINOR = new Set([
+  "atm", "bench", "bicycle_parking", "bicycle_rental", "charging_station", "drinking_water", "parking",
+  "parking_entrance", "parking_space", "post_box", "recycling", "telephone", "toilets", "vending_machine",
+  "waste_basket",
+]);
+
+const isMinor = (f: any) => f.properties?.osm_key === "amenity" && MINOR.has(f.properties.osm_value);
+const rank = (f: any) => (isMinor(f) ? 2 : ["place", "building"].includes(f.properties?.osm_key) ? 0 : 1);
+
+const SHORT: Record<string, string> = {
+  street: "st", avenue: "ave", road: "rd", boulevard: "blvd", drive: "dr",
+  west: "w", east: "e", north: "n", south: "s", ouest: "o", est: "e", nord: "n", sud: "s",
+};
+
+function addressKey(f: any): string {
+  const p = f?.properties ?? {};
+  if (!p.housenumber || !p.street) return "";
+  const street = `${p.street}`.toLowerCase().replace(/\./g, "").split(/\s+/).map((w) => SHORT[w] ?? w);
+  return [p.housenumber, ...street, p.city].join(" ").toLowerCase();
+}
+
+async function ask(url: string): Promise<any[]> {
   const answer = await callUpstream("search", url);
   if (answer.status !== 200 || !Array.isArray(answer.body?.features)) {
     throw new ApiError("upstream_unavailable", "The search service is not available");
   }
+  return answer.body.features;
+}
+
+function collection(found: any[]): unknown {
   // OpenStreetMap often holds one address twice, as a point and as a building.
   const seen = new Set<string>();
-  const features = answer.body.features.map(toPlace).filter((place: Place) => {
+  const features = found.map(toPlace).filter((place: Place) => {
     const key = `${place.properties.name}|${place.properties.label}`.toLowerCase();
     return !seen.has(key) && seen.add(key);
   });
