@@ -47,13 +47,18 @@ export class Basemap {
     }
   }
 
+  /** Deepest zoom in the file. Clients enlarge its tiles beyond that. */
+  async maxZoom(): Promise<number> {
+    return (await (await this.load()).getHeader()).maxZoom;
+  }
+
   async tile(z: number, x: number, y: number): Promise<Buffer | null> {
     const tile = await (await this.load()).getZxy(z, x, y);
     return tile ? Buffer.from(tile.data) : null;
   }
 }
 
-export function mapStyle(base: string, flavor: "light" | "dark", lang: "en" | "fr"): unknown {
+export function mapStyle(base: string, flavor: "light" | "dark", lang: "en" | "fr", maxZoom: number): unknown {
   return {
     version: 8,
     glyphs: `${base}/map/fonts/{fontstack}/{range}.pbf`,
@@ -63,7 +68,7 @@ export function mapStyle(base: string, flavor: "light" | "dark", lang: "en" | "f
         type: "vector",
         tiles: [`${base}/map/tiles/{z}/{x}/{y}.mvt`],
         minzoom: 0,
-        maxzoom: 15,
+        maxzoom: maxZoom,
         attribution: '<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>',
       },
     },

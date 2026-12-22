@@ -31,7 +31,7 @@ export function parseMontreal(feed: unknown, now: Date): Closure[] {
           ? { type: "LineString", coordinates: line }
           : { type: "Point", coordinates: line[0]! },
         {
-          id: `montreal:${text(r.id) || text(r["@id"]) || String(r.id)}`,
+          id: `montreal:${text(r.id) || text(r["@id"])}`,
           source: "montreal",
           severity: severityNow(type === "ROAD_CLOSED" ? "closed" : "partial", startsAt, now),
           cause: cause(type, text(r.subtype)),

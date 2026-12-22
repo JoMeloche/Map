@@ -7,8 +7,11 @@ export async function fetchJson(url: string): Promise<unknown> {
   return response.json();
 }
 
+/** Plain text of a field. Ids come as numbers in some feeds, and some texts hold HTML line breaks. */
 export function text(value: unknown): string {
-  return typeof value === "string" ? value.replace(/\s+/g, " ").trim() : "";
+  if (typeof value === "number") return String(value);
+  if (typeof value !== "string") return "";
+  return value.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
 }
 
 export function records(value: unknown): Record<string, unknown>[] {

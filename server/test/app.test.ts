@@ -14,12 +14,12 @@ const seen: string[] = [];
 const photon = createServer((request, response) => {
   seen.push(request.url!);
   response.setHeader("content-type", "application/json");
-  response.end(JSON.stringify({
-    features: [{
-      geometry: { type: "Point", coordinates: [-73.5665, 45.5001] },
-      properties: { osm_type: "N", osm_id: 5, osm_key: "railway", osm_value: "station", name: "Gare Centrale", street: "Rue De La Gauchetière Ouest", housenumber: "895", city: "Montréal", state: "Québec" },
-    }],
-  }));
+  const station = {
+    geometry: { type: "Point", coordinates: [-73.5665, 45.5001] },
+    properties: { osm_type: "N", osm_id: 5, osm_key: "railway", osm_value: "station", name: "Gare Centrale", street: "Rue De La Gauchetière Ouest", housenumber: "895", city: "Montréal", state: "Québec" },
+  };
+  const building = { ...station, properties: { ...station.properties, osm_type: "W" } };
+  response.end(JSON.stringify({ features: [station, building] }));
 });
 await new Promise<void>((done) => photon.listen(0, done));
 
@@ -44,6 +44,7 @@ after(async () => {
 test("searches and tidies the results", async () => {
   const r = await app.inject({ method: "POST", url: "/api/search", payload: { q: "gare centrale", lat: 45.5, lon: -73.57, lang: "fr" } });
   assert.equal(r.statusCode, 200);
+  assert.equal(r.json().features.length, 1);
   assert.deepEqual(r.json().features[0].properties, {
     id: "N5", name: "Gare Centrale", label: "895 Rue De La Gauchetière Ouest, Montréal, Québec", kind: "railway:station",
   });
@@ -52,7 +53,7 @@ test("searches and tidies the results", async () => {
 });
 
 test("names a place that has only an address", () => {
-  const place = toPlace({ geometry: null, properties: { housenumber: "12", street: "Main St", city: "Kingston" } }) as any;
+  const place = toPlace({ geometry: null, properties: { housenumber: "12", street: "Main St", city: "Kingston" } });
   assert.deepEqual([place.properties.name, place.properties.label], ["12 Main St", "Kingston"]);
 });
 
@@ -90,6 +91,7 @@ test("serves the web app and blocks other hosts in the browser", async () => {
   const r = await app.inject("/");
   assert.equal(r.statusCode, 200);
   assert.match(r.headers["content-security-policy"] as string, /connect-src 'self'/);
+  assert.equal(r.headers["permissions-policy"], "geolocation=()");
 });
 
 test("limits each client", async () => {

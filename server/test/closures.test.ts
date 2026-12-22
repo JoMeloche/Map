@@ -19,7 +19,7 @@ test("reads local times in winter and summer", () => {
 });
 
 test("reads how bad a Quebec disruption is", () => {
-  for (const t of ["Route fermée", "Fermeture complète", "Pont fermé", "Fermeture complète en tout temps"]) {
+  for (const t of ["Route fermée", "Fermeture complète", "Pont fermé", "Fermeture complète, en tout temps", "Autoroute fermée", "À Wentworth-Nord, pont fermé au-dessus du lac"]) {
     assert.equal(severity(t), "closed", t);
   }
   for (const t of [
@@ -27,6 +27,7 @@ test("reads how bad a Quebec disruption is", () => {
     "Accès fermé",
     "Bretelle fermée",
     "Circulation en alternance",
+    "Chaussée fermée en direction SUD et circulation à contresens sur la chaussée opposée en tout temps",
     "Fermeture complète la nuit",
     "Fermeture complète de 22 h à 5 h",
   ]) {
@@ -62,9 +63,10 @@ test("reads Quebec road works and warnings", () => {
   assert.equal(work!.properties.ends_at, "2027-08-02T09:00:00Z");
 
   const [warning] = parseWarnings(
-    { features: [{ geometry: line, properties: { identifiant: "9", entrave: "Route fermée", cause: "Inondation", numeroRoute: "138", direction: "OUEST" } }] },
+    { features: [{ geometry: line, properties: { identifiant: 9, entrave: "Route<br/>fermée", cause: "Inondation", numeroRoute: "138", direction: "OUEST" } }] },
     NOW,
   );
+  assert.equal(warning!.id, "quebec511:e9");
   assert.deepEqual(
     [warning!.properties.severity, warning!.properties.cause, warning!.properties.road, warning!.properties.direction],
     ["closed", "weather", "Route 138", "W"],

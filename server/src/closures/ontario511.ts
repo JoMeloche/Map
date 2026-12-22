@@ -36,7 +36,7 @@ export function parseOntario(feed: unknown, now: Date): Closure[] {
     const severity = r.IsFullClosure === true && !repeats ? "closed" : "partial";
     return [
       makeClosure(geometry, {
-        id: `ontario511:${String(r.ID)}`,
+        id: `ontario511:${text(r.ID)}`,
         source: "ontario511",
         severity: severityNow(severity, startsAt, now),
         cause: cause(text(r.EventType)),

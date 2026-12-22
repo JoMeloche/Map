@@ -40,11 +40,23 @@ async function ask(url: string): Promise<unknown> {
   if (answer.status !== 200 || !Array.isArray(answer.body?.features)) {
     throw new ApiError("upstream_unavailable", "The search service is not available");
   }
-  return { type: "FeatureCollection", features: answer.body.features.map(toPlace) };
+  // OpenStreetMap often holds one address twice, as a point and as a building.
+  const seen = new Set<string>();
+  const features = answer.body.features.map(toPlace).filter((place: Place) => {
+    const key = `${place.properties.name}|${place.properties.label}`.toLowerCase();
+    return !seen.has(key) && seen.add(key);
+  });
+  return { type: "FeatureCollection", features };
+}
+
+interface Place {
+  type: "Feature";
+  geometry: unknown;
+  properties: { id: string; name: string; label: string; kind: string };
 }
 
 /** Gives every result a name and one line of address, whatever kind of place it is. */
-export function toPlace(feature: any): unknown {
+export function toPlace(feature: any): Place {
   const p = feature.properties ?? {};
   const street = [p.housenumber, p.street].filter(Boolean).join(" ");
   const name = p.name || street || p.city || p.county || p.state || "";
