@@ -35,4 +35,9 @@ jobs:
           for _ in $(seq 20); do curl -fs localhost:8080/api/health && exit 0; sleep 1; done
           docker logs api; exit 1
       - name: The search image has a working Photon
-        run: docker run --rm map-search java -jar /photon.jar -h
+        # Photon's help always exits with 1, so its text is checked instead.
+        run: docker run --rm map-search java -jar /photon.jar -h | tee /dev/stderr | grep -q "Run a Photon geocoding webserver"
+      - name: The setup image has its tools
+        run: |
+          docker run --rm --entrypoint sh map-setup -c \
+            'pmtiles version && osmium --version && command -v curl lbzip2 valhalla_build_admins valhalla_build_tiles valhalla_build_extract && ls /setup'
