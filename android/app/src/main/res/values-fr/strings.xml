@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="app_name">Map</string>
+    <string name="back">Retour</string>
+    <string name="close">Fermer</string>
+    <string name="retry">Réessayer</string>
+    <string name="settings">Paramètres</string>
+    <string name="my_location">Afficher ma position</string>
+
+    <string name="search_hint">Rechercher un lieu</string>
+    <string name="clear_search">Effacer la recherche</string>
+    <string name="search_nothing">Aucun résultat en Ontario et au Québec.</string>
+    <string name="place_dropped_pin">Repère placé</string>
+    <string name="directions">Itinéraire</string>
+
+    <string name="route_searching">Recherche d’itinéraires…</string>
+    <string name="route_waiting_gps">En attente du GPS. Il fonctionne mieux à ciel ouvert.</string>
+    <string name="route_no_traffic">Les durées ne tiennent pas compte de la circulation.</string>
+    <string name="route_avoids">Évite des routes fermées.</string>
+    <plurals name="route_closed_ahead">
+        <item quantity="one">%d route fermée sur ce trajet</item>
+        <item quantity="many">%d routes fermées sur ce trajet</item>
+        <item quantity="other">%d routes fermées sur ce trajet</item>
+    </plurals>
+    <plurals name="route_disruptions">
+        <item quantity="one">%d entrave sur ce trajet</item>
+        <item quantity="many">%d entraves sur ce trajet</item>
+        <item quantity="other">%d entraves sur ce trajet</item>
+    </plurals>
+    <string name="route_start">Démarrer</string>
+    <string name="route_simulate">Simuler le trajet</string>
+    <string name="route_arrives">Arrivée vers %s</string>
+    <string name="voice_missing">Aucune voix hors ligne n’est installée. Les instructions seront muettes.</string>
+    <string name="voice_settings">Paramètres de voix</string>
+
+    <string name="trip_arrived">Vous êtes arrivé à destination</string>
+    <string name="trip_done">Terminé</string>
+    <string name="trip_rerouted">Itinéraire modifié pour éviter une route fermée</string>
+    <string name="trip_no_way_around">Aucun détour trouvé pour la route fermée</string>
+    <string name="trip_closure_in">%1$s dans %2$s</string>
+    <string name="trip_closure_here">%s ici</string>
+    <string name="trip_recalculating">Recherche d’un nouvel itinéraire…</string>
+    <string name="say_closure_ahead">Route fermée plus loin.</string>
+    <string name="speed_limit">Limite de vitesse de %d kilomètres à l’heure</string>
+
+    <string name="closure_closed">Route fermée</string>
+    <string name="closure_partial">Fermeture partielle</string>
+    <string name="closure_info">Travaux ou événement</string>
+    <string name="closure_near">Signalé près de votre trajet</string>
+    <string name="closure_until">Jusqu’au %s</string>
+    <string name="closure_source">%1$s, mis à jour %2$s</string>
+    <string name="closures_stale">Les fermetures ne sont peut-être plus à jour.</string>
+
+    <string name="error_network">Le serveur de cartes est injoignable.</string>
+    <string name="error_outside_region">Les itinéraires se limitent pour l’instant à l’Ontario et au Québec.</string>
+    <string name="error_no_route">Aucun itinéraire trouvé.</string>
+    <string name="error_busy">Le serveur de cartes est occupé. Réessayez dans une minute.</string>
+    <string name="error_other">Le serveur de cartes a eu un problème.</string>
+    <string name="error_gps_off">La localisation est désactivée sur ce téléphone.</string>
+    <string name="error_gps_permission">Les itinéraires ont besoin de votre position exacte. Elle reste entre ce téléphone et votre serveur de cartes.</string>
+    <string name="open_location_settings">Paramètres de localisation</string>
+    <string name="allow_location">Autoriser la localisation</string>
+
+    <string name="welcome_title">Des cartes qui ne disent pas à Google ni à Apple où vous êtes</string>
+    <string name="welcome_body">Cette application communique avec un seul serveur de cartes, et rien d’autre. Vos recherches et vos trajets y sont envoyés sans être conservés.</string>
+    <string name="welcome_continue">Continuer</string>
+
+    <string name="server_title">Serveur de cartes</string>
+    <string name="server_label">Adresse</string>
+    <string name="server_save">Se connecter</string>
+    <string name="server_checking">Connexion…</string>
+    <string name="server_connected">Connecté</string>
+    <string name="server_invalid">Entrez une adresse qui commence par https://</string>
+    <string name="server_unreachable">Aucun serveur de cartes n’a répondu à cette adresse.</string>
+
+    <string name="avoid_title">Éviter si possible</string>
+    <string name="avoid_tolls">Péages</string>
+    <string name="avoid_highways">Autoroutes</string>
+    <string name="avoid_ferries">Traversiers</string>
+
+    <string name="privacy_title">Votre position</string>
+    <string name="privacy_app">Cette application n’envoie jamais votre position à Google ni à Apple. Elle lit directement le GPS, n’utilise aucun service de Google et se connecte seulement au serveur de cartes ci-dessus.</string>
+    <string name="privacy_server">Pour trouver un itinéraire, le serveur de cartes reçoit le départ et l’arrivée. Pour une recherche, il reçoit votre position à environ un kilomètre près.</string>
+    <string name="privacy_android">Android peut tout de même transmettre votre position à Google, et aucune application ne peut l’empêcher. Pour limiter cela, ouvrez les paramètres de localisation, puis Services de localisation, et désactivez Précision de la localisation Google.</string>
+    <string name="privacy_voice">Les instructions sont lues seulement avec une voix enregistrée sur ce téléphone.</string>
+
+    <string name="data_title">À propos des données</string>
+    <string name="data_osm">© les contributeurs d’OpenStreetMap</string>
+    <string name="data_osm_detail">Carte, lieux et routes. Licence ODbL.</string>
+    <string name="data_updated">Mis à jour %s</string>
+    <string name="data_disabled">Non disponible pour l’instant</string>
+    <string name="data_warning">Les fermetures viennent de sources publiques qui peuvent se tromper ou être en retard. Suivez toujours la signalisation.</string>
+
+    <!-- French for Ferrostar's own screens, which come in English and German only. -->
+    <string name="arrival" tools:ignore="ExtraTranslation">Arrivée</string>
+    <string name="arrived_description" tools:ignore="ExtraTranslation">Vous êtes arrivé à destination.</string>
+    <string name="arrived_title" tools:ignore="ExtraTranslation">Arrivé</string>
+    <string name="distance" tools:ignore="ExtraTranslation">Distance</string>
+    <string name="duration" tools:ignore="ExtraTranslation">Durée</string>
+    <string name="end_navigation" tools:ignore="ExtraTranslation">Arrêter la navigation</string>
+    <string name="mute_description" tools:ignore="ExtraTranslation">Couper le son</string>
+    <string name="unmute_description" tools:ignore="ExtraTranslation">Rétablir le son</string>
+    <string name="preparing" tools:ignore="ExtraTranslation">Préparation…</string>
+    <string name="recenter" tools:ignore="ExtraTranslation">Recentrer la carte</string>
+    <string name="route_overview" tools:ignore="ExtraTranslation">Voir tout le trajet</string>
+    <string name="stop_navigation" tools:ignore="ExtraTranslation">Arrêter</string>
+    <string name="zoom_in" tools:ignore="ExtraTranslation">Zoom avant</string>
+    <string name="zoom_out" tools:ignore="ExtraTranslation">Zoom arrière</string>
+    <string name="notification_channel_description" tools:ignore="ExtraTranslation">Instructions de navigation</string>
+</resources>
