@@ -120,11 +120,38 @@ MARKERS = [
     ("gas", 43.6440, -79.3820, {"name": "Test Gas"}),
     ("ev_charging", 43.6453, -79.3786, {"name": "Test Charger", "plugs": "CCS, CHAdeMO", "power_kw": 150}),
 ]
+# The second one stands on the street from the start position to the charger. The route has to stay visible.
+BUILDINGS = [(43.6462, -79.3798, 40), (43.6453, -79.3796, 25), (43.6445, -79.3790, 90), (43.6447, -79.3815, 15)]
 STYLES = {name + mode: colors for name, mode, colors in [
     ("", "light", ("#eef0ea", "#ffffff")), ("", "dark", ("#22262b", "#3a4048")),
     ("sunset-", "light", ("#fbe6dc", "#ffffff")), ("sunset-", "dark", ("#241238", "#4d2f66")),
     ("circuit-", "light", ("#d9dcdd", "#ffffff")), ("circuit-", "dark", ("#0c1013", "#303a41")),
 ]}
+
+
+def towers():
+    """The 3D buildings of the real server's Sunset Coast, with the same expressions."""
+    height = ["coalesce", ["get", "height"], 0]
+    grow = lambda to: ["interpolate", ["linear"], ["zoom"], 14, 0, 14.6, to]
+    colors = ["#c9b8d8", "#f0b6c4", "#a9c8dc"]
+    return {
+        "id": "buildings_3d", "type": "fill-extrusion", "source": "buildings", "minzoom": 14,
+        "filter": ["all", ["in", ["get", "kind"], ["literal", ["building", "building_part"]]], [">=", height, 12]],
+        "paint": {
+            "fill-extrusion-color": ["case", ["<", height, 20], "#dddddd", ["to-color", [
+                "at", ["%", ["round", ["/", height, 5]], len(colors)], ["literal", colors]]]],
+            "fill-extrusion-height": grow(height),
+            "fill-extrusion-base": grow(["coalesce", ["get", "min_height"], 0]),
+            "fill-extrusion-opacity": 0.9,
+        },
+    }
+
+
+def building(lat, lon, height):
+    south, north, west, east = lat - 0.0002, lat + 0.0002, lon - 0.0003, lon + 0.0003
+    return {"type": "Feature", "properties": {"kind": "building", "height": height}, "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[west, south], [east, south], [east, north], [west, north], [west, south]]]}}
 
 
 def style(name):
@@ -137,6 +164,8 @@ def style(name):
             "streets": {"type": "geojson", "data": {
                 "type": "Feature", "properties": {}, "geometry": {"type": "MultiLineString", "coordinates": streets}}},
             "foreign": {"type": "vector", "tiles": ["https://tiles.example.com/{z}/{x}/{y}.mvt"], "maxzoom": 14},
+            "buildings": {"type": "geojson", "data": {
+                "type": "FeatureCollection", "features": [building(*place) for place in BUILDINGS]}},
             "markers": {"type": "geojson", "data": {"type": "FeatureCollection", "features": [
                 {"type": "Feature", "geometry": {"type": "Point", "coordinates": [lon, lat]},
                  "properties": {"id": "N-" + kind, "kind": kind, **more}}
@@ -144,6 +173,7 @@ def style(name):
         },
         "layers": [
             {"id": "land", "type": "background", "paint": {"background-color": land}},
+            *([towers()] if name.startswith("sunset") else []),
             {"id": "foreign", "type": "line", "source": "foreign", "source-layer": "roads"},
             {"id": "streets", "type": "line", "source": "streets",
              "paint": {"line-color": street, "line-width": 6}},
