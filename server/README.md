@@ -36,6 +36,16 @@ Settings go in `server/.env`, which git ignores:
 
 Put a proxy with HTTPS in front before using it from a phone, and **turn off or strip its access log**.
 
+## Speed and red-light cameras
+
+The server reads the official lists from Quebec, Toronto and Ottawa every hour (`src/cameras/`), and adds
+the cameras along a route to the route itself. A camera counts only if the route uses a road that it
+watches, in its direction when that is published. OpenStreetMap isn't used, because it still has the speed
+cameras that Ontario banned in November 2025.
+
+A few entries give no alert, because their published point isn't on the road they name: in December 2026,
+8 of Quebec's 130 mobile sites and 2 of Ottawa's 83 cameras.
+
 ## Develop
 
 ```sh

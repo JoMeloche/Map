@@ -4,7 +4,9 @@ import compress from "@fastify/compress";
 import fastifyStatic from "@fastify/static";
 import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest } from "fastify";
 import { Basemap, mapStyle } from "./basemap.ts";
-import type { ClosureStore } from "./closures/store.ts";
+import { CameraStore } from "./cameras/index.ts";
+import { addCameras } from "./cameras/match.ts";
+import type { ClosureStore, FeedFile } from "./closures/store.ts";
 import type { Config } from "./config.ts";
 import { ApiError } from "./errors.ts";
 import { RateLimit } from "./limit.ts";
@@ -26,7 +28,11 @@ const CONTENT_POLICY = [
 
 const DAY = 24 * 3600;
 
-export async function buildApp(config: Config, store: ClosureStore): Promise<FastifyInstance> {
+export async function buildApp(
+  config: Config,
+  store: ClosureStore,
+  cameras = new CameraStore([]),
+): Promise<FastifyInstance> {
   // Request logging stays off: a request says where someone is or wants to go.
   const app = Fastify({ logger: false, trustProxy: config.trustProxy, bodyLimit: 64 * 1024 });
   const basemap = new Basemap(join(config.mapDir, "basemap.pmtiles"));
@@ -67,8 +73,10 @@ export async function buildApp(config: Config, store: ClosureStore): Promise<Fas
   const forSearch = limited(300);
 
   app.post("/api/route", { onRequest: limited(60) }, async (request, reply) => {
-    const answer = await routeAroundClosures(readRouteRequest(request.body), store.current(), ask);
+    const wanted = readRouteRequest(request.body);
+    const answer = await routeAroundClosures(wanted, store.current(), ask);
     answer.closures.updated_at = store.updatedAt();
+    addCameras(answer.routes, wanted.costing === "auto" ? cameras.current() : []);
     return reply.header("cache-control", "no-store").send(answer);
   });
 
@@ -80,12 +88,14 @@ export async function buildApp(config: Config, store: ClosureStore): Promise<Fas
     reply.header("cache-control", "no-store").send(await reverse(config.photonUrl, request.body)),
   );
 
-  app.get("/api/closures", async (request, reply) => {
-    const { body, etag } = store.geojson();
+  const sendFile = (file: () => FeedFile) => async (request: FastifyRequest, reply: FastifyReply) => {
+    const { body, etag } = file();
     reply.header("etag", etag).header("cache-control", "no-cache");
     if (request.headers["if-none-match"]?.includes(etag)) return reply.code(304).send();
     return reply.type("application/geo+json").send(body);
-  });
+  };
+  app.get("/api/closures", sendFile(() => store.geojson()));
+  app.get("/api/cameras", sendFile(() => cameras.geojson()));
 
   app.get("/api/health", async () => {
     const [routing, searching, map] = await Promise.all([
@@ -98,6 +108,7 @@ export async function buildApp(config: Config, store: ClosureStore): Promise<Fas
       search: searching ? "ok" : "down",
       basemap: map ? "ok" : "down",
       closures: store.health(),
+      cameras: cameras.health(),
     };
     return { status: Object.values(parts).every((p) => p === "ok") ? "ok" : "degraded", parts };
   });
