@@ -27,12 +27,14 @@
         <item quantity="many">%d entraves sur ce trajet</item>
         <item quantity="other">%d entraves sur ce trajet</item>
     </plurals>
+    <string name="route_via">Par %s</string>
     <string name="route_start">Démarrer</string>
     <string name="route_simulate">Simuler le trajet</string>
     <string name="route_arrives">Arrivée vers %s</string>
     <string name="voice_missing">Aucune voix hors ligne n’est installée. Les instructions seront muettes.</string>
     <string name="voice_settings">Paramètres de voix</string>
 
+    <string name="trip_destination_ahead">Votre destination est devant vous</string>
     <string name="trip_arrived">Vous êtes arrivé à destination</string>
     <string name="trip_done">Terminé</string>
     <string name="trip_rerouted">Itinéraire modifié pour éviter une route fermée</string>

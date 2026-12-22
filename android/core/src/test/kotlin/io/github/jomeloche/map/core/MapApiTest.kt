@@ -50,7 +50,7 @@ class MapApiTest {
     @Test
     fun `route request follows the contract and closures come back`() = runBlocking {
         respond(
-            """{"code":"Ok","routes":[{"distance":541000.0,"duration":19800.0,"geometry":"x","legs":[]},
+            """{"code":"Ok","routes":[{"distance":541000.0,"duration":19800.0,"geometry":"x","legs":[{"summary":"ON 401, A-20"}]},
                {"distance":560000.0,"duration":20400.0,"geometry":"y","legs":[]}],"waypoints":[],
                "closures":{"avoided":["quebec511:1"],"remaining":["toronto:2"],"updated_at":"2026-12-22T12:10:00Z"}}""",
         )
@@ -65,6 +65,7 @@ class MapApiTest {
         )
 
         assertEquals(listOf(541000.0, 560000.0), answer.routes.map { it.distanceMeters })
+        assertEquals(listOf("ON 401, A-20", ""), answer.routes.map { it.roads })
         assertEquals(listOf("quebec511:1"), answer.avoidedClosureIds)
         assertEquals(listOf("toronto:2"), answer.remainingClosureIds)
 

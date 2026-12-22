@@ -56,7 +56,12 @@ data class RouteQuery(
     val preferences: RoutePreferences = RoutePreferences(),
 )
 
-data class RouteSummary(val distanceMeters: Double, val durationSeconds: Double)
+data class RouteSummary(
+    val distanceMeters: Double,
+    val durationSeconds: Double,
+    /** The main roads, such as "Front Street West, Bay Street". May be empty. */
+    val roads: String,
+)
 
 class RouteAnswer(
     /** The response body as received, for the navigation engine to parse. */
@@ -83,7 +88,13 @@ class MapApi(private val http: OkHttpClient, private val server: () -> ServerAdd
             if (dto.routes.isEmpty()) throw ApiException(ApiErrorCode.NO_ROUTE, "No route found")
             RouteAnswer(
                 osrmJson = bytes,
-                routes = dto.routes.map { RouteSummary(it.distance, it.duration) },
+                routes = dto.routes.map { route ->
+                    RouteSummary(
+                        distanceMeters = route.distance,
+                        durationSeconds = route.duration,
+                        roads = route.legs.mapNotNull { it.summary?.ifBlank { null } }.joinToString(),
+                    )
+                },
                 avoidedClosureIds = dto.closures.avoided,
                 remainingClosureIds = dto.closures.remaining,
             )
@@ -254,7 +265,14 @@ private class RouteDto(
 )
 
 @Serializable
-private class RouteSummaryDto(val distance: Double, val duration: Double)
+private class RouteSummaryDto(
+    val distance: Double,
+    val duration: Double,
+    val legs: List<LegDto> = emptyList(),
+)
+
+@Serializable
+private class LegDto(val summary: String? = null)
 
 @Serializable
 private class RouteClosuresDto(

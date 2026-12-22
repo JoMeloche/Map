@@ -227,13 +227,15 @@ fun BottomPanel(
             ClosureText(panel.closure, closures.feed?.source(panel.closure.sourceId), onClose = model::goBack)
         }
 
-        panel is Panel.Preview -> Sheet {
+        // The button stays in view however many routes there are.
+        panel is Panel.Preview -> Sheet(
+            footer = if (panel.routes.isEmpty()) null else ({ StartButtons(model::startTrip) }),
+        ) {
             Heading(panel.destination.title(), onClose = model::goBack)
             RoutePreview(
                 panel = panel,
                 voice = voice,
                 onSelect = model::selectRoute,
-                onStart = model::startTrip,
                 onRetry = { model.previewRoutes(panel.destination) },
                 onSolve = onSolve,
             )
@@ -249,13 +251,18 @@ fun BottomPanel(
 }
 
 @Composable
-private fun Sheet(content: @Composable () -> Unit) {
+private fun Sheet(footer: (@Composable () -> Unit)? = null, content: @Composable () -> Unit) {
+    // At most half of the screen, so that the map above stays useful.
+    val maxHeight = (LocalConfiguration.current.screenHeightDp * 0.5f).dp
     Surface(Modifier.fillMaxWidth(), shape = PanelShape, shadowElevation = 12.dp) {
-        Column(
-            Modifier.heightIn(max = 460.dp).verticalScroll(rememberScrollState())
-                .padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) { content() }
+        Column(Modifier.heightIn(max = maxHeight).padding(horizontal = 20.dp)) {
+            Column(
+                Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())
+                    .padding(top = 20.dp, bottom = if (footer == null) 16.dp else 12.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) { content() }
+            footer?.let { Box(Modifier.padding(bottom = 16.dp)) { it() } }
+        }
     }
 }
 
@@ -294,12 +301,10 @@ fun RoutePreview(
     panel: Panel.Preview,
     voice: VoiceStatus,
     onSelect: (Int) -> Unit,
-    onStart: (simulate: Boolean) -> Unit,
     onRetry: () -> Unit,
     onSolve: (Problem) -> Unit,
 ) {
     val context = LocalContext.current
-    val start = rememberStartWithNotification(onStart)
     if (panel.problem != null) {
         Text(stringResource(panel.problem.text))
         when (panel.problem) {
@@ -335,6 +340,11 @@ fun RoutePreview(
             TextButton(onClick = { context.openVoiceSettings() }) { Text(stringResource(R.string.voice_settings)) }
         }
     }
+}
+
+@Composable
+private fun StartButtons(onStart: (simulate: Boolean) -> Unit) {
+    val start = rememberStartWithNotification(onStart)
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Button(onClick = { start(false) }, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.route_start)) }
         if (BuildConfig.DEBUG) {
@@ -363,6 +373,7 @@ private fun RouteCard(option: RouteOption, isSelected: Boolean, onClick: () -> U
                 Text(formatDuration(summary.durationSeconds), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 Text(formatDistance(summary.distanceMeters, currentLocale()))
             }
+            if (summary.roads.isNotEmpty()) Detail(stringResource(R.string.route_via, summary.roads))
             Detail(stringResource(R.string.route_arrives, arrival))
             if (option.planned.avoidedCount > 0) Detail(stringResource(R.string.route_avoids))
             if (option.blocking.isNotEmpty()) {

@@ -9,7 +9,6 @@ import com.stadiamaps.ferrostar.core.FerrostarCore
 import com.stadiamaps.ferrostar.core.http.OkHttpClientProvider
 import com.stadiamaps.ferrostar.core.location.NavigationLocationProvider
 import com.stadiamaps.ferrostar.core.location.SimulatedLocationProvider
-import com.stadiamaps.ferrostar.core.location.toAndroidLocation
 import com.stadiamaps.ferrostar.core.service.FerrostarForegroundServiceManager
 import com.stadiamaps.ferrostar.ui.formatters.DistanceMeasurementSystem
 import com.stadiamaps.ferrostar.ui.formatters.LocalizedDistanceFormatter
@@ -75,7 +74,7 @@ class TripManager(
 
     val core = FerrostarCore(
         customRouteProvider = CustomRouteProvider { from, stops ->
-            offered = planner.plan(from.toAndroidLocation(), stops.map { it.coordinate.toLatLng() }, alternates = 0)
+            offered = planner.plan(from.toStart(), stops.map { it.coordinate.toLatLng() }, alternates = 0)
             offered.map { it.route }
         },
         // Never used, because the route provider above does its own requests. Refuses every host.
@@ -163,12 +162,19 @@ class TripManager(
         watch = ClosureWatch(route.line, knownClosures)
     }
 
+    private fun switchTo(route: PlannedRoute) {
+        setRoute(route)
+        if (location.isSimulating.value) location.enableSimulationOn(route.route)
+        core.replaceRoute(route.route)
+        // Until the next position, this is about the old route.
+        _trip.update { if (it is Trip.Active) it.copy(closureAhead = null) else it }
+    }
+
     private fun followReroute(route: Route) {
         if (_trip.value !is Trip.Active) return
         val planned = offered.firstOrNull { it.route === route } ?: return
         detourJob?.cancel()
-        setRoute(planned)
-        core.replaceRoute(route)
+        switchTo(planned)
     }
 
     private suspend fun onProgress(state: TripState.Navigating, closures: Closures) {
@@ -203,10 +209,9 @@ class TripManager(
                 val state = core.state.value.tripState as? TripState.Navigating ?: return@launch
                 try {
                     val stops = state.remainingWaypoints.map { it.coordinate.toLatLng() }
-                    val planned = planner.plan(state.userLocation.toAndroidLocation(), stops, alternates = 0).first()
+                    val planned = planner.plan(state.userLocation.toStart(), stops, alternates = 0).first()
                     val blocked = planned.unavoidable.any { it in watch.handledIds }
-                    setRoute(planned)
-                    core.replaceRoute(planned.route)
+                    switchTo(planned)
                     show(if (blocked) TripNotice.NO_WAY_AROUND else TripNotice.REROUTED)
                     return@launch
                 } catch (e: IOException) {

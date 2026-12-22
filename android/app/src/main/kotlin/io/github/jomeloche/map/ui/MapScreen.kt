@@ -26,12 +26,17 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.stadiamaps.ferrostar.composeui.config.NavigationViewComponentBuilder
@@ -62,6 +67,9 @@ import org.maplibre.compose.map.MapOptions
 import org.maplibre.compose.map.OrnamentOptions
 import org.maplibre.compose.style.BaseStyle
 import org.maplibre.spatialk.geojson.Position
+import uniffi.ferrostar.ManeuverModifier
+import uniffi.ferrostar.ManeuverType
+import uniffi.ferrostar.VisualInstruction
 
 /** Ontario and Quebec, shown until GPS says where the phone is. */
 private val RegionView = CameraPosition(target = Position(longitude = -76.5, latitude = 46.0), zoom = 4.8)
@@ -83,7 +91,8 @@ fun MapScreen(model: MapViewModel, onOpenSettings: () -> Unit) {
             map.cameraState.position = RegionView
         }
     }
-    FollowPanel(map, panel)
+    var panelHeight by remember { mutableStateOf(0.dp) }
+    FollowPanel(map, panel, panelHeight)
     if (trip.isActive) KeepScreenOnDisposableEffect()
 
     val askForLocation = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
@@ -148,7 +157,8 @@ fun MapScreen(model: MapViewModel, onOpenSettings: () -> Unit) {
                     Box(Modifier)
                 }
                 if (panel !is Panel.Search) {
-                    Column {
+                    val density = LocalDensity.current
+                    Column(Modifier.onSizeChanged { panelHeight = with(density) { it.height.toDp() } }) {
                         Row(
                             Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
                             horizontalArrangement = Arrangement.SpaceBetween,
@@ -188,7 +198,7 @@ private fun NavigationMapState.visibleCenter(): LatLng? = cameraState.position
 
 /** Moves the map to what the panel is about. */
 @Composable
-private fun FollowPanel(map: NavigationMapState, panel: Panel) {
+private fun FollowPanel(map: NavigationMapState, panel: Panel, panelHeight: Dp) {
     val place = (panel as? Panel.PlaceDetails)?.place?.position
     LaunchedEffect(place) {
         if (place == null) return@LaunchedEffect
@@ -197,9 +207,9 @@ private fun FollowPanel(map: NavigationMapState, panel: Panel) {
         map.cameraState.animateTo(CameraPosition(target = Position(longitude = place.lon, latitude = place.lat), zoom = zoom))
     }
     val routes = (panel as? Panel.Preview)?.routes.orEmpty()
-    LaunchedEffect(routes) {
+    LaunchedEffect(routes, panelHeight) {
         routes.flatMap { it.planned.route.geometry }.boundingBox()?.let {
-            map.showRouteOverview(it, PaddingValues(start = 48.dp, top = 96.dp, end = 48.dp, bottom = 320.dp))
+            map.showRouteOverview(it, PaddingValues(start = 48.dp, top = 96.dp, end = 48.dp, bottom = panelHeight + 32.dp))
         }
     }
 }
@@ -223,7 +233,7 @@ private fun navigationViews(model: MapViewModel): NavigationViewComponentBuilder
             Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 state.visualInstruction?.let {
                     InstructionsView(
-                        instructions = it,
+                        instructions = it.withArrivalAhead(stringResource(R.string.trip_destination_ahead)),
                         distanceFormatter = distances,
                         remainingSteps = state.remainingSteps,
                         distanceToNextManeuver = state.progress?.distanceToNextManeuver,
@@ -246,6 +256,16 @@ private fun navigationViews(model: MapViewModel): NavigationViewComponentBuilder
                 }
             }
         }
+}
+
+/**
+ * The routing engine says "You have arrived" for the whole last stretch when it does not know which
+ * side of the road the destination is on.
+ */
+private fun VisualInstruction.withArrivalAhead(text: String): VisualInstruction {
+    val hasSide = primaryContent.maneuverModifier.let { it == ManeuverModifier.LEFT || it == ManeuverModifier.RIGHT }
+    if (primaryContent.maneuverType != ManeuverType.ARRIVE || hasSide) return this
+    return copy(primaryContent = primaryContent.copy(text = text, maneuverModifier = ManeuverModifier.STRAIGHT))
 }
 
 /** The permission is asked for when a trip starts, because that is when there is something to show. */

@@ -25,12 +25,14 @@
         <item quantity="one">%d disruption on this route</item>
         <item quantity="other">%d disruptions on this route</item>
     </plurals>
+    <string name="route_via">Via %s</string>
     <string name="route_start">Start</string>
     <string name="route_simulate">Simulate drive</string>
     <string name="route_arrives">Arrive around %s</string>
     <string name="voice_missing">No offline voice is installed, so directions will be silent.</string>
     <string name="voice_settings">Voice settings</string>
 
+    <string name="trip_destination_ahead">Your destination is ahead</string>
     <string name="trip_arrived">You have arrived</string>
     <string name="trip_done">Done</string>
     <string name="trip_rerouted">Changed route to avoid a closed road</string>

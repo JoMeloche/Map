@@ -19,6 +19,7 @@ import io.github.jomeloche.map.core.Severity
 import io.github.jomeloche.map.core.serverOnlyHttpClient
 import io.github.jomeloche.map.trip.PlannedRoute
 import io.github.jomeloche.map.trip.Trip
+import io.github.jomeloche.map.trip.toStart
 import java.io.IOException
 import java.time.Instant
 import kotlin.time.Duration.Companion.milliseconds
@@ -212,7 +213,7 @@ class MapViewModel(private val services: Services) : ViewModel(), NavigationView
             }
             updatePreview { it.copy(isWaitingForGps = false) }
             try {
-                val planned = services.planner.plan(from, listOf(destination.position), alternates = 2)
+                val planned = services.planner.plan(from.toStart(), listOf(destination.position), alternates = 2)
                 val feed = closures.value.feed
                 val options = withContext(Dispatchers.Default) {
                     val active = feed?.closures.orEmpty().filter { it.isActive(Instant.now()) }
