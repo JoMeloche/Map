@@ -84,9 +84,14 @@ def route_response(request):
     start, end = points[0], points[-1]
     side = "left" if end[1] < start[1] else "right"
     routes = [route(start, end, (end[0], start[1]), ("Bay Street", "Queen Street West"), side)]
+    # Only the first route has a camera, just before its end.
+    routes[0]["cameras"] = [{
+        "id": "toronto:1", "kind": "red_light", "name": "Queen Street West at Bay Street",
+        "distance": round(routes[0]["distance"]) - 10, "location": [end[1], end[0]]}]
     if request.get("alternates"):
         other = "right" if side == "left" else "left"
         routes.append(route(start, end, (start[0], end[1]), ("Front Street West", "University Avenue"), other))
+        routes[1]["cameras"] = []
     return {
         "code": "Ok", "routes": routes,
         "waypoints": [{"distance": 0, "name": "", "location": [lon, lat]} for lat, lon in (start, end)],
@@ -197,6 +202,8 @@ class Handler(BaseHTTPRequestHandler):
                 self.answer(None, 304)
             else:
                 self.answer(CLOSURES)
+        elif path == "/api/cameras":
+            self.answer({"type": "FeatureCollection", "updated_at": NOW, "sources": CLOSURES["sources"], "features": []})
         elif path.startswith("/map/style/") and path[11:-5] in STYLES:
             self.answer(style(path[11:-5]))
         else:

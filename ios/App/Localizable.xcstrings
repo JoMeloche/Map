@@ -113,6 +113,16 @@
         }
       }
     },
+    "Camera alerts": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alertes de radars et caméras"
+          }
+        }
+      }
+    },
     "Cancel": {
       "localizations": {
         "fr": {
@@ -563,6 +573,16 @@
         }
       }
     },
+    "Possible mobile speed camera ahead": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Radar photo mobile possible"
+          }
+        }
+      }
+    },
     "Privacy": {
       "localizations": {
         "fr": {
@@ -579,6 +599,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Les données publiques peuvent être fausses ou en retard. Suivez la signalisation routière."
+          }
+        }
+      }
+    },
+    "Red-light camera ahead": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Caméra de feu rouge devant"
           }
         }
       }
@@ -789,6 +819,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Source"
+          }
+        }
+      }
+    },
+    "Speed and red-light camera ahead": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Radar photo et caméra de feu rouge devant"
+          }
+        }
+      }
+    },
+    "Speed and red-light cameras": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Radars photo et caméras de feu rouge"
+          }
+        }
+      }
+    },
+    "Speed camera ahead": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Radar photo devant"
           }
         }
       }
@@ -1019,6 +1079,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "N’utilise aucun service de carte, de recherche, d’adresses ou de circulation d’Apple ou de Google, ni aucun outil d’analyse."
+          }
+        }
+      }
+    },
+    "Warns you about speed and red-light cameras during a trip. The list isn’t complete.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vous avertit des radars photo et des caméras de feu rouge pendant un trajet. La liste n’est pas complète."
           }
         }
       }

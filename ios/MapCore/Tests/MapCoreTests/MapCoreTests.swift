@@ -356,3 +356,64 @@ final class VectorPathTests: XCTestCase {
         XCTAssertLessThan(nearest, 0.05, line: line)
     }
 }
+
+final class CameraTests: XCTestCase {
+    private let start = Date(timeIntervalSince1970: 1_000_000)
+
+    func testReadsTheCamerasOfEachRoute() {
+        let answer = """
+        {"code": "Ok", "routes": [
+          {"distance": 9, "cameras": [
+            {"id": "b", "kind": "mobile_speed", "name": "x", "distance": 700, "location": [-73, 45]},
+            {"id": "c", "kind": "laser", "name": "x", "distance": 300, "location": [-73, 45]},
+            {"id": "a", "kind": "red_light", "name": "x", "distance": 120.5, "location": [-73, 45]}]},
+          {"distance": 9, "cameras": []},
+          {"distance": 9}]}
+        """
+        XCTAssertEqual(RouteCamera.lists(routeResponse: Data(answer.utf8)), [
+            [RouteCamera(id: "a", kind: .redLight, distance: 120.5), RouteCamera(id: "b", kind: .mobileSpeed, distance: 700)],
+            [], [],
+        ])
+        XCTAssertEqual(RouteCamera.lists(routeResponse: Data("{}".utf8)), [])
+    }
+
+    func testWarnsFifteenSecondsAhead() {
+        for (speed, distance) in [(0.0, 200.0), (10, 200), (20, 300), (30, 450), (50, 500)] {
+            var alerts = CameraAlerts()
+            alerts.follow([RouteCamera(id: "a", kind: .speed, distance: 2000)])
+            XCTAssertNil(alerts.update(travelled: 2000 - distance - 1, speed: speed, at: start))
+            XCTAssertEqual(alerts.update(travelled: 2000 - distance, speed: speed, at: start)?.isNew, true)
+        }
+    }
+
+    func testShowsUntilPassedAndSpeaksOnce() {
+        var alerts = CameraAlerts()
+        alerts.follow([RouteCamera(id: "a", kind: .speed, distance: 1000)])
+        XCTAssertEqual(alerts.update(travelled: 600, speed: 30, at: start)?.isNew, true)
+        // Slower now, so the warning distance is shorter than what is left. The alert stays.
+        XCTAssertEqual(alerts.update(travelled: 610, speed: 5, at: start + 1)?.isNew, false)
+        XCTAssertEqual(alerts.update(travelled: 1000, speed: 5, at: start + 60)?.isNew, false)
+        XCTAssertNil(alerts.update(travelled: 1001, speed: 5, at: start + 61))
+    }
+
+    func testTwoCameras() {
+        var alerts = CameraAlerts()
+        let near = RouteCamera(id: "a", kind: .speed, distance: 1000)
+        alerts.follow([near, RouteCamera(id: "b", kind: .redLight, distance: 1020), RouteCamera(id: "c", kind: .speed, distance: 1300)])
+        XCTAssertEqual(alerts.update(travelled: 850, speed: 10, at: start)?.camera, near)
+        // b was due together with a, so it shows without a word. c wasn't.
+        let second = alerts.update(travelled: 1010, speed: 10, at: start + 16)
+        XCTAssertEqual(second?.camera.id, "b")
+        XCTAssertEqual(second?.isNew, false)
+        XCTAssertEqual(alerts.update(travelled: 1150, speed: 10, at: start + 30)?.isNew, true)
+    }
+
+    func testStaysQuietAfterANewRoute() {
+        var alerts = CameraAlerts()
+        alerts.follow([RouteCamera(id: "a", kind: .speed, distance: 100)])
+        XCTAssertEqual(alerts.update(travelled: 0, speed: 10, at: start)?.isNew, true)
+        alerts.follow([RouteCamera(id: "a", kind: .speed, distance: 90), RouteCamera(id: "a", kind: .speed, distance: 5000)])
+        XCTAssertEqual(alerts.update(travelled: 0, speed: 10, at: start + 5)?.isNew, false)
+        XCTAssertEqual(alerts.update(travelled: 4900, speed: 10, at: start + 500)?.isNew, true)
+    }
+}

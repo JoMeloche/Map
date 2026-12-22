@@ -46,7 +46,7 @@ import Observation
         self.settings = settings
         self.location = location
         self.planner = planner
-        navigator = Navigator(planner: planner, location: location)
+        navigator = Navigator(planner: planner, location: location, settings: settings)
     }
 
     // MARK: Server
@@ -141,7 +141,7 @@ import Observation
         // The server describes closures for the first route only.
         let known = selectedRoute == 0 ? plan.closures : .none
         do {
-            try navigator.start(route, to: waypoint(place), closures: known, feed: closures)
+            try navigator.start(route, to: waypoint(place), closures: known, cameras: plan.cameras[selectedRoute], feed: closures)
         } catch {
             planning = .failed(.unavailable)
             return

@@ -123,6 +123,13 @@ public actor ServerClient {
         return feed
     }
 
+    /// Who publishes the locations of the cameras.
+    public func cameraSources() async throws -> [ClosureSource] {
+        struct Answer: Decodable { var sources: [ClosureSource] }
+        let (data, _) = try await send(URLRequest(url: server.endpoint("api/cameras")))
+        return try Self.decoder.decode(Answer.self, from: data).sources
+    }
+
     /// Posts a route request that the navigation library wrote, and returns the untouched answer.
     public func route(body: Data) async throws -> Data {
         try await post("api/route", body)

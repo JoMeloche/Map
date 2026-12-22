@@ -39,6 +39,11 @@ struct SettingsView: View {
                         }
                     }
                     Section {
+                        Toggle("Camera alerts", isOn: $settings.cameraAlerts)
+                    } footer: {
+                        Text("Warns you about speed and red-light cameras during a trip. The list isn’t complete.")
+                    }
+                    Section {
                         NavigationLink("What leaves this phone") { PrivacyView() }
                         Button("Clear saved map tiles") {
                             MLNOfflineStorage.shared.clearAmbientCache { error in
@@ -68,7 +73,7 @@ struct SettingsView: View {
                         Text("Maps, search, routes and closures all come from this server. It sees where each trip starts and ends.")
                     }
                     Section("About") {
-                        NavigationLink("About the data") { DataView(feed: model.closures) }
+                        NavigationLink("About the data") { DataView(feed: model.closures, client: model.client) }
                         NavigationLink("Safety notice") { SafetyNotice().padding().navigationTitle("Safety notice") }
                     }
                 }
@@ -170,7 +175,9 @@ private struct MarkerSign: Shape {
 
 private struct DataView: View {
     let feed: ClosureFeed
+    let client: ServerClient
     @Environment(\.look) private var look
+    @State private var cameraSources: [ClosureSource] = []
 
     var body: some View {
         List {
@@ -180,21 +187,10 @@ private struct DataView: View {
                     Link("openstreetmap.org/copyright", destination: URL(string: "https://www.openstreetmap.org/copyright")!)
                 }
                 Section("Closures") {
-                    ForEach(feed.sources) { source in
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(verbatim: source.name).font(.headline)
-                            Text(verbatim: source.attribution).font(.subheadline)
-                            switch source.status {
-                            case "ok": EmptyView()
-                            case "disabled": Text("Not available").foregroundStyle(look.partial)
-                            default: Text("Out of date").foregroundStyle(look.partial)
-                            }
-                            if let updated = source.updatedAt {
-                                Text("Updated \(updated.formatted(.relative(presentation: .named)))")
-                                    .font(.footnote).foregroundStyle(.secondary)
-                            }
-                        }
-                    }
+                    ForEach(feed.sources, content: row)
+                }
+                if !cameraSources.isEmpty {
+                    Section("Speed and red-light cameras") { ForEach(cameraSources, content: row) }
                 }
                 Section("Software") {
                     Text(verbatim: "MapLibre Native, BSD 2-Clause")
@@ -206,5 +202,22 @@ private struct DataView: View {
         .themedPage(look)
         .navigationTitle("About the data")
         .navigationBarTitleDisplayMode(.inline)
+        .task { cameraSources = await (try? client.cameraSources()) ?? [] }
+    }
+
+    private func row(_ source: ClosureSource) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(verbatim: source.name).font(.headline)
+            Text(verbatim: source.attribution).font(.subheadline)
+            switch source.status {
+            case "ok": EmptyView()
+            case "disabled": Text("Not available").foregroundStyle(look.partial)
+            default: Text("Out of date").foregroundStyle(look.partial)
+            }
+            if let updated = source.updatedAt {
+                Text("Updated \(updated.formatted(.relative(presentation: .named)))")
+                    .font(.footnote).foregroundStyle(.secondary)
+            }
+        }
     }
 }

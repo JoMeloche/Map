@@ -18,6 +18,11 @@ import Observation
         didSet { Self.store.set(avoidFerries, forKey: "avoidFerries") }
     }
 
+    /// On until someone turns it off.
+    var cameraAlerts = Preferences.store.object(forKey: "cameraAlerts") == nil || Preferences.store.bool(forKey: "cameraAlerts") {
+        didSet { Self.store.set(cameraAlerts, forKey: "cameraAlerts") }
+    }
+
     var miles = Preferences.store.bool(forKey: "miles") {
         didSet { Self.store.set(miles, forKey: "miles") }
     }

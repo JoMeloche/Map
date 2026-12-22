@@ -34,6 +34,7 @@ final class TripTests: XCTestCase {
             .matching(NSPredicate(format: "label CONTAINS 'arrived'")).firstMatch
         XCTAssertTrue(lastStreet.waitForExistence(timeout: 180), "the turn")
         sleep(3)
+        XCTAssertTrue(app.descendants(matching: .any)["camera-alert"].exists, "the red-light camera")
         screenshot("5 After the turn")
         XCTAssertTrue(app.buttons["done"].waitForExistence(timeout: 180), "arrival")
         sleep(3)

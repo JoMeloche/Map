@@ -15,6 +15,8 @@ import Observation
     private(set) var route: Route?
     private(set) var closuresOnRoute: [ClosureOnRoute] = []
     private(set) var alert: ClosureOnRoute?
+    /// The next speed or red-light camera, when it is close.
+    private(set) var camera: RouteCamera?
     private(set) var isMuted = false
     /// Set for a few seconds when the route changed because a road ahead was closed.
     private(set) var didAvoidClosure = false
@@ -22,11 +24,13 @@ import Observation
     @ObservationIgnored private let core: FerrostarCore
     @ObservationIgnored private let planner: RoutePlanner
     @ObservationIgnored private let location: LocationService
+    @ObservationIgnored private let settings: Preferences
     @ObservationIgnored private let relay = CoreRelay()
     @ObservationIgnored private var subscription: AnyCancellable?
     /// The route as the map draws it.
     private(set) var line = RouteLine([])
     @ObservationIgnored private var alerts = ClosureAlerts()
+    @ObservationIgnored private var cameraAlerts = CameraAlerts()
     @ObservationIgnored private var feed = ClosureFeed.empty
     @ObservationIgnored private var remaining: Set<String> = []
     @ObservationIgnored private var destination: Waypoint?
@@ -43,8 +47,9 @@ import Observation
         snappedLocationCourseFiltering: .snapToRoute
     )
 
-    init(planner: RoutePlanner, location: LocationService) {
+    init(planner: RoutePlanner, location: LocationService, settings: Preferences) {
         self.planner = planner
+        self.settings = settings
         self.location = location
         core = FerrostarCore(
             customRouteProvider: planner,
@@ -59,12 +64,15 @@ import Observation
         }
     }
 
-    func start(_ route: Route, to destination: Waypoint, closures: RouteClosures, feed: ClosureFeed) throws {
+    func start(
+        _ route: Route, to destination: Waypoint, closures: RouteClosures, cameras: [RouteCamera], feed: ClosureFeed
+    ) throws {
         self.destination = destination
         self.feed = feed
         handled = []
         alerts = ClosureAlerts()
-        try follow(route, closures: closures)
+        cameraAlerts = CameraAlerts()
+        try follow(route, closures: closures, cameras: cameras)
         phase = .driving
     }
 
@@ -74,6 +82,7 @@ import Observation
         state = nil
         route = nil
         alert = nil
+        camera = nil
         closuresOnRoute = []
         didAvoidClosure = false
         destination = nil
@@ -102,7 +111,7 @@ import Observation
                 let plan = try await planner.plan(from: here, to: [destination], alternates: 0)
                 // The driver may have arrived, stopped or left the route in the meantime.
                 guard phase == .driving, route == current, let route = plan.routes.first else { return }
-                try follow(route, closures: plan.closures)
+                try follow(route, closures: plan.closures, cameras: plan.cameras[0])
                 if plan.closures.remaining.isEmpty { showAvoidedClosure() }
             } catch {
                 // Offline: try again when the closures refresh.
@@ -113,17 +122,21 @@ import Observation
 
     fileprivate func reroute(_ routes: [Route]) {
         guard phase == .driving, let route = routes.first else { return }
-        try? follow(route, closures: planner.latestClosures)
+        let latest = planner.latest
+        try? follow(route, closures: latest?.closures ?? .none, cameras: latest?.cameras.first ?? [])
     }
 
     // MARK: -
 
+    /// Metres driven on the current route.
     private var travelled: Double { max(line.length - (state?.currentProgress?.distanceRemaining ?? line.length), 0) }
 
-    private func follow(_ route: Route, closures: RouteClosures) throws {
+    private func follow(_ route: Route, closures: RouteClosures, cameras: [RouteCamera]) throws {
         try core.startNavigation(route: route)
         self.route = route
         line = RouteLine(route.geometry.map(\.place))
+        cameraAlerts.follow(cameras)
+        camera = nil
         remaining = Set(closures.remaining)
         placeClosures()
     }
@@ -138,17 +151,28 @@ import Observation
         if case .complete = state.tripState {
             core.stopNavigation()
             alert = nil
+            camera = nil
             phase = .arrived
             return
         }
         alert = alerts.current(closuresOnRoute, travelled: travelled)
-        if let alert, alerts.shouldAnnounce(alert) { announce(alert) }
+        if let alert, alerts.shouldAnnounce(alert) {
+            announce(alert.closure.severity == .closed
+                ? String(localized: "Road closed ahead.")
+                : String(localized: "Lane closure ahead."))
+        }
+        updateCamera()
     }
 
-    private func announce(_ closure: ClosureOnRoute) {
-        let text = closure.closure.severity == .closed
-            ? String(localized: "Road closed ahead.")
-            : String(localized: "Lane closure ahead.")
+    private func updateCamera() {
+        let due = settings.cameraAlerts
+            ? cameraAlerts.update(travelled: travelled, speed: max(location.current?.speed ?? 0, 0)) : nil
+        camera = due?.camera
+        if let due, due.isNew { announce(due.camera.kind.warning) }
+    }
+
+    /// Speaks after the instruction that is being spoken, if any, and not at all while the voice is off.
+    private func announce(_ text: String) {
         core.spokenInstructionObserver.spokenInstructionTriggered(SpokenInstruction(
             text: text, ssml: nil, triggerDistanceBeforeManeuver: 0, utteranceId: UUID()
         ))
@@ -161,6 +185,23 @@ import Observation
             didAvoidClosure = false
         }
     }
+}
+
+extension RouteCamera.Kind {
+    /// On the screen and spoken.
+    var warning: String {
+        switch self {
+        case .redLight: String(localized: "Red-light camera ahead")
+        case .speed: String(localized: "Speed camera ahead")
+        case .speedAndRedLight: String(localized: "Speed and red-light camera ahead")
+        case .mobileSpeed: String(localized: "Possible mobile speed camera ahead")
+        }
+    }
+}
+
+extension Navigator {
+    /// Metres to the camera in `camera`.
+    var distanceToCamera: Double? { camera.map { max($0.distance - travelled, 0) } }
 }
 
 /// The library calls its delegate from several threads. This hands the calls to the main one.

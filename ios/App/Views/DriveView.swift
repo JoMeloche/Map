@@ -81,6 +81,13 @@ struct DriveView: View {
         if navigator.didAvoidClosure {
             notice(Text("New route around a closed road"), "checkmark.shield.fill", .green)
         }
+        if let camera = navigator.camera, let distance = navigator.distanceToCamera {
+            notice(
+                Text(verbatim: "\(camera.kind.warning) · \(model.settings.distance(distance))"), "camera.fill", look.partial
+            )
+            .accessibilityElement(children: .combine)
+            .accessibilityIdentifier("camera-alert")
+        }
         if let alert = navigator.alert {
             let isClosed = alert.closure.severity == .closed
             Button { model.selectedClosure = alert.closure } label: {
