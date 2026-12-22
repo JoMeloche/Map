@@ -27,14 +27,14 @@ final class TripTests: XCTestCase {
     }
 
     func testArrival() {
-        launch(language: "en", region: "CA", simulationSpeed: 2, theme: "circuit", appearance: "dark")
+        launch(language: "en", region: "CA", simulationSpeed: 1, theme: "circuit", appearance: "dark")
         chooseRoute(takingScreenshots: false)
         app.buttons["simulate"].tap()
         let lastStreet = app.buttons.matching(identifier: "next-turn")
             .matching(NSPredicate(format: "label CONTAINS 'arrived'")).firstMatch
-        XCTAssertTrue(lastStreet.waitForExistence(timeout: 180), "the turn")
-        sleep(3)
-        XCTAssertTrue(app.descendants(matching: .any)["camera-alert"].exists, "the red-light camera")
+        XCTAssertTrue(lastStreet.waitForExistence(timeout: 300), "the turn")
+        // The warning starts 200 m before the camera, some way past the turn.
+        XCTAssertTrue(app.descendants(matching: .any)["camera-alert"].waitForExistence(timeout: 60), "the red-light camera")
         screenshot("5 After the turn")
         XCTAssertTrue(app.buttons["done"].waitForExistence(timeout: 180), "arrival")
         sleep(3)
