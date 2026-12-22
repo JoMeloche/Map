@@ -711,6 +711,16 @@
         }
       }
     },
+    "Speed limit %lld %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limite de vitesse %lld %@"
+          }
+        }
+      }
+    },
     "Start": {
       "localizations": {
         "fr": {

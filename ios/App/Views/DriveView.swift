@@ -20,7 +20,12 @@ struct DriveView: View {
                 notices
                 Spacer()
                 HStack(alignment: .bottom) {
-                    MapCredit()
+                    VStack(alignment: .leading, spacing: 8) {
+                        if let limit = SpeedLimit(annotation: navigator.state?.currentAnnotationJSON) {
+                            SpeedLimitSign(limit: limit)
+                        }
+                        MapCredit()
+                    }
                     Spacer()
                     controls
                 }
@@ -157,6 +162,26 @@ struct DriveView: View {
         .padding(20)
         .frame(maxWidth: .infinity)
         .background(.regularMaterial, in: .rect(cornerRadius: 20))
+    }
+}
+
+/// Looks like the sign beside the road. Always black on white, also in the dark.
+private struct SpeedLimitSign: View {
+    let limit: SpeedLimit
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Text(verbatim: "MAXIMUM").font(.system(size: 9, weight: .bold))
+            Text(verbatim: "\(limit.value)").font(.system(size: 28, weight: .bold))
+            Text(verbatim: limit.unit).font(.system(size: 10))
+        }
+        .foregroundStyle(.black)
+        .padding(8)
+        .background(.white, in: .rect(cornerRadius: 8))
+        .overlay { RoundedRectangle(cornerRadius: 8).strokeBorder(.black, lineWidth: 1.5).padding(2) }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("Speed limit \(limit.value) \(limit.unit)"))
+        .accessibilityIdentifier("speed-limit")
     }
 }
 

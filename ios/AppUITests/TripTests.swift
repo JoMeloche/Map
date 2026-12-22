@@ -36,6 +36,7 @@ final class TripTests: XCTestCase {
         app.buttons["simulate"].tap()
         XCTAssertTrue(app.buttons["next-turn"].waitForExistence(timeout: 10))
         XCTAssertTrue(app.buttons["closure-alert"].waitForExistence(timeout: 10), "the lane closure on Bay Street")
+        XCTAssertTrue(app.descendants(matching: .any)["speed-limit"].exists)
         screenshot("4 Driving")
         XCTAssertTrue(app.buttons["done"].waitForExistence(timeout: 180), "arrival")
         screenshot("5 Arrived")

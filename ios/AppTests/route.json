@@ -12,6 +12,170 @@
      "distance": 1182.2642540484292,
      "duration": 118.22642540484291,
      "weight": 118.22642540484291,
+     "annotation": {
+      "maxspeed": [
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       }
+      ]
+     },
      "summary": "Bay Street",
      "steps": [
       {
@@ -193,6 +357,170 @@
      "distance": 1182.3022307918568,
      "duration": 118.23022307918568,
      "weight": 118.23022307918568,
+     "annotation": {
+      "maxspeed": [
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       }
+      ]
+     },
      "summary": "Front Street West",
      "steps": [
       {

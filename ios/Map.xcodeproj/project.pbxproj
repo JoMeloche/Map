@@ -10,6 +10,7 @@
 		4D415000000000000000002B /* MapCore in Frameworks */ = {isa = PBXBuildFile; productRef = 4D4150000000000000000028; };
 		4D415000000000000000002C /* FerrostarCore in Frameworks */ = {isa = PBXBuildFile; productRef = 4D4150000000000000000029; };
 		4D415000000000000000002D /* MapLibre in Frameworks */ = {isa = PBXBuildFile; productRef = 4D415000000000000000002A; };
+		4D4150000000000000000061 /* route-toronto.json in Resources */ = {isa = PBXBuildFile; fileRef = 4D4150000000000000000060; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -35,6 +36,7 @@
 		4D4150000000000000000009 /* MapUITests.xctest */ = {isa = PBXFileReference; explicitFileType = "wrapper.cfbundle"; includeInIndex = 0; path = MapUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		4D4150000000000000000017 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		4D4150000000000000000018 /* Map.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Map.xcconfig; sourceTree = "<group>"; };
+		4D4150000000000000000060 /* route-toronto.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = "route-toronto.json"; path = "../server/test/fixtures/route-toronto.json"; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -108,6 +110,7 @@
 			isa = PBXGroup;
 			children = (
 				4D4150000000000000000017,
+				4D4150000000000000000060,
 				4D4150000000000000000018,
 			);
 			path = Config;
@@ -228,6 +231,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				4D4150000000000000000061,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

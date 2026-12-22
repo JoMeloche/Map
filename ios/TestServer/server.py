@@ -75,7 +75,8 @@ def route(start, end, corner, roads, turn):
     distance = sum(step["distance"] for step in steps)
     totals = {"distance": distance, "duration": distance / 10, "weight": distance / 10}
     return {**totals, "weight_name": "auto", "geometry": polyline(first + second[1:]),
-            "legs": [{**totals, "summary": roads[0], "steps": steps, "via_waypoints": []}]}
+            "legs": [{**totals, "annotation": {
+                "maxspeed": [{"speed": 40, "unit": "km/h"}] * (len(first) + len(second) - 2)}, "summary": roads[0], "steps": steps, "via_waypoints": []}]}
 
 
 def route_response(request):

@@ -33,6 +33,21 @@ final class RoutePlannerTests: XCTestCase {
         XCTAssertFalse(route.steps[0].spokenInstructions.isEmpty)
     }
 
+    /// An unedited answer from the real server, kept with the server's own tests.
+    func testReadsTheRealServersAnswer() async throws {
+        let url = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "route-toronto", withExtension: "json"))
+        FixtureServer.answer = try Data(contentsOf: url)
+        let plan = try await planner.plan(from: location(speed: 0), to: [destination], alternates: 0)
+        let route = try XCTUnwrap(plan.routes.first)
+        XCTAssertGreaterThan(route.distance, 500)
+        XCTAssertGreaterThan(route.duration, 60)
+        XCTAssertGreaterThanOrEqual(route.steps.count, 3)
+        XCTAssertTrue(route.steps.dropLast().allSatisfy { !$0.visualInstructions.isEmpty && !$0.spokenInstructions.isEmpty })
+        XCTAssertTrue(route.steps.allSatisfy { !$0.instruction.isEmpty })
+        let limits = route.steps.flatMap { $0.annotations ?? [] }.compactMap { SpeedLimit(annotation: $0)?.value }
+        XCTAssertFalse(limits.isEmpty)
+    }
+
     func testRequestFollowsTheContract() async throws {
         planner.options.avoidTolls = true
         _ = try await planner.plan(from: location(speed: 0), to: [destination], alternates: 2)

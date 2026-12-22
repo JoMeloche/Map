@@ -137,6 +137,15 @@ final class DecodingTests: XCTestCase {
         XCTAssertEqual(json["alternates"] as? Int, 2)
     }
 
+    func testSpeedLimit() {
+        let limit = SpeedLimit(annotation: #"{"maxspeed":{"speed":40,"unit":"km/h"},"speed":8.1}"#)
+        XCTAssertEqual(limit?.value, 40)
+        XCTAssertEqual(limit?.unit, "km/h")
+        XCTAssertNil(SpeedLimit(annotation: #"{"maxspeed":{"unknown":true}}"#))
+        XCTAssertNil(SpeedLimit(annotation: #"{"maxspeed":{"none":true}}"#))
+        XCTAssertNil(SpeedLimit(annotation: nil))
+    }
+
     func testDistances() {
         let english = Locale(identifier: "en_CA"), french = Locale(identifier: "fr_CA")
         XCTAssertEqual(DistanceText.string(metres: 43, miles: false, locale: english), "40 m")
