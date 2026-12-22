@@ -174,11 +174,10 @@ class MapApiTest {
     }
 
     @Test
-    fun `the first label layer comes from the style`() = runBlocking {
+    fun `a map style is asked for by name and language`() = runBlocking {
         respond("""{"version":8,"layers":[{"id":"land","type":"fill"},{"id":"roads_labels","type":"symbol"},{"id":"places","type":"symbol"}]}""")
-        val url = api.styleUrl(dark = true, language = ApiLanguage.FRENCH)
-        assertTrue(url.endsWith("/map/style/dark.json?lang=fr"))
-        assertEquals("roads_labels", api.firstLabelLayer(url))
+        assertEquals("roads_labels", api.mapStyle("sunset-dark", ApiLanguage.FRENCH).labelLayer)
+        assertEquals("/map/style/sunset-dark.json?lang=fr", server.takeRequest().target)
     }
 
     private companion object {

@@ -16,6 +16,7 @@ import io.github.jomeloche.map.core.MapApi
 import io.github.jomeloche.map.core.Place
 import io.github.jomeloche.map.core.ServerAddress
 import io.github.jomeloche.map.core.Severity
+import io.github.jomeloche.map.core.StyleDocument
 import io.github.jomeloche.map.core.serverOnlyHttpClient
 import io.github.jomeloche.map.trip.PlannedRoute
 import io.github.jomeloche.map.trip.Trip
@@ -89,14 +90,14 @@ sealed interface MapStyle {
 
     data object Failed : MapStyle
 
-    /** [labelLayer] is the first layer with names. Routes and closures go below it. */
-    data class Ready(val url: String, val labelLayer: String?) : MapStyle
+    data class Ready(val document: StyleDocument) : MapStyle
 }
 
 enum class ServerCheck { IDLE, CHECKING, CONNECTED, INVALID, UNREACHABLE }
 
 class MapViewModel(private val services: Services) : ViewModel(), NavigationViewModel {
     val settings = services.settings
+    val language = services.language
     val closures = services.closures.closures
     val trip = services.trips.trip
     val voiceStatus = services.voice.status
@@ -148,13 +149,12 @@ class MapViewModel(private val services: Services) : ViewModel(), NavigationView
         else -> null
     }
 
-    fun loadStyle(dark: Boolean) {
+    fun loadStyle(name: String) {
         styleJob?.cancel()
         _style.value = MapStyle.Loading
         styleJob = viewModelScope.launch {
             _style.value = try {
-                val url = services.api.styleUrl(dark, services.language)
-                MapStyle.Ready(url, services.api.firstLabelLayer(url))
+                MapStyle.Ready(services.api.mapStyle(name, services.language))
             } catch (_: IOException) {
                 MapStyle.Failed
             }

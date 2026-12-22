@@ -8,7 +8,6 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -31,12 +30,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpOffset
+import androidx.compose.ui.unit.DpRect
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.stadiamaps.ferrostar.composeui.config.NavigationViewComponentBuilder
@@ -59,13 +62,21 @@ import io.github.jomeloche.map.MapViewModel
 import io.github.jomeloche.map.Panel
 import io.github.jomeloche.map.Problem
 import io.github.jomeloche.map.R
+import io.github.jomeloche.map.core.ApiLanguage
 import io.github.jomeloche.map.core.LatLng
+import io.github.jomeloche.map.core.MarkerKind
+import io.github.jomeloche.map.core.Place
+import io.github.jomeloche.map.core.Themes
 import io.github.jomeloche.map.isActive
 import io.github.jomeloche.map.trip.Trip
+import java.util.Locale
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonPrimitive
 import org.maplibre.compose.camera.CameraPosition
 import org.maplibre.compose.map.MapOptions
 import org.maplibre.compose.map.OrnamentOptions
 import org.maplibre.compose.style.BaseStyle
+import org.maplibre.spatialk.geojson.Point
 import org.maplibre.spatialk.geojson.Position
 import uniffi.ferrostar.ManeuverModifier
 import uniffi.ferrostar.ManeuverType
@@ -77,7 +88,9 @@ private val RegionView = CameraPosition(target = Position(longitude = -76.5, lat
 @Composable
 fun MapScreen(model: MapViewModel, onOpenSettings: () -> Unit) {
     val context = LocalContext.current
-    val dark = isSystemInDarkTheme()
+    val palette = LocalPalette.current
+    val look by model.settings.look.collectAsStateWithLifecycle()
+    val styleName = look.theme.look(palette.isDark).style
     val server by model.settings.server.collectAsStateWithLifecycle()
     val style by model.style.collectAsStateWithLifecycle()
     val panel by model.panel.collectAsStateWithLifecycle()
@@ -85,7 +98,7 @@ fun MapScreen(model: MapViewModel, onOpenSettings: () -> Unit) {
     val closures by model.closures.collectAsStateWithLifecycle()
     val map = rememberNavigationMapState()
 
-    LaunchedEffect(server, dark) { model.loadStyle(dark) }
+    LaunchedEffect(server, styleName) { model.loadStyle(styleName) }
     LaunchedEffect(Unit) {
         if (map.cameraState.position.target == Position(longitude = 0.0, latitude = 0.0)) {
             map.cameraState.position = RegionView
@@ -113,27 +126,41 @@ fun MapScreen(model: MapViewModel, onOpenSettings: () -> Unit) {
     BackHandler(enabled = panel != Panel.Explore && !trip.isActive) { model.goBack() }
 
     Box(Modifier.fillMaxSize()) {
-        val ready = style as? MapStyle.Ready
+        val document = (style as? MapStyle.Ready)?.document
+        val shown = remember(document, look.markers) {
+            // A server that isn't up to date may not have every kind.
+            Themes.shared.markers.filter { it.id in look.markers && document?.has(it.layer) == true }
+        }
+        // Without a style, never the library's default one, which comes from another server.
+        val baseStyle = remember(document, shown, palette.land) {
+            document?.let { BaseStyle.Json(it.showing(shown.map(MarkerKind::layer).toSet())) } ?: emptyStyle(palette.land)
+        }
         val overlay = MapOverlay(
             closures = closures.feed,
-            pin = when (val shown = panel) {
-                is Panel.PlaceDetails -> shown.place.position
-                is Panel.Preview -> shown.destination.position
+            pin = when (val current = panel) {
+                is Panel.PlaceDetails -> current.place.position
+                is Panel.Preview -> current.destination.position
                 else -> null
             },
             routes = (panel as? Panel.Preview)?.routes.orEmpty(),
             selectedRoute = (panel as? Panel.Preview)?.selected ?: 0,
-            labelLayer = ready?.labelLayer,
+            labelLayer = document?.labelLayer,
         )
         DynamicallyOrientingNavigationView(
             modifier = Modifier.fillMaxSize(),
-            // Never the library's default style, which comes from another server.
-            baseStyle = ready?.let { BaseStyle.Uri(it.url) } ?: BaseStyle.Empty,
+            baseStyle = baseStyle,
             navigationMapState = map,
             viewModel = model,
+            locationPuckStyle = if (trip.isActive) palette.arrow else palette.position,
+            theme = palette.guidance,
             views = navigationViews(model),
-            routeOverlayBuilder = RouteOverlayBuilder { state -> ActiveRouteLayer(state, ready?.labelLayer) },
+            routeOverlayBuilder = RouteOverlayBuilder { state -> ActiveRouteLayer(state, document?.labelLayer) },
             onTapExit = model::stopNavigation,
+            onMapClick = { _, offset ->
+                val place = if (trip.isActive) null else map.markerAt(offset, shown, model.language)
+                place?.let(model::show)
+                if (place == null) NavigationMapClickResult.Pass else NavigationMapClickResult.Consume
+            },
             onMapLongClick = { point, _ ->
                 if (!model.trip.value.isActive) model.dropPin(LatLng(point.lat, point.lng))
                 NavigationMapClickResult.Consume
@@ -182,7 +209,7 @@ fun MapScreen(model: MapViewModel, onOpenSettings: () -> Unit) {
                             trip = trip,
                             isMapMissing = style is MapStyle.Failed,
                             areClosuresStale = closures.isStale,
-                            onRetryMap = { model.loadStyle(dark) },
+                            onRetryMap = { model.loadStyle(styleName) },
                             onSolve = solve,
                         )
                     }
@@ -190,6 +217,34 @@ fun MapScreen(model: MapViewModel, onOpenSettings: () -> Unit) {
             }
         }
     }
+}
+
+private fun emptyStyle(land: Color) = BaseStyle.Json(
+    """{"version":8,"sources":{},"layers":[{"id":"land","type":"background","paint":{"background-color":"${land.toHex()}"}}]}""",
+)
+
+private fun Color.toHex() = "#%06x".format(Locale.ROOT, toArgb() and 0xFFFFFF)
+
+/** The always-shown place under a finger, which is less precise than a point. */
+private fun NavigationMapState.markerAt(tap: DpOffset, shown: List<MarkerKind>, language: ApiLanguage): Place? {
+    if (shown.isEmpty()) return null
+    val finger = DpRect(tap.x - 12.dp, tap.y - 12.dp, tap.x + 12.dp, tap.y + 12.dp)
+    val found = cameraState.projection?.queryRenderedFeatures(finger, shown.map(MarkerKind::layer).toSet())
+    val (feature, point) = found.orEmpty()
+        .mapNotNull { feature -> (feature.geometry as? Point)?.let { feature to it.coordinates } }
+        .firstOrNull() ?: return null
+    fun text(key: String) = feature.properties?.get(key)?.jsonPrimitive?.contentOrNull.orEmpty()
+    val kind = text("kind")
+    return Place(
+        id = text("id"),
+        name = text("name").ifEmpty { shown.firstOrNull { it.id == kind }?.single?.get(language).orEmpty() },
+        label = text("address"),
+        kind = kind,
+        position = LatLng(point.latitude, point.longitude),
+        plugs = text("plugs").ifEmpty { null },
+        powerKw = text("power_kw").toDoubleOrNull(),
+        isParkAndRide = text("park_ride") == "true",
+    )
 }
 
 private fun NavigationMapState.visibleCenter(): LatLng? = cameraState.position
@@ -228,7 +283,7 @@ private fun Attribution(onClick: () -> Unit) {
 @Composable
 private fun navigationViews(model: MapViewModel): NavigationViewComponentBuilder {
     val distances = LocalizedDistanceFormatter(distanceMeasurementSystemOverride = DistanceMeasurementSystem.SI)
-    return NavigationViewComponentBuilder.Default()
+    return NavigationViewComponentBuilder.Default(LocalPalette.current.guidance)
         .withInstructionsView { modifier, state ->
             Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 state.visualInstruction?.let {

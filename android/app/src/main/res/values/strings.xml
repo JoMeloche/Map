@@ -74,6 +74,21 @@
     <string name="server_invalid">Enter an address that starts with https://</string>
     <string name="server_unreachable">No map server answered at this address.</string>
 
+    <string name="theme_title">Theme</string>
+    <string name="appearance_title">Light or dark</string>
+    <string name="appearance_device">Same as phone</string>
+    <string name="appearance_light">Light</string>
+    <string name="appearance_dark">Dark</string>
+    <string name="markers_title">Always show on the map</string>
+    <string name="markers_detail">Tap one on the map to get directions.</string>
+    <plurals name="markers_shown">
+        <item quantity="one">%d shown</item>
+        <item quantity="other">%d shown</item>
+    </plurals>
+    <string name="place_plugs">Plugs: %s</string>
+    <string name="place_power">Up to %s kW</string>
+    <string name="place_park_ride">Park and ride</string>
+
     <string name="avoid_title">Avoid when possible</string>
     <string name="avoid_tolls">Tolls</string>
     <string name="avoid_highways">Highways</string>

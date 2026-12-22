@@ -4,7 +4,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.stadiamaps.ferrostar.core.NavigationUiState
 import com.stadiamaps.ferrostar.maplibreui.routeline.BorderedPolyline
@@ -61,7 +60,7 @@ fun OverlayLayers(overlay: MapOverlay, onClosureClick: (String) -> Unit, onRoute
 @MaplibreComposable
 fun ActiveRouteLayer(state: NavigationUiState, labelLayer: String?) {
     val points = state.routeGeometry?.takeIf { state.isNavigating() && it.size > 1 } ?: return
-    BelowLabels(labelLayer) { BorderedPolyline(points, color = MapColors.Route) }
+    BelowLabels(labelLayer) { BorderedPolyline(points, color = LocalPalette.current.route, borderColor = LocalPalette.current.routeEdge) }
 }
 
 @Composable
@@ -77,11 +76,12 @@ private fun RouteOptionLayer(option: RouteOption, index: Int, isSelected: Boolea
         lineFeature(option.planned.route.geometry.map { LatLng(it.lat, it.lng) })
     }
     val source = rememberGeoJsonSource(GeoJsonData.JsonString(json))
+    val palette = LocalPalette.current
     val name = if (isSelected) "selected" else "other"
     LineLayer(
         id = "route-$name-$index-border",
         source = source,
-        color = const(Color.White),
+        color = const(if (isSelected) palette.routeEdge else palette.otherRouteEdge),
         width = const(12.dp),
         cap = const(LineCap.Round),
         join = const(LineJoin.Round),
@@ -89,7 +89,7 @@ private fun RouteOptionLayer(option: RouteOption, index: Int, isSelected: Boolea
     LineLayer(
         id = "route-$name-$index",
         source = source,
-        color = const(if (isSelected) MapColors.Route else MapColors.OtherRoute),
+        color = const(if (isSelected) palette.route else palette.otherRoute),
         width = const(8.dp),
         cap = const(LineCap.Round),
         join = const(LineJoin.Round),
@@ -104,11 +104,12 @@ private fun RouteOptionLayer(option: RouteOption, index: Int, isSelected: Boolea
 @MaplibreComposable
 private fun ClosureLayers(feed: ClosuresFeed, onClick: (String) -> Unit) {
     val source = rememberGeoJsonSource(GeoJsonData.JsonString(feed.geoJson))
+    val palette = LocalPalette.current
     val color: Expression<ColorValue> = switch(
         feature["severity"].asString(),
-        case("closed", const(MapColors.Closed)),
-        case("partial", const(MapColors.Partial)),
-        fallback = const(MapColors.Info),
+        case("closed", const(palette.closed)),
+        case("partial", const(palette.partial)),
+        fallback = const(palette.info),
     )
     val open: FeaturesClickHandler = { features ->
         val id = features.firstNotNullOfOrNull { it.properties?.get("id")?.jsonPrimitive?.contentOrNull }
@@ -133,7 +134,7 @@ private fun ClosureLayers(feed: ClosuresFeed, onClick: (String) -> Unit) {
         filter = feature.geometryType() eq const(GeometryType.Point),
         color = color,
         radius = const(7.dp),
-        strokeColor = const(Color.White),
+        strokeColor = const(palette.signEdge),
         strokeWidth = const(2.dp),
         onClick = open,
     )
@@ -150,9 +151,9 @@ private fun PinLayer(position: LatLng) {
     CircleLayer(
         id = "pin",
         source = source,
-        color = const(MapColors.Pin),
+        color = const(LocalPalette.current.pin),
         radius = const(9.dp),
-        strokeColor = const(Color.White),
+        strokeColor = const(LocalPalette.current.signEdge),
         strokeWidth = const(4.dp),
     )
 }

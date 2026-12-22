@@ -75,6 +75,22 @@
     <string name="server_invalid">Entrez une adresse qui commence par https://</string>
     <string name="server_unreachable">Aucun serveur de cartes n’a répondu à cette adresse.</string>
 
+    <string name="theme_title">Thème</string>
+    <string name="appearance_title">Clair ou sombre</string>
+    <string name="appearance_device">Comme le téléphone</string>
+    <string name="appearance_light">Clair</string>
+    <string name="appearance_dark">Sombre</string>
+    <string name="markers_title">Toujours afficher sur la carte</string>
+    <string name="markers_detail">Touchez-en un sur la carte pour obtenir l’itinéraire.</string>
+    <plurals name="markers_shown">
+        <item quantity="one">%d affiché</item>
+        <item quantity="many">%d affichés</item>
+        <item quantity="other">%d affichés</item>
+    </plurals>
+    <string name="place_plugs">Prises : %s</string>
+    <string name="place_power">Jusqu’à %s kW</string>
+    <string name="place_park_ride">Stationnement incitatif</string>
+
     <string name="avoid_title">Éviter si possible</string>
     <string name="avoid_tolls">Péages</string>
     <string name="avoid_highways">Autoroutes</string>

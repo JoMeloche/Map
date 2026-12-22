@@ -6,9 +6,20 @@ import androidx.core.content.edit
 import io.github.jomeloche.map.core.ApiLanguage
 import io.github.jomeloche.map.core.RoutePreferences
 import io.github.jomeloche.map.core.ServerAddress
+import io.github.jomeloche.map.core.Theme
+import io.github.jomeloche.map.core.Themes
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+
+enum class Appearance { DEVICE, LIGHT, DARK }
+
+/** How the app and its map look. [markers] are the kinds of place that are always shown. */
+data class Look(
+    val theme: Theme,
+    val appearance: Appearance,
+    val markers: Set<String>,
+)
 
 /** Kept on this phone only. Holds no places, searches or trips. */
 class Settings(context: Context) {
@@ -29,6 +40,15 @@ class Settings(context: Context) {
     )
     val route: StateFlow<RoutePreferences> = _route.asStateFlow()
 
+    private val _look = MutableStateFlow(
+        Look(
+            theme = Themes.shared.theme(stored.getString(THEME, null)),
+            appearance = Appearance.entries.firstOrNull { it.name == stored.getString(APPEARANCE, null) } ?: Appearance.DEVICE,
+            markers = stored.getStringSet(MARKERS, null).orEmpty().toSet(),
+        ),
+    )
+    val look: StateFlow<Look> = _look.asStateFlow()
+
     fun setServer(address: ServerAddress) {
         stored.edit { putString(SERVER, address.toString()) }
         _server.value = address
@@ -48,9 +68,21 @@ class Settings(context: Context) {
         _route.value = preferences
     }
 
+    fun setLook(look: Look) {
+        stored.edit {
+            putString(THEME, look.theme.id)
+            putString(APPEARANCE, look.appearance.name)
+            putStringSet(MARKERS, look.markers)
+        }
+        _look.value = look
+    }
+
     companion object {
         private const val SERVER = "server"
         private const val WELCOMED = "welcomed"
+        private const val THEME = "theme"
+        private const val APPEARANCE = "appearance"
+        private const val MARKERS = "markers"
         private const val AVOID_TOLLS = "avoid_tolls"
         private const val AVOID_HIGHWAYS = "avoid_highways"
         private const val AVOID_FERRIES = "avoid_ferries"

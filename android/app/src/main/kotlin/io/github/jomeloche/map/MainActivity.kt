@@ -1,13 +1,19 @@
 package io.github.jomeloche.map
 
+import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import io.github.jomeloche.map.ui.App
+import io.github.jomeloche.map.ui.LocalPalette
 import io.github.jomeloche.map.ui.MapTheme
 
 class MainActivity : ComponentActivity() {
@@ -17,8 +23,20 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
-        setContent { MapTheme { App(model) } }
+        setContent {
+            val look by model.settings.look.collectAsStateWithLifecycle()
+            MapTheme(look) {
+                val isDark = LocalPalette.current.isDark
+                LaunchedEffect(isDark) { showSystemBars(isDark) }
+                App(model)
+            }
+        }
+    }
+
+    /** The clock and the navigation buttons have to suit the app's colours, not the phone's setting. */
+    private fun showSystemBars(isDark: Boolean) {
+        val style = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { isDark }
+        enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
     }
 
     override fun onResume() {
