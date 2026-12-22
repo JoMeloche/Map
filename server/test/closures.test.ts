@@ -99,6 +99,27 @@ test("closes a Toronto street only during its hours", () => {
   assert.equal(inSchedule({}, NOW), true);
 });
 
+test("closes a Toronto street when only the note says so", () => {
+  const severity = (description: string, workPeriod = "Continuous") =>
+    parseToronto(
+      { Closure: [{ ...torontoRow, type: "CONSTRUCTION", scheduleTuesday: null, workPeriod, description: `Toronto-TMC: ${description}` }] },
+      NOW,
+    )[0]!.properties.severity;
+  for (const note of [
+    "Full closure to vehicles for the Ontario Line subway construction. Pedestrian access is maintained.",
+    "Full closure of Simcoe St. for bollard removal, curb cutting, and line painting. Pedestrian sidewalk to remain open on eastern side of Simcoe. Northbound bicycle lane open.",
+    "Road closed for repairs to blown cables. Emergency vehicle access available.",
+  ]) assert.equal(severity(note), "closed", note);
+  for (const note of [
+    "Road closure to facilitate sidewalk repairs. Specifically, we require the closure of one northbound lane on Coxwell and the east sidewalk.",
+    "Full closure of one of the sidewalk is to be closed at a time daily.",
+    "the eastbound curb lane on Eastern Avenue will be closed to facilitate construction",
+    "***ROLLING CLOSURE*** Mobile Operation",
+  ]) assert.equal(severity(note), "partial", note);
+  assert.equal(severity("Investigation requires full closure of the road. Nightly, 9:00pm to 5:00am.", "Activity Schedule"), "partial");
+  assert.equal(severity("Full closure of the road. Nightly, 9:00pm to 5:00am.", "Activity Schedule"), "partial");
+});
+
 test("reads Montreal's CIFS feed", () => {
   const [c] = parseMontreal(
     { incidents: [{ id: "a1", type: "ROAD_CLOSED", subtype: "ROAD_CLOSED_CONSTRUCTION", street: "Rue Sherbrooke O", polyline: "45.50 -73.57 45.51 -73.58", starttime: "2026-12-01T00:00:00-05:00", direction: "BOTH_DIRECTIONS" }] },

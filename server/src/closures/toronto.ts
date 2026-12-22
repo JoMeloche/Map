@@ -23,7 +23,7 @@ export function parseToronto(feed: unknown, now: Date): Closure[] {
     if (line.length < 2 && !(point[0] && point[1])) continue;
 
     const startsAt = epochToIso(r.startTime);
-    const closed = text(r.type) === "ROAD_CLOSED";
+    const closed = text(r.type) === "ROAD_CLOSED" || saysClosed(r);
     const severity = !closed ? "partial" : inSchedule(r, now) ? "closed" : "info";
     const id = `toronto:${text(r.id)}`;
     closures.push(
@@ -48,6 +48,20 @@ export function parseToronto(feed: unknown, now: Date): Closure[] {
     );
   }
   return closures;
+}
+
+/**
+ * Some full closures are filed as plain construction and only the note says so. Only a note that
+ * opens with it counts, on work that never stops: others mention closing a lane, a sidewalk, one
+ * block at a time, or the road at night.
+ */
+function saysClosed(r: Record<string, unknown>): boolean {
+  return (
+    text(r.workPeriod) === "Continuous" &&
+    /^(?:Toronto-TMC:\s*)?(?:road closed (?:for|due)\b|full (?:road )?closure (?:to vehicles\b|of (?!.{0,40}\b(?:lanes?|sidewalks?|ramps?)\b)))/i.test(
+      text(r.description),
+    )
+  );
 }
 
 function parseLine(value: string): Position[] {

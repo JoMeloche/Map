@@ -68,4 +68,6 @@ Known limits:
 - Quebec describes closures in words. Only wording that clearly closes the whole road counts as closed;
   see `severity()` in `src/closures/quebec511.ts`.
 - Toronto doesn't say which direction a one-way closure affects, so both are avoided.
+- Some Toronto closures are filed as ordinary construction. They are avoided only when the
+  note opens by saying the road is closed and the work is continuous.
 - Closures don't yet include live traffic.
