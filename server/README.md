@@ -22,7 +22,8 @@ curl localhost:8080/api/health
 ```
 
 Refresh the data every few weeks with the same `setup` command, or only one part of it with
-`docker compose run --rm setup map`, `routing` or `search`. Restart afterwards.
+`docker compose run --rm setup map`, `routing` or `search`. Run `docker compose stop` first, because the
+engines keep their files open, and `docker compose up -d` afterwards.
 
 Settings go in `server/.env`, which git ignores:
 

@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<!-- Regional extracts cut Canada's border into pieces, which leaves the routing engine without a country
+     and makes it assume traffic drives on the left. This outline of the region stands in for the border.
+     Everything inside it, including the nearby United States, drives on the right. -->
+<osm version="0.6">
+  <node id="1" version="1" lat="41.0" lon="-96.0"/>
+  <node id="2" version="1" lat="41.0" lon="-56.0"/>
+  <node id="3" version="1" lat="64.0" lon="-56.0"/>
+  <node id="4" version="1" lat="64.0" lon="-96.0"/>
+  <way id="1" version="1">
+    <nd ref="1"/><nd ref="2"/><nd ref="3"/><nd ref="4"/><nd ref="1"/>
+    <tag k="boundary" v="administrative"/>
+    <tag k="admin_level" v="2"/>
+  </way>
+  <relation id="1" version="1">
+    <member type="way" ref="1" role="outer"/>
+    <tag k="type" v="boundary"/>
+    <tag k="boundary" v="administrative"/>
+    <tag k="admin_level" v="2"/>
+    <tag k="name" v="Canada"/>
+    <tag k="name:en" v="Canada"/>
+    <tag k="ISO3166-1" v="CA"/>
+    <tag k="ISO3166-1:alpha2" v="CA"/>
+  </relation>
+</osm>

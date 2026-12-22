@@ -3,6 +3,7 @@
 #   docker compose run --rm setup [map] [routing] [search]
 set -euo pipefail
 
+HERE=$(cd "$(dirname "$0")" && pwd)
 DATA=${DATA:-/data}
 # Ontario and Quebec. The same bounds as REGION in src/config.ts.
 BBOX=${BBOX:--95.2,41.6,-57.0,62.7}
@@ -61,7 +62,10 @@ routing() {
   valhalla_build_config --mjolnir-tile-dir "$out/tiles" --mjolnir-tile-extract "$out/tiles.tar" \
     --mjolnir-admin "$out/admins.sqlite" --mjolnir-timezone "" --mjolnir-traffic-extract "" \
     --service-limits-max-exclude-locations 1000 --logging-type "" >"$out/valhalla.json"
-  valhalla_build_admins -c "$out/valhalla.json" "$DATA/osm/region.osm.pbf"
+  # Tells the engine which country it is in, and so which side of the road to drive on. The errors
+  # about other countries are expected.
+  osmium cat --overwrite -o "$DATA/osm/country.osm.pbf" "$HERE/country.osm"
+  valhalla_build_admins -c "$out/valhalla.json" "$DATA/osm/country.osm.pbf"
   valhalla_build_tiles -c "$out/valhalla.json" "$DATA/osm/region.osm.pbf"
   valhalla_build_extract -c "$out/valhalla.json" --overwrite
   rm -rf "$out/tiles" "$DATA/osm"

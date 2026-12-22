@@ -84,4 +84,5 @@ test("includes voice, banners and speed limits", options, async () => {
   assert.ok(leg.steps[0].voiceInstructions.length > 0);
   assert.ok(leg.steps[0].bannerInstructions.length > 0);
   assert.equal(leg.annotation.maxspeed[0].speed, 50);
+  assert.equal(leg.steps[0].driving_side, "right");
 });
