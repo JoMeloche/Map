@@ -1,0 +1,562 @@
+{
+  "themes": [
+    {
+      "id": "classic",
+      "name": {
+        "en": "Classic",
+        "fr": "Classique"
+      },
+      "cornerRadius": 14,
+      "light": {
+        "style": "light",
+        "colors": {
+          "panel": "#ffffff",
+          "ink": "#14201f",
+          "muted": "#55635f",
+          "line": "#d8dedb",
+          "hover": "#eef3f1",
+          "accent": "#0d5c63",
+          "onAccent": "#ffffff",
+          "route": "#3d43cf",
+          "routeEdge": "#ffffff",
+          "otherRoute": "#8d98a5",
+          "otherRouteEdge": "#ffffff",
+          "pin": "#0d5c63",
+          "position": "#3d43cf",
+          "closed": "#c92a1c",
+          "partial": "#c96a00",
+          "info": "#4f7286",
+          "closedSoft": "#fdecea",
+          "signEdge": "#ffffff",
+          "land": "#eceeea",
+          "markers": {
+            "grocery": "#2b7a45",
+            "restaurant": "#7a4bb3",
+            "fast_food": "#b0417a",
+            "coffee": "#7a4a24",
+            "gas": "#1f66ad",
+            "ev_charging": "#00756b",
+            "parking": "#2f55b5",
+            "rest_area": "#4d6b1f",
+            "car_repair": "#596069",
+            "car_wash": "#0a7089",
+            "hospital": "#a3233f",
+            "pharmacy": "#0f7550",
+            "washroom": "#4a5a80",
+            "atm": "#3f6e2a",
+            "hotel": "#54459e",
+            "campground": "#35692c",
+            "sight": "#8a4a78"
+          },
+          "markerSign": "#ffffff"
+        }
+      },
+      "dark": {
+        "style": "dark",
+        "colors": {
+          "panel": "#182022",
+          "ink": "#e9efed",
+          "muted": "#a3b1ad",
+          "line": "#354145",
+          "hover": "#243033",
+          "accent": "#6cc5cb",
+          "onAccent": "#08282b",
+          "route": "#9aa5ff",
+          "routeEdge": "#1b1d4d",
+          "otherRoute": "#6f7a86",
+          "otherRouteEdge": "#20262c",
+          "pin": "#6cc5cb",
+          "position": "#9aa5ff",
+          "closed": "#ff6b57",
+          "partial": "#ffb02e",
+          "info": "#8fb3c7",
+          "closedSoft": "#3b1f1c",
+          "signEdge": "#14181b",
+          "land": "#1d2225",
+          "markers": {
+            "grocery": "#7ed39a",
+            "restaurant": "#c7a6f2",
+            "fast_food": "#f29ac4",
+            "coffee": "#e0b080",
+            "gas": "#7dbbf5",
+            "ev_charging": "#4fe0cf",
+            "parking": "#9ab4ff",
+            "rest_area": "#b9d977",
+            "car_repair": "#bac6cf",
+            "car_wash": "#7ad9f2",
+            "hospital": "#ff9db0",
+            "pharmacy": "#74e2b6",
+            "washroom": "#b4c3ea",
+            "atm": "#a5dc8a",
+            "hotel": "#b9aeff",
+            "campground": "#93d97f",
+            "sight": "#eeb0dc"
+          },
+          "markerSign": "#14181b"
+        }
+      }
+    },
+    {
+      "id": "sunset",
+      "name": {
+        "en": "Sunset Coast",
+        "fr": "Côte au couchant"
+      },
+      "cornerRadius": 22,
+      "light": {
+        "style": "sunset-light",
+        "colors": {
+          "panel": "#fbf8f4",
+          "ink": "#28232c",
+          "muted": "#675f69",
+          "line": "#e2dad5",
+          "hover": "#f2e9e8",
+          "accent": "#b8206c",
+          "onAccent": "#ffffff",
+          "route": "#cc1f7c",
+          "routeEdge": "#ffffff",
+          "otherRoute": "#857d8c",
+          "otherRouteEdge": "#fbf8f4",
+          "pin": "#b8206c",
+          "position": "#cc1f7c",
+          "closed": "#b8281c",
+          "partial": "#a35400",
+          "info": "#3a6a80",
+          "closedSoft": "#fbe3de",
+          "signEdge": "#ffffff",
+          "land": "#d6d0c8",
+          "markers": {
+            "grocery": "#1c7a5c",
+            "restaurant": "#8a3bb0",
+            "fast_food": "#c2185b",
+            "coffee": "#7a4a24",
+            "gas": "#0c6f92",
+            "ev_charging": "#00756b",
+            "parking": "#2f55b5",
+            "rest_area": "#4d6b1f",
+            "car_repair": "#596069",
+            "car_wash": "#0a7089",
+            "hospital": "#a3233f",
+            "pharmacy": "#0f7550",
+            "washroom": "#4a5a80",
+            "atm": "#3f6e2a",
+            "hotel": "#54459e",
+            "campground": "#35692c",
+            "sight": "#8a4a78"
+          },
+          "markerSign": "#ffffff"
+        }
+      },
+      "dark": {
+        "style": "sunset-dark",
+        "colors": {
+          "panel": "#2a2732",
+          "ink": "#f8f3f6",
+          "muted": "#b9afba",
+          "line": "#474252",
+          "hover": "#393542",
+          "accent": "#ff8cc2",
+          "onAccent": "#3a0a24",
+          "route": "#ff6fb3",
+          "routeEdge": "#2a1420",
+          "otherRoute": "#8f8799",
+          "otherRouteEdge": "#211e28",
+          "pin": "#ff8cc2",
+          "position": "#ff6fb3",
+          "closed": "#ff6b57",
+          "partial": "#ffb545",
+          "info": "#8fc0d6",
+          "closedSoft": "#4d2428",
+          "signEdge": "#1f1c26",
+          "land": "#2d2b35",
+          "markers": {
+            "grocery": "#6fe3ae",
+            "restaurant": "#d3a4ff",
+            "fast_food": "#ff9ac9",
+            "coffee": "#e0b080",
+            "gas": "#62cdf5",
+            "ev_charging": "#4fe0cf",
+            "parking": "#9ab4ff",
+            "rest_area": "#b9d977",
+            "car_repair": "#bac6cf",
+            "car_wash": "#7ad9f2",
+            "hospital": "#ff9db0",
+            "pharmacy": "#74e2b6",
+            "washroom": "#b4c3ea",
+            "atm": "#a5dc8a",
+            "hotel": "#b9aeff",
+            "campground": "#93d97f",
+            "sight": "#eeb0dc"
+          },
+          "markerSign": "#1f1c26"
+        }
+      }
+    },
+    {
+      "id": "circuit",
+      "name": {
+        "en": "Street Circuit",
+        "fr": "Circuit urbain"
+      },
+      "cornerRadius": 4,
+      "light": {
+        "style": "circuit-light",
+        "colors": {
+          "panel": "#ffffff",
+          "ink": "#14181b",
+          "muted": "#555e65",
+          "line": "#cfd4d7",
+          "hover": "#eceff0",
+          "accent": "#1b2024",
+          "onAccent": "#ffdd1a",
+          "route": "#0a55f0",
+          "routeEdge": "#ffffff",
+          "otherRoute": "#7f8a92",
+          "otherRouteEdge": "#ffffff",
+          "pin": "#1b2024",
+          "position": "#0a55f0",
+          "closed": "#cc2215",
+          "partial": "#b86200",
+          "info": "#476b80",
+          "closedSoft": "#fdeae7",
+          "signEdge": "#ffffff",
+          "land": "#d9dcdd",
+          "markers": {
+            "grocery": "#23713a",
+            "restaurant": "#6b45a8",
+            "fast_food": "#a93a6c",
+            "coffee": "#7a4a24",
+            "gas": "#14609f",
+            "ev_charging": "#00756b",
+            "parking": "#2f55b5",
+            "rest_area": "#4d6b1f",
+            "car_repair": "#596069",
+            "car_wash": "#0a7089",
+            "hospital": "#a3233f",
+            "pharmacy": "#0f7550",
+            "washroom": "#4a5a80",
+            "atm": "#3f6e2a",
+            "hotel": "#54459e",
+            "campground": "#35692c",
+            "sight": "#8a4a78"
+          },
+          "markerSign": "#ffffff"
+        }
+      },
+      "dark": {
+        "style": "circuit-dark",
+        "colors": {
+          "panel": "#111619",
+          "ink": "#eef3f5",
+          "muted": "#9fabb3",
+          "line": "#303a41",
+          "hover": "#1f272c",
+          "accent": "#d4fb3a",
+          "onAccent": "#12170a",
+          "route": "#1fd0ff",
+          "routeEdge": "#03222e",
+          "otherRoute": "#6c7a84",
+          "otherRouteEdge": "#0c1013",
+          "pin": "#d4fb3a",
+          "position": "#1fd0ff",
+          "closed": "#ff5f4a",
+          "partial": "#ffac26",
+          "info": "#8db4c9",
+          "closedSoft": "#3a1a16",
+          "signEdge": "#0a0d0f",
+          "land": "#0c1013",
+          "markers": {
+            "grocery": "#63e08e",
+            "restaurant": "#c3a1ff",
+            "fast_food": "#ff8fbf",
+            "coffee": "#e0b080",
+            "gas": "#6fb9ff",
+            "ev_charging": "#4fe0cf",
+            "parking": "#9ab4ff",
+            "rest_area": "#b9d977",
+            "car_repair": "#bac6cf",
+            "car_wash": "#7ad9f2",
+            "hospital": "#ff9db0",
+            "pharmacy": "#74e2b6",
+            "washroom": "#b4c3ea",
+            "atm": "#a5dc8a",
+            "hotel": "#b9aeff",
+            "campground": "#93d97f",
+            "sight": "#eeb0dc"
+          },
+          "markerSign": "#0a0d0f"
+        }
+      }
+    }
+  ],
+  "markerGroups": [
+    {
+      "id": "food",
+      "name": {
+        "en": "Food and groceries",
+        "fr": "Alimentation"
+      }
+    },
+    {
+      "id": "road",
+      "name": {
+        "en": "On the road",
+        "fr": "Sur la route"
+      }
+    },
+    {
+      "id": "health",
+      "name": {
+        "en": "Health and washrooms",
+        "fr": "Santé et toilettes"
+      }
+    },
+    {
+      "id": "travel",
+      "name": {
+        "en": "Travel",
+        "fr": "Voyage"
+      }
+    }
+  ],
+  "markers": [
+    {
+      "id": "grocery",
+      "group": "food",
+      "layer": "marker-grocery",
+      "name": {
+        "en": "Grocery stores",
+        "fr": "Épiceries"
+      },
+      "single": {
+        "en": "Grocery store",
+        "fr": "Épicerie"
+      },
+      "sign": "M3 5h2.5l2 10h10L19.5 8H6.2M9 19v.1M16 19v.1"
+    },
+    {
+      "id": "restaurant",
+      "group": "food",
+      "layer": "marker-restaurant",
+      "name": {
+        "en": "Restaurants",
+        "fr": "Restaurants"
+      },
+      "single": {
+        "en": "Restaurant",
+        "fr": "Restaurant"
+      },
+      "sign": "M8 3.5V20.5M5 3.5V8a3 3 0 0 0 6 0V3.5M16 20.5V3.5c2.5 1.5 3.5 5 3 9h-3"
+    },
+    {
+      "id": "fast_food",
+      "group": "food",
+      "layer": "marker-fast_food",
+      "name": {
+        "en": "Fast food",
+        "fr": "Restauration rapide"
+      },
+      "single": {
+        "en": "Fast food",
+        "fr": "Restauration rapide"
+      },
+      "sign": "M4 10a8 5.5 0 0 1 16 0zM4 14h16M5 17.5h14a3 3 0 0 1-3 2.5H8a3 3 0 0 1-3-2.5z"
+    },
+    {
+      "id": "coffee",
+      "group": "food",
+      "layer": "marker-coffee",
+      "name": {
+        "en": "Coffee shops",
+        "fr": "Cafés"
+      },
+      "single": {
+        "en": "Coffee shop",
+        "fr": "Café"
+      },
+      "sign": "M4 9.5h12V15a4.5 4.5 0 0 1-4.5 4.5h-3A4.5 4.5 0 0 1 4 15zM16 11h1.5a2.5 2.5 0 0 1 0 5H16M8 3.5v2.5M12 3.5v2.5"
+    },
+    {
+      "id": "gas",
+      "group": "road",
+      "layer": "marker-gas",
+      "name": {
+        "en": "Gas stations",
+        "fr": "Stations-service"
+      },
+      "single": {
+        "en": "Gas station",
+        "fr": "Station-service"
+      },
+      "sign": "M5 20V6a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v14M3.5 20h12M7.5 7.5h4v3h-4zM14 12h1.5a1.5 1.5 0 0 1 1.5 1.5V16a1.6 1.6 0 0 0 3.2 0V9L17 6"
+    },
+    {
+      "id": "ev_charging",
+      "group": "road",
+      "layer": "marker-ev_charging",
+      "name": {
+        "en": "EV charging",
+        "fr": "Bornes de recharge"
+      },
+      "single": {
+        "en": "EV charging station",
+        "fr": "Borne de recharge"
+      },
+      "sign": "M13.5 3 6 13.5h5.5L10.5 21 18 10.5h-5.5z"
+    },
+    {
+      "id": "parking",
+      "group": "road",
+      "layer": "marker-parking",
+      "name": {
+        "en": "Parking",
+        "fr": "Stationnements"
+      },
+      "single": {
+        "en": "Parking",
+        "fr": "Stationnement"
+      },
+      "sign": "M8 20V4.5h5a4.7 4.7 0 0 1 0 9.4H8"
+    },
+    {
+      "id": "rest_area",
+      "group": "road",
+      "layer": "marker-rest_area",
+      "name": {
+        "en": "Rest areas",
+        "fr": "Haltes routières"
+      },
+      "single": {
+        "en": "Rest area",
+        "fr": "Halte routière"
+      },
+      "sign": "M3.5 9h17M6 9l-2.5 10M18 9l2.5 10M4.7 14h14.6M8 5h8"
+    },
+    {
+      "id": "car_repair",
+      "group": "road",
+      "layer": "marker-car_repair",
+      "name": {
+        "en": "Car repair",
+        "fr": "Garages"
+      },
+      "single": {
+        "en": "Car repair",
+        "fr": "Garage"
+      },
+      "sign": "M20 7.5a5 5 0 0 1-6.8 4.7L7 19a2 2 0 0 1-3-3l6.8-6.2A5 5 0 0 1 16.5 4L14 6.5 17.5 10z"
+    },
+    {
+      "id": "car_wash",
+      "group": "road",
+      "layer": "marker-car_wash",
+      "name": {
+        "en": "Car washes",
+        "fr": "Lave-autos"
+      },
+      "single": {
+        "en": "Car wash",
+        "fr": "Lave-auto"
+      },
+      "sign": "M4 19v-4.5l2-4h12l2 4V19zM4 15h16M7.5 3.5v3M12 3.5v3M16.5 3.5v3"
+    },
+    {
+      "id": "hospital",
+      "group": "health",
+      "layer": "marker-hospital",
+      "name": {
+        "en": "Hospitals",
+        "fr": "Hôpitaux"
+      },
+      "single": {
+        "en": "Hospital",
+        "fr": "Hôpital"
+      },
+      "sign": "M7 4v16M17 4v16M7 12h10"
+    },
+    {
+      "id": "pharmacy",
+      "group": "health",
+      "layer": "marker-pharmacy",
+      "name": {
+        "en": "Pharmacies",
+        "fr": "Pharmacies"
+      },
+      "single": {
+        "en": "Pharmacy",
+        "fr": "Pharmacie"
+      },
+      "sign": "M9 4h6v5h5v6h-5v5H9v-5H4V9h5z"
+    },
+    {
+      "id": "washroom",
+      "group": "health",
+      "layer": "marker-washroom",
+      "name": {
+        "en": "Public washrooms",
+        "fr": "Toilettes publiques"
+      },
+      "single": {
+        "en": "Public washroom",
+        "fr": "Toilettes publiques"
+      },
+      "sign": "M7 4v.1M17 4v.1M4.5 9h5v6h-1v5.5h-3V15h-1zM17 9l-3 7h1.5v4.5h3V16H20z"
+    },
+    {
+      "id": "atm",
+      "group": "travel",
+      "layer": "marker-atm",
+      "name": {
+        "en": "ATMs",
+        "fr": "Guichets automatiques"
+      },
+      "single": {
+        "en": "ATM",
+        "fr": "Guichet automatique"
+      },
+      "sign": "M3 6.5h18v11H3zM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5M6 12v.1M18 12v.1"
+    },
+    {
+      "id": "hotel",
+      "group": "travel",
+      "layer": "marker-hotel",
+      "name": {
+        "en": "Hotels and motels",
+        "fr": "Hôtels et motels"
+      },
+      "single": {
+        "en": "Hotel",
+        "fr": "Hôtel"
+      },
+      "sign": "M3 5v14M3 16h18v3M21 16v-3a3 3 0 0 0-3-3h-7v6M7 10.5v.1"
+    },
+    {
+      "id": "campground",
+      "group": "travel",
+      "layer": "marker-campground",
+      "name": {
+        "en": "Campgrounds",
+        "fr": "Campings"
+      },
+      "single": {
+        "en": "Campground",
+        "fr": "Camping"
+      },
+      "sign": "M12 5 3 19.5h18zM12 12l-4 7.5M12 12l4 7.5M12 5l1.5-2M12 5l-1.5-2"
+    },
+    {
+      "id": "sight",
+      "group": "travel",
+      "layer": "marker-sight",
+      "name": {
+        "en": "Tourist sights",
+        "fr": "Attraits touristiques"
+      },
+      "single": {
+        "en": "Tourist sight",
+        "fr": "Attrait touristique"
+      },
+      "sign": "M4 8h3.5l1.5-2.5h6L16.5 8H20v11H4zM12 10.5a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6"
+    }
+  ]
+}

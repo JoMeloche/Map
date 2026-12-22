@@ -3,15 +3,18 @@ import { join } from "node:path";
 import compress from "@fastify/compress";
 import fastifyStatic from "@fastify/static";
 import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest } from "fastify";
-import { Basemap, mapStyle } from "./basemap.ts";
+import { Basemap } from "./basemap.ts";
 import { CameraStore } from "./cameras/index.ts";
 import { addCameras } from "./cameras/match.ts";
 import type { ClosureStore, FeedFile } from "./closures/store.ts";
 import type { Config } from "./config.ts";
 import { ApiError } from "./errors.ts";
+import { Icons } from "./icons.ts";
 import { RateLimit } from "./limit.ts";
+import { Places } from "./places.ts";
 import { askValhalla, readRouteRequest, routeAroundClosures } from "./route.ts";
 import { reverse, search } from "./search.ts";
+import { mapStyle, PLACES_ZOOM, styleNames } from "./themes.ts";
 
 // The browser itself refuses to contact any other host, so no library can leak a location.
 const CONTENT_POLICY = [
@@ -36,6 +39,8 @@ export async function buildApp(
   // Request logging stays off: a request says where someone is or wants to go.
   const app = Fastify({ logger: false, trustProxy: config.trustProxy, bodyLimit: 64 * 1024 });
   const basemap = new Basemap(join(config.mapDir, "basemap.pmtiles"));
+  const places = new Places(join(config.mapDir, "places.geojsonseq"));
+  const icons = new Icons(join(config.mapDir, "sprites"));
   const ask = askValhalla(config.valhallaUrl);
 
   await app.register(compress, {
@@ -98,15 +103,17 @@ export async function buildApp(
   app.get("/api/cameras", sendFile(() => cameras.geojson()));
 
   app.get("/api/health", async () => {
-    const [routing, searching, map] = await Promise.all([
+    const [routing, searching, map, shops] = await Promise.all([
       reachable(`${config.valhallaUrl}/status`),
       reachable(`${config.photonUrl}/status`),
       basemap.ready(),
+      places.ready(),
     ]);
     const parts = {
       routing: routing ? "ok" : "down",
       search: searching ? "ok" : "down",
       basemap: map ? "ok" : "down",
+      places: shops ? "ok" : "down",
       closures: store.health(),
       cameras: cameras.health(),
     };
@@ -116,39 +123,47 @@ export async function buildApp(
   app.get<{ Params: { file: string }; Querystring: { lang?: string } }>(
     "/map/style/:file",
     async (request, reply) => {
-      const flavor = /^(light|dark)\.json$/.exec(request.params.file)?.[1] as "light" | "dark" | undefined;
-      if (!flavor) throw new ApiError("not_found", "There is no such map style");
+      const style = styleNames().find((name) => request.params.file === `${name}.json`);
+      if (!style) throw new ApiError("not_found", "There is no such map style");
       const base = config.publicUrl || `${request.protocol}://${request.host}`;
       reply.header("cache-control", "no-cache");
-      return mapStyle(base, flavor, request.query.lang === "fr" ? "fr" : "en", await basemap.maxZoom().catch(() => 15));
+      return mapStyle(base, style, request.query.lang === "fr" ? "fr" : "en", await basemap.maxZoom().catch(() => 15));
     },
   );
 
-  app.get<{ Params: { z: string; x: string; y: string } }>(
-    "/map/tiles/:z/:x/:y.mvt",
-    async (request, reply) => {
+  const tiles = (path: string, zooms: { min: number; max: number }, load: (z: number, x: number, y: number) => Promise<Buffer | null>) =>
+    app.get<{ Params: { z: string; x: string; y: string } }>(`${path}/:z/:x/:y.mvt`, async (request, reply) => {
       const [z, x, y] = [request.params.z, request.params.x, request.params.y].map(Number) as [number, number, number];
-      if (![z, x, y].every(Number.isInteger) || z < 0 || z > 15 || Math.min(x, y) < 0 || Math.max(x, y) >= 2 ** z) {
+      if (![z, x, y].every(Number.isInteger) || z < zooms.min || z > zooms.max || Math.min(x, y) < 0 || Math.max(x, y) >= 2 ** z) {
         throw new ApiError("not_found", "There is no such tile");
       }
-      const tile = await basemap.tile(z, x, y).catch(() => {
+      const tile = await load(z, x, y).catch(() => {
         throw new ApiError("upstream_unavailable", "The map is not available");
       });
       reply.header("cache-control", `public, max-age=${DAY}`);
       if (!tile) return reply.code(204).send();
       return reply.type("application/vnd.mapbox-vector-tile").send(tile);
-    },
-  );
-
-  for (const kind of ["fonts", "sprites"]) {
-    await app.register(fastifyStatic, {
-      root: join(config.mapDir, kind),
-      prefix: `/map/${kind}/`,
-      decorateReply: false,
-      index: false,
-      maxAge: 7 * DAY * 1000,
     });
-  }
+  tiles("/map/tiles", { min: 0, max: 15 }, (z, x, y) => basemap.tile(z, x, y));
+  tiles("/map/places", PLACES_ZOOM, (z, x, y) => places.tile(z, x, y));
+
+  app.get<{ Params: { file: string } }>("/map/icons/:file", async (request, reply) => {
+    const [, style, scale, type] = /^([a-z-]+)(@2x)?\.(json|png)$/.exec(request.params.file) ?? [];
+    if (!style || !styleNames().includes(style)) throw new ApiError("not_found", "There are no such icons");
+    const { json, png } = await icons.load(style, scale === "@2x").catch(() => {
+      throw new ApiError("upstream_unavailable", "The map icons are not available");
+    });
+    reply.header("cache-control", "public, max-age=3600");
+    return type === "json" ? reply.type("application/json").send(json) : reply.type("image/png").send(png);
+  });
+
+  await app.register(fastifyStatic, {
+    root: join(config.mapDir, "fonts"),
+    prefix: "/map/fonts/",
+    decorateReply: false,
+    index: false,
+    maxAge: 7 * DAY * 1000,
+  });
 
   if (existsSync(config.webDir)) {
     await app.register(fastifyStatic, { root: config.webDir, prefix: "/", decorateReply: false });

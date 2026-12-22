@@ -9,6 +9,7 @@ user's position, searches and trips never go to anyone else.
 | [Valhalla](https://github.com/valhalla/valhalla) | Directions | OpenStreetMap, from Geofabrik |
 | [Photon](https://github.com/komoot/photon) | Place and address search | OpenStreetMap, from GraphHopper |
 | [Protomaps](https://protomaps.com) file | The map itself | OpenStreetMap |
+| `places.geojsonseq` | The always-shown markers, from gas stations to campgrounds | OpenStreetMap, from Geofabrik |
 
 ## Run it
 
@@ -22,7 +23,8 @@ curl localhost:8080/api/health
 ```
 
 Refresh the data every few weeks with the same `setup` command, or only one part of it with
-`docker compose run --rm setup map`, `routing` or `search`. Run `docker compose stop` first, because the
+`docker compose run --rm setup map`, `routing`, `places` or `search`. A server set up before the
+place markers existed needs `setup places` once. Run `docker compose stop` first, because the
 engines keep their files open, and `docker compose up -d` afterwards.
 
 Settings go in `server/.env`, which git ignores:
@@ -53,6 +55,7 @@ npm ci
 npm test                    # quick tests
 ./scripts/test-engine.sh    # the same, plus directions on a real Valhalla and a made-up town
 npm run check               # types
+npm run markers             # redraws markers/ after a colour in ../themes/themes.json changes
 npm run dev                 # needs VALHALLA_URL, PHOTON_URL and MAP_DIR, see src/config.ts
 ```
 

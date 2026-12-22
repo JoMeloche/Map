@@ -14,6 +14,8 @@ export type ErrorCode =
 export interface Place {
   name: string
   label: string
+  /** Something worth knowing before driving there, such as a charging station's plugs. */
+  note?: string
   lat: number
   lon: number
 }
