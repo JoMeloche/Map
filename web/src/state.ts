@@ -51,6 +51,10 @@ export const dark = computed(() => (theme.value === 'auto' ? deviceDark.value : 
 
 export const closureFile = signal<ClosureFile | null>(null)
 export const closuresFailed = signal(false)
+/** Sources that have given nothing, so an empty road there may still be closed. */
+export const missingSources = computed(() =>
+  (closureFile.value?.sources ?? []).filter((s) => s.status === 'disabled' || !s.updated_at),
+)
 export const closureById = computed(
   () => new Map<string, Closure>(closureFile.value?.features.map((f) => [f.properties.id, f as Closure])),
 )

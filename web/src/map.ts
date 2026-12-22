@@ -29,8 +29,8 @@ import type { Severity } from './types'
 
 setWorkerUrl(workerUrl)
 
-// Windsor to Quebec City, where most people in the two provinces live.
-const START: Bounds = [-83.2, 42.0, -70.8, 47.1]
+// Toronto to Quebec City, where most people in the two provinces live.
+const START: Bounds = [-80.0, 43.4, -70.8, 47.1]
 // Wider than the two provinces, so that a long route still fits between the panels of a phone.
 const LIMITS: Bounds = [-130, 20, -30, 75]
 

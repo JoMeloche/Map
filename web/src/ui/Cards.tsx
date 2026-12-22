@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'preact/hooks'
 import { formatAge, formatDate } from '../format'
 import { locale, t } from '../i18n'
-import { aboutOpen, closureFile, openDirections, selected, selectPlace, selectedClosure, selectedClosureId, shown, theme } from '../state'
+import { aboutOpen, closureFile, missingSources, openDirections, selected, selectPlace, selectedClosure, selectedClosureId, shown, theme } from '../state'
 import type { Severity } from '../types'
 import { Icon, SeverityMark } from './icons'
 
@@ -63,6 +63,13 @@ export function ClosureCard() {
   )
 }
 
+/** Says which publishers are absent, so that no closures isn't read as open roads. */
+export function MissingSources() {
+  if (!missingSources.value.length) return null
+  const names = new Intl.ListFormat(locale()).format(missingSources.value.map((s) => s.name))
+  return <p class="missing">{t().missing(names)}</p>
+}
+
 export function ClosureFilter() {
   return (
     <fieldset class="filter">
@@ -78,6 +85,7 @@ export function ClosureFilter() {
           {t().severity[severity]}
         </label>
       ))}
+      <MissingSources />
     </fieldset>
   )
 }
@@ -114,7 +122,7 @@ export function About() {
               <a href={s.url} {...outside}>{s.name}</a>
               <span>{s.attribution}</span>
               <small>
-                {t().sourceStatus[s.status]}
+                {t().sourceStatus[s.status === 'stale' && !s.updated_at ? 'missing' : s.status]}
                 {s.updated_at && s.status !== 'disabled' && `, ${formatAge(s.updated_at, locale())}`}
               </small>
             </li>

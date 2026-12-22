@@ -19,6 +19,7 @@ import {
   stops,
 } from '../state'
 import type { Costing, Route } from '../types'
+import { MissingSources } from './Cards'
 import { Icon, SeverityMark, TurnIcon } from './icons'
 import { PlaceField } from './PlaceField'
 
@@ -177,6 +178,7 @@ export function TripResult() {
         </details>
       )}
       {costing.value === 'auto' && chosen > 0 && <p class="notice">{t().alternativeUnchecked}</p>}
+      {costing.value === 'auto' && <MissingSources />}
 
       <h2>{t().steps}</h2>
       <ol class="steps">

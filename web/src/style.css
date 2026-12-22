@@ -482,6 +482,12 @@ dialog header {
   margin: 0;
   accent-color: var(--accent);
 }
+.missing {
+  clear: both;
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 14px;
+}
 .problem {
   padding: 12px 16px;
 }
@@ -586,8 +592,8 @@ dialog .chips {
     margin-top: auto;
   }
   .controls {
-    top: auto;
-    bottom: 172px;
+    top: calc(max(10px, env(safe-area-inset-top)) + 66px);
+    right: 10px;
   }
   .tools {
     margin-left: 0;
