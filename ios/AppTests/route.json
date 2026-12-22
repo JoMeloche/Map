@@ -1,0 +1,720 @@
+{
+ "code": "Ok",
+ "routes": [
+  {
+   "distance": 1182.2642540484292,
+   "duration": 118.22642540484291,
+   "weight": 118.22642540484291,
+   "weight_name": "auto",
+   "geometry": "gv{frAnf_lvCiX?iX?iX?iX?iX?iX?iX?iX?iX?iX?iX?iX?iX?iX?iX?iX?iX?iX?iX?iX??|I?|I?|I?|I?|I?|I?|I?|I?|I?|I?|I?|I?|I?|I?|I?|I?|I?|I?|I?|I",
+   "legs": [
+    {
+     "distance": 1182.2642540484292,
+     "duration": 118.22642540484291,
+     "weight": 118.22642540484291,
+     "annotation": {
+      "maxspeed": [
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       }
+      ]
+     },
+     "summary": "Bay Street",
+     "steps": [
+      {
+       "distance": 900.6794999998762,
+       "duration": 90.06794999998762,
+       "weight": 90.06794999998762,
+       "name": "Bay Street",
+       "mode": "driving",
+       "driving_side": "right",
+       "geometry": "gv{frAnf_lvCiX?iX?iX?iX?iX?iX?iX?iX?iX?iX?iX?iX?iX?iX?iX?iX?iX?iX?iX?iX?",
+       "maneuver": {
+        "type": "depart",
+        "modifier": "straight",
+        "instruction": "Drive on Bay Street.",
+        "bearing_before": 0,
+        "bearing_after": 0,
+        "location": [
+         -79.3806,
+         43.6453
+        ]
+       },
+       "intersections": [
+        {
+         "location": [
+          -79.3806,
+          43.6453
+         ],
+         "bearings": [
+          0
+         ],
+         "entry": [
+          true
+         ],
+         "out": 0
+        }
+       ],
+       "bannerInstructions": [
+        {
+         "distanceAlongGeometry": 900.6794999998762,
+         "primary": {
+          "text": "Turn left onto Queen Street West.",
+          "type": "turn",
+          "modifier": "left",
+          "components": [
+           {
+            "text": "Turn left onto Queen Street West.",
+            "type": "text"
+           }
+          ]
+         }
+        }
+       ],
+       "voiceInstructions": [
+        {
+         "announcement": "Drive on Bay Street.",
+         "ssmlAnnouncement": "<speak>Drive on Bay Street.</speak>",
+         "distanceAlongGeometry": 900.6794999998762
+        },
+        {
+         "announcement": "Turn left onto Queen Street West.",
+         "ssmlAnnouncement": "<speak>Turn left onto Queen Street West.</speak>",
+         "distanceAlongGeometry": 100
+        }
+       ]
+      },
+      {
+       "distance": 281.58475404855295,
+       "duration": 28.158475404855295,
+       "weight": 28.158475404855295,
+       "name": "Queen Street West",
+       "mode": "driving",
+       "driving_side": "right",
+       "geometry": "opkgrAnf_lvC?|I?|I?|I?|I?|I?|I?|I?|I?|I?|I?|I?|I?|I?|I?|I?|I?|I?|I?|I?|I",
+       "maneuver": {
+        "type": "turn",
+        "modifier": "left",
+        "instruction": "Turn left onto Queen Street West.",
+        "bearing_before": 0,
+        "bearing_after": 0,
+        "location": [
+         -79.3806,
+         43.6534
+        ]
+       },
+       "intersections": [
+        {
+         "location": [
+          -79.3806,
+          43.6534
+         ],
+         "bearings": [
+          0
+         ],
+         "entry": [
+          true
+         ],
+         "out": 0
+        }
+       ],
+       "bannerInstructions": [
+        {
+         "distanceAlongGeometry": 281.58475404855295,
+         "primary": {
+          "text": "You have arrived at your destination.",
+          "type": "arrive",
+          "modifier": "straight",
+          "components": [
+           {
+            "text": "You have arrived at your destination.",
+            "type": "text"
+           }
+          ]
+         }
+        }
+       ],
+       "voiceInstructions": [
+        {
+         "announcement": "Turn left onto Queen Street West.",
+         "ssmlAnnouncement": "<speak>Turn left onto Queen Street West.</speak>",
+         "distanceAlongGeometry": 281.58475404855295
+        },
+        {
+         "announcement": "You have arrived at your destination.",
+         "ssmlAnnouncement": "<speak>You have arrived at your destination.</speak>",
+         "distanceAlongGeometry": 100
+        }
+       ]
+      },
+      {
+       "distance": 0.0,
+       "duration": 0.0,
+       "weight": 0.0,
+       "name": "Queen Street West",
+       "mode": "driving",
+       "driving_side": "right",
+       "geometry": "opkgrAfaflvC??",
+       "maneuver": {
+        "type": "arrive",
+        "modifier": "straight",
+        "instruction": "You have arrived at your destination.",
+        "bearing_before": 0,
+        "bearing_after": 0,
+        "location": [
+         -79.3841,
+         43.6534
+        ]
+       },
+       "intersections": [
+        {
+         "location": [
+          -79.3841,
+          43.6534
+         ],
+         "bearings": [
+          0
+         ],
+         "entry": [
+          true
+         ],
+         "out": 0
+        }
+       ],
+       "bannerInstructions": [],
+       "voiceInstructions": []
+      }
+     ],
+     "via_waypoints": []
+    }
+   ]
+  },
+  {
+   "distance": 1182.3022307918568,
+   "duration": 118.23022307918568,
+   "weight": 118.23022307918568,
+   "weight_name": "auto",
+   "geometry": "gv{frAnf_lvC?|I?|I?|I?|I?|I?|I?|I?|I?|I?|I?|I?|I?|I?|I?|I?|I?|I?|I?|I?|IiX?iX?iX?iX?iX?iX?iX?iX?iX?iX?iX?iX?iX?iX?iX?iX?iX?iX?iX?iX?",
+   "legs": [
+    {
+     "distance": 1182.3022307918568,
+     "duration": 118.23022307918568,
+     "weight": 118.23022307918568,
+     "annotation": {
+      "maxspeed": [
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       },
+       {
+        "speed": 40,
+        "unit": "km/h"
+       }
+      ]
+     },
+     "summary": "Front Street West",
+     "steps": [
+      {
+       "distance": 281.62273079198076,
+       "duration": 28.162273079198076,
+       "weight": 28.162273079198076,
+       "name": "Front Street West",
+       "mode": "driving",
+       "driving_side": "right",
+       "geometry": "gv{frAnf_lvC?|I?|I?|I?|I?|I?|I?|I?|I?|I?|I?|I?|I?|I?|I?|I?|I?|I?|I?|I?|I",
+       "maneuver": {
+        "type": "depart",
+        "modifier": "straight",
+        "instruction": "Drive on Front Street West.",
+        "bearing_before": 0,
+        "bearing_after": 0,
+        "location": [
+         -79.3806,
+         43.6453
+        ]
+       },
+       "intersections": [
+        {
+         "location": [
+          -79.3806,
+          43.6453
+         ],
+         "bearings": [
+          0
+         ],
+         "entry": [
+          true
+         ],
+         "out": 0
+        }
+       ],
+       "bannerInstructions": [
+        {
+         "distanceAlongGeometry": 281.62273079198076,
+         "primary": {
+          "text": "Turn right onto University Avenue.",
+          "type": "turn",
+          "modifier": "right",
+          "components": [
+           {
+            "text": "Turn right onto University Avenue.",
+            "type": "text"
+           }
+          ]
+         }
+        }
+       ],
+       "voiceInstructions": [
+        {
+         "announcement": "Drive on Front Street West.",
+         "ssmlAnnouncement": "<speak>Drive on Front Street West.</speak>",
+         "distanceAlongGeometry": 281.62273079198076
+        },
+        {
+         "announcement": "Turn right onto University Avenue.",
+         "ssmlAnnouncement": "<speak>Turn right onto University Avenue.</speak>",
+         "distanceAlongGeometry": 100
+        }
+       ]
+      },
+      {
+       "distance": 900.6794999998762,
+       "duration": 90.06794999998762,
+       "weight": 90.06794999998762,
+       "name": "University Avenue",
+       "mode": "driving",
+       "driving_side": "right",
+       "geometry": "gv{frAfaflvCiX?iX?iX?iX?iX?iX?iX?iX?iX?iX?iX?iX?iX?iX?iX?iX?iX?iX?iX?iX?",
+       "maneuver": {
+        "type": "turn",
+        "modifier": "right",
+        "instruction": "Turn right onto University Avenue.",
+        "bearing_before": 0,
+        "bearing_after": 0,
+        "location": [
+         -79.3841,
+         43.6453
+        ]
+       },
+       "intersections": [
+        {
+         "location": [
+          -79.3841,
+          43.6453
+         ],
+         "bearings": [
+          0
+         ],
+         "entry": [
+          true
+         ],
+         "out": 0
+        }
+       ],
+       "bannerInstructions": [
+        {
+         "distanceAlongGeometry": 900.6794999998762,
+         "primary": {
+          "text": "You have arrived at your destination.",
+          "type": "arrive",
+          "modifier": "straight",
+          "components": [
+           {
+            "text": "You have arrived at your destination.",
+            "type": "text"
+           }
+          ]
+         }
+        }
+       ],
+       "voiceInstructions": [
+        {
+         "announcement": "Turn right onto University Avenue.",
+         "ssmlAnnouncement": "<speak>Turn right onto University Avenue.</speak>",
+         "distanceAlongGeometry": 900.6794999998762
+        },
+        {
+         "announcement": "You have arrived at your destination.",
+         "ssmlAnnouncement": "<speak>You have arrived at your destination.</speak>",
+         "distanceAlongGeometry": 100
+        }
+       ]
+      },
+      {
+       "distance": 0.0,
+       "duration": 0.0,
+       "weight": 0.0,
+       "name": "University Avenue",
+       "mode": "driving",
+       "driving_side": "right",
+       "geometry": "opkgrAfaflvC??",
+       "maneuver": {
+        "type": "arrive",
+        "modifier": "straight",
+        "instruction": "You have arrived at your destination.",
+        "bearing_before": 0,
+        "bearing_after": 0,
+        "location": [
+         -79.3841,
+         43.6534
+        ]
+       },
+       "intersections": [
+        {
+         "location": [
+          -79.3841,
+          43.6534
+         ],
+         "bearings": [
+          0
+         ],
+         "entry": [
+          true
+         ],
+         "out": 0
+        }
+       ],
+       "bannerInstructions": [],
+       "voiceInstructions": []
+      }
+     ],
+     "via_waypoints": []
+    }
+   ]
+  }
+ ],
+ "waypoints": [
+  {
+   "distance": 0,
+   "name": "",
+   "location": [
+    -79.3806,
+    43.6453
+   ]
+  },
+  {
+   "distance": 0,
+   "name": "",
+   "location": [
+    -79.3841,
+    43.6534
+   ]
+  }
+ ],
+ "closures": {
+  "avoided": [
+   "toronto:closed"
+  ],
+  "remaining": [],
+  "updated_at": "2026-12-22T12:10:00Z"
+ }
+}

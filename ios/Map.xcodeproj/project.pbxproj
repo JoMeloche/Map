@@ -1,0 +1,492 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		4D415000000000000000002B /* MapCore in Frameworks */ = {isa = PBXBuildFile; productRef = 4D4150000000000000000028; };
+		4D415000000000000000002C /* FerrostarCore in Frameworks */ = {isa = PBXBuildFile; productRef = 4D4150000000000000000029; };
+		4D415000000000000000002D /* MapLibre in Frameworks */ = {isa = PBXBuildFile; productRef = 4D415000000000000000002A; };
+		4D4150000000000000000061 /* route-toronto.json in Resources */ = {isa = PBXBuildFile; fileRef = 4D4150000000000000000060; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		4D4150000000000000000031 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 4D4150000000000000000001;
+			proxyType = 1;
+			remoteGlobalIDString = 4D4150000000000000000004;
+			remoteInfo = Map;
+		};
+		4D4150000000000000000032 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 4D4150000000000000000001;
+			proxyType = 1;
+			remoteGlobalIDString = 4D4150000000000000000004;
+			remoteInfo = Map;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		4D4150000000000000000007 /* Map.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Map.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		4D4150000000000000000008 /* MapTests.xctest */ = {isa = PBXFileReference; explicitFileType = "wrapper.cfbundle"; includeInIndex = 0; path = MapTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		4D4150000000000000000009 /* MapUITests.xctest */ = {isa = PBXFileReference; explicitFileType = "wrapper.cfbundle"; includeInIndex = 0; path = MapUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		4D4150000000000000000017 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		4D4150000000000000000018 /* Map.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Map.xcconfig; sourceTree = "<group>"; };
+		4D4150000000000000000060 /* route-toronto.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = "route-toronto.json"; path = "../server/test/fixtures/route-toronto.json"; sourceTree = SOURCE_ROOT; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		4D4150000000000000000013 /* App */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = App;
+			sourceTree = "<group>";
+		};
+		4D4150000000000000000014 /* AppTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = AppTests;
+			sourceTree = "<group>";
+		};
+		4D4150000000000000000015 /* AppUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = AppUITests;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		4D415000000000000000000B /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				4D415000000000000000002B,
+				4D415000000000000000002C,
+				4D415000000000000000002D,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4D415000000000000000000E /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4D4150000000000000000011 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		4D4150000000000000000002 /* Main */ = {
+			isa = PBXGroup;
+			children = (
+				4D4150000000000000000013,
+				4D4150000000000000000014,
+				4D4150000000000000000015,
+				4D4150000000000000000016,
+				4D4150000000000000000003,
+			);
+			sourceTree = "<group>";
+		};
+		4D4150000000000000000003 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				4D4150000000000000000007,
+				4D4150000000000000000008,
+				4D4150000000000000000009,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		4D4150000000000000000016 /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				4D4150000000000000000017,
+				4D4150000000000000000060,
+				4D4150000000000000000018,
+			);
+			path = Config;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		4D4150000000000000000004 /* Map */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 4D415000000000000000001A;
+			buildPhases = (
+				4D415000000000000000000A,
+				4D415000000000000000000B,
+				4D415000000000000000000C,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				4D4150000000000000000013,
+			);
+			name = Map;
+			packageProductDependencies = (
+				4D4150000000000000000028,
+				4D4150000000000000000029,
+				4D415000000000000000002A,
+			);
+			productName = Map;
+			productReference = 4D4150000000000000000007;
+			productType = "com.apple.product-type.application";
+		};
+		4D4150000000000000000005 /* MapTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 4D415000000000000000001B;
+			buildPhases = (
+				4D415000000000000000000D,
+				4D415000000000000000000E,
+				4D415000000000000000000F,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				4D415000000000000000002F,
+			);
+			fileSystemSynchronizedGroups = (
+				4D4150000000000000000014,
+			);
+			name = MapTests;
+			packageProductDependencies = (
+			);
+			productName = MapTests;
+			productReference = 4D4150000000000000000008;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		4D4150000000000000000006 /* MapUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 4D415000000000000000001C;
+			buildPhases = (
+				4D4150000000000000000010,
+				4D4150000000000000000011,
+				4D4150000000000000000012,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				4D4150000000000000000030,
+			);
+			fileSystemSynchronizedGroups = (
+				4D4150000000000000000015,
+			);
+			name = MapUITests;
+			packageProductDependencies = (
+			);
+			productName = MapUITests;
+			productReference = 4D4150000000000000000009;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		4D4150000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2660;
+				LastUpgradeCheck = 2660;
+				TargetAttributes = {
+					4D4150000000000000000005 = { TestTargetID = 4D4150000000000000000004; };
+					4D4150000000000000000006 = { TestTargetID = 4D4150000000000000000004; };
+				};
+			};
+			buildConfigurationList = 4D4150000000000000000019;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (en, fr, Base);
+			mainGroup = 4D4150000000000000000002;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (4D4150000000000000000025, 4D4150000000000000000026, 4D4150000000000000000027);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 4D4150000000000000000003;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (4D4150000000000000000004, 4D4150000000000000000005, 4D4150000000000000000006);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		4D415000000000000000000C /* PBXResourcesBuildPhase */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4D415000000000000000000F /* PBXResourcesBuildPhase */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				4D4150000000000000000061,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4D4150000000000000000012 /* PBXResourcesBuildPhase */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		4D415000000000000000000A /* PBXSourcesBuildPhase */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4D415000000000000000000D /* PBXSourcesBuildPhase */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4D4150000000000000000010 /* PBXSourcesBuildPhase */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		4D415000000000000000002F /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 4D4150000000000000000004;
+			targetProxy = 4D4150000000000000000031;
+		};
+		4D4150000000000000000030 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 4D4150000000000000000004;
+			targetProxy = 4D4150000000000000000032;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		4D415000000000000000001D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		4D415000000000000000001E /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		4D415000000000000000001F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 4D4150000000000000000018;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Config/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Map;
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.navigation";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Shows where you are and guides you along your route. The app sends your location only to its own server, never to Google or Apple.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		4D4150000000000000000020 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 4D4150000000000000000018;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Config/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Map;
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.navigation";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Shows where you are and guides you along your route. The app sends your location only to its own server, never to Google or Apple.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		4D4150000000000000000021 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.jomeloche.map.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TARGETED_DEVICE_FAMILY = 1;
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Map.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Map";
+			};
+			name = Debug;
+		};
+		4D4150000000000000000022 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.jomeloche.map.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TARGETED_DEVICE_FAMILY = 1;
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Map.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Map";
+			};
+			name = Release;
+		};
+		4D4150000000000000000023 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.jomeloche.map.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = Map;
+			};
+			name = Debug;
+		};
+		4D4150000000000000000024 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.jomeloche.map.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = Map;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		4D4150000000000000000019 /* Configurations */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (4D415000000000000000001D, 4D415000000000000000001E);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		4D415000000000000000001A /* Configurations */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (4D415000000000000000001F, 4D4150000000000000000020);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		4D415000000000000000001B /* Configurations */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (4D4150000000000000000021, 4D4150000000000000000022);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		4D415000000000000000001C /* Configurations */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (4D4150000000000000000023, 4D4150000000000000000024);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		4D4150000000000000000025 /* MapCore */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = MapCore;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		4D4150000000000000000026 /* Ferrostar */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/stadiamaps/ferrostar";
+			requirement = {
+				kind = exactVersion;
+				version = 0.61.0;
+			};
+		};
+		4D4150000000000000000027 /* MapLibre */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/maplibre/maplibre-gl-native-distribution";
+			requirement = {
+				kind = exactVersion;
+				version = 7.1.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		4D4150000000000000000028 /* MapCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = MapCore;
+		};
+		4D4150000000000000000029 /* FerrostarCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 4D4150000000000000000026;
+			productName = FerrostarCore;
+		};
+		4D415000000000000000002A /* MapLibre */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 4D4150000000000000000027;
+			productName = MapLibre;
+		};
+/* End XCSwiftPackageProductDependency section */
+
+	};
+	rootObject = 4D4150000000000000000001;
+}

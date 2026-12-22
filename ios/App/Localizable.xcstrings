@@ -1,0 +1,1026 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "About": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "À propos"
+          }
+        }
+      }
+    },
+    "About the data": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "À propos des données"
+          }
+        }
+      }
+    },
+    "Address or place": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adresse ou lieu"
+          }
+        }
+      }
+    },
+    "Asks the server for the map tiles around what you look at, which shows it the area.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Demande au serveur les cartes du secteur que vous regardez, ce qui lui indique ce secteur."
+          }
+        }
+      }
+    },
+    "Avoid ferries": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Éviter les traversiers"
+          }
+        }
+      }
+    },
+    "Avoid highways": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Éviter les autoroutes"
+          }
+        }
+      }
+    },
+    "Avoid tolls": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Éviter les péages"
+          }
+        }
+      }
+    },
+    "Before you drive": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avant de conduire"
+          }
+        }
+      }
+    },
+    "Cancel": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annuler"
+          }
+        }
+      }
+    },
+    "Can’t reach the server. Check your connection.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serveur injoignable. Vérifiez votre connexion."
+          }
+        }
+      }
+    },
+    "Can’t reach the server. Closures may be out of date.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serveur injoignable. Les fermetures affichées peuvent être périmées."
+          }
+        }
+      }
+    },
+    "Clear saved map tiles": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Effacer les cartes enregistrées"
+          }
+        }
+      }
+    },
+    "Close": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fermer"
+          }
+        }
+      }
+    },
+    "Closure": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fermeture"
+          }
+        }
+      }
+    },
+    "Closures": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fermetures"
+          }
+        }
+      }
+    },
+    "Closures and directions can be wrong or out of date. Follow road signs and the law, and set your destination before you drive.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les fermetures et les indications peuvent être fausses ou périmées. Respectez la signalisation et la loi, et choisissez votre destination avant de conduire."
+          }
+        }
+      }
+    },
+    "Continue": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continuer"
+          }
+        }
+      }
+    },
+    "Directions": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Itinéraire"
+          }
+        }
+      }
+    },
+    "Directions start from where you are. Allow location for this app in iOS Settings.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’itinéraire part de votre position. Autorisez la localisation pour cette app dans les réglages d’iOS."
+          }
+        }
+      }
+    },
+    "Distances": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Distances"
+          }
+        }
+      }
+    },
+    "Done": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
+        }
+      }
+    },
+    "Dropped pin": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repère placé"
+          }
+        }
+      }
+    },
+    "End": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terminer"
+          }
+        }
+      }
+    },
+    "Enter an address that starts with https://": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entrez une adresse qui commence par https://"
+          }
+        }
+      }
+    },
+    "Exit %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sortie %@"
+          }
+        }
+      }
+    },
+    "Finding a new route…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recherche d’un nouvel itinéraire…"
+          }
+        }
+      }
+    },
+    "Finding routes…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recherche d’itinéraires…"
+          }
+        }
+      }
+    },
+    "Follow my position": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suivre ma position"
+          }
+        }
+      }
+    },
+    "Goes around %lld closed roads": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Goes around %lld closed road"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Goes around %lld closed roads"
+                }
+              }
+            }
+          }
+        },
+        "fr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Évite %lld route fermée"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Évite %lld routes fermées"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "How to share less with Apple": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comment partager moins avec Apple"
+          }
+        }
+      }
+    },
+    "Kilometres": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kilomètres"
+          }
+        }
+      }
+    },
+    "Lane closure ahead": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voie fermée devant"
+          }
+        }
+      }
+    },
+    "Lane closure ahead.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voie fermée devant."
+          }
+        }
+      }
+    },
+    "Map, search and routes": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carte, recherche et itinéraires"
+          }
+        }
+      }
+    },
+    "Maps, search, routes and closures all come from this server. It sees where each trip starts and ends.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les cartes, la recherche, les itinéraires et les fermetures viennent tous de ce serveur. Il voit le départ et l’arrivée de chaque trajet."
+          }
+        }
+      }
+    },
+    "Miles": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Milles"
+          }
+        }
+      }
+    },
+    "My location": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ma position"
+          }
+        }
+      }
+    },
+    "New route around a closed road": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nouvel itinéraire pour éviter une route fermée"
+          }
+        }
+      }
+    },
+    "No app can prevent this. Only turning off Location Services stops most of it, and then navigation can’t work.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune app ne peut l’empêcher. Seule la désactivation du service de localisation en arrête la plus grande partie, et la navigation ne peut alors plus fonctionner."
+          }
+        }
+      }
+    },
+    "No route found. The roads in between may all be closed.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun itinéraire trouvé. Les routes entre les deux sont peut-être toutes fermées."
+          }
+        }
+      }
+    },
+    "Not available": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non disponible"
+          }
+        }
+      }
+    },
+    "Nothing found for “%@”": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun résultat pour « %@ »"
+          }
+        }
+      }
+    },
+    "Open Significant Locations & Routes and turn it off.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrez le réglage sur les lieux et trajets importants et désactivez-le."
+          }
+        }
+      }
+    },
+    "Open iOS Settings": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir les réglages d’iOS"
+          }
+        }
+      }
+    },
+    "Open the Settings app, then Privacy & Security, Location Services, System Services.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrez l’app Réglages, puis Confidentialité et sécurité, Service de localisation, Services système."
+          }
+        }
+      }
+    },
+    "Out of date": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Périmé"
+          }
+        }
+      }
+    },
+    "Privacy": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vie privée"
+          }
+        }
+      }
+    },
+    "Public data can be wrong or late. Follow the signs on the road.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les données publiques peuvent être fausses ou en retard. Suivez la signalisation routière."
+          }
+        }
+      }
+    },
+    "Refused since the app started": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Refusé depuis l’ouverture de l’app"
+          }
+        }
+      }
+    },
+    "Road closed": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Route fermée"
+          }
+        }
+      }
+    },
+    "Road closed ahead": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Route fermée devant"
+          }
+        }
+      }
+    },
+    "Road closed ahead.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Route fermée devant."
+          }
+        }
+      }
+    },
+    "Road work or event": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Travaux ou événement"
+          }
+        }
+      }
+    },
+    "Routes": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Itinéraires"
+          }
+        }
+      }
+    },
+    "Safety notice": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avis de sécurité"
+          }
+        }
+      }
+    },
+    "Search": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recherche"
+          }
+        }
+      }
+    },
+    "Searches and trips are never saved. Map tiles are kept on this phone to save data, and show which areas you looked at.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les recherches et les trajets ne sont jamais enregistrés. Les cartes consultées restent sur ce téléphone pour économiser des données, et montrent les secteurs que vous avez regardés."
+          }
+        }
+      }
+    },
+    "See what leaves this phone": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voir ce qui quitte ce téléphone"
+          }
+        }
+      }
+    },
+    "Sends the start and end of a trip to the server to calculate the route, and sends them again if you leave the route.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Envoie au serveur le départ et l’arrivée d’un trajet pour calculer l’itinéraire, et les renvoie si vous quittez l’itinéraire."
+          }
+        }
+      }
+    },
+    "Sends your rough area, rounded to about 1 km, with a search.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Envoie votre secteur approximatif, arrondi à environ 1 km, avec une recherche."
+          }
+        }
+      }
+    },
+    "Server": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serveur"
+          }
+        }
+      }
+    },
+    "Settings": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réglages"
+          }
+        }
+      }
+    },
+    "Show the whole route": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voir tout l’itinéraire"
+          }
+        }
+      }
+    },
+    "Shows all steps": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Affiche toutes les étapes"
+          }
+        }
+      }
+    },
+    "Since": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Depuis"
+          }
+        }
+      }
+    },
+    "Software": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Logiciels"
+          }
+        }
+      }
+    },
+    "Some lanes closed": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Certaines voies fermées"
+          }
+        }
+      }
+    },
+    "Source": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Source"
+          }
+        }
+      }
+    },
+    "Speed limit %lld %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limite de vitesse %lld %@"
+          }
+        }
+      }
+    },
+    "Start": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Démarrer"
+          }
+        }
+      }
+    },
+    "Steps": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Étapes"
+          }
+        }
+      }
+    },
+    "Talks to one server only, the one in Settings. Requests to any other address are refused.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parle à un seul serveur, celui des réglages. Toute demande vers une autre adresse est refusée."
+          }
+        }
+      }
+    },
+    "The names can differ between iOS versions.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les noms peuvent varier selon la version d’iOS."
+          }
+        }
+      }
+    },
+    "The server has a problem. Try again later.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le serveur a un problème. Réessayez plus tard."
+          }
+        }
+      }
+    },
+    "This app": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette app"
+          }
+        }
+      }
+    },
+    "This app never sends your location to Google or Apple. It talks only to its own server.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette app n’envoie jamais votre position à Google ni à Apple. Elle parle seulement à son propre serveur."
+          }
+        }
+      }
+    },
+    "This is outside the area covered so far, Ontario and Quebec.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce lieu est hors de la région couverte pour l’instant, l’Ontario et le Québec."
+          }
+        }
+      }
+    },
+    "This route passes a closed road. There is no way around it.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cet itinéraire passe par une route fermée. Il n’y a pas de détour possible."
+          }
+        }
+      }
+    },
+    "Times don’t include traffic.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les durées ne tiennent pas compte de la circulation."
+          }
+        }
+      }
+    },
+    "To find your position quickly, iOS can ask Apple about nearby Wi-Fi networks and cell towers. That tells Apple roughly where the phone is. It can happen for any app that uses location, and we found no switch for it.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour trouver votre position rapidement, iOS peut interroger Apple sur les réseaux Wi-Fi et les antennes cellulaires à proximité. Apple sait alors à peu près où est le téléphone. Cela peut arriver avec toute app qui utilise la localisation, et nous n’avons trouvé aucun réglage pour l’empêcher."
+          }
+        }
+      }
+    },
+    "Too many requests. Wait a minute and try again.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trop de demandes. Attendez une minute et réessayez."
+          }
+        }
+      }
+    },
+    "Turn voice off": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couper la voix"
+          }
+        }
+      }
+    },
+    "Turn voice on": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activer la voix"
+          }
+        }
+      }
+    },
+    "Under Product Improvement, turn off Improve Location Accuracy, Routing & Traffic, Improve Maps and Popular Near Me.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dans la section sur l’amélioration des produits, désactivez les réglages sur la précision de la localisation, les itinéraires et la circulation, l’amélioration de Plans et les lieux populaires à proximité."
+          }
+        }
+      }
+    },
+    "Until": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jusqu’au"
+          }
+        }
+      }
+    },
+    "Updated": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mise à jour"
+          }
+        }
+      }
+    },
+    "Updated %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mise à jour %@"
+          }
+        }
+      }
+    },
+    "Use this server": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utiliser ce serveur"
+          }
+        }
+      }
+    },
+    "Uses no Apple or Google map, search, address or traffic service, and no analytics.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "N’utilise aucun service de carte, de recherche, d’adresses ou de circulation d’Apple ou de Google, ni aucun outil d’analyse."
+          }
+        }
+      }
+    },
+    "What iOS shares with Apple": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce qu’iOS partage avec Apple"
+          }
+        }
+      }
+    },
+    "What leaves this phone": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce qui quitte ce téléphone"
+          }
+        }
+      }
+    },
+    "Where to?": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Où allez-vous?"
+          }
+        }
+      }
+    },
+    "Without traffic": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sans la circulation"
+          }
+        }
+      }
+    },
+    "You have arrived": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vous êtes arrivé à destination"
+          }
+        }
+      }
+    },
+    "Your use of this real-time route guidance app is at your sole risk. Location data may not be accurate.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vous utilisez cette app de guidage routier en temps réel à vos propres risques. Les données de localisation peuvent être inexactes."
+          }
+        }
+      }
+    },
+    "iOS can also send Apple your GPS positions, speed and direction while you drive. Apple says this is anonymous and encrypted. You can turn it off below.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS peut aussi envoyer à Apple vos positions GPS, votre vitesse et votre direction pendant que vous conduisez. Apple dit que ces données sont anonymes et chiffrées. Vous pouvez désactiver cet envoi ci-dessous."
+          }
+        }
+      }
+    },
+    "iOS itself can still share some location data with Apple while any navigation app runs. You can turn most of that off.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS peut tout de même partager certaines données de localisation avec Apple pendant qu’une app de navigation fonctionne. Vous pouvez en désactiver la plus grande partie."
+          }
+        }
+      }
+    },
+    "openstreetmap.org/copyright": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "openstreetmap.org/copyright"
+          }
+        }
+      }
+    },
+    "via %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "par %@"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}
