@@ -92,8 +92,9 @@ public struct RouteLine: Sendable {
 /// A closure and where the route meets it.
 public struct ClosureOnRoute: Identifiable, Hashable, Sendable {
     public var closure: RoadClosure
-    /// Metres from the start of the route.
+    /// Where the closure starts and ends, in metres from the start of the route.
     public var along: Double
+    public var end: Double
     public var id: String { closure.id }
 }
 
@@ -107,31 +108,31 @@ public extension RouteLine {
         closures.compactMap { closure -> ClosureOnRoute? in
             guard closure.isActive(at: date) else { return nil }
             let isKnown = known.contains(closure.id)
-            guard let along = meeting(closure, isKnown: isKnown) else { return nil }
-            return ClosureOnRoute(closure: closure, along: along)
+            guard let part = meeting(closure, isKnown: isKnown) else { return nil }
+            return ClosureOnRoute(closure: closure, along: part.lowerBound, end: part.upperBound)
         }
         .sorted { $0.along < $1.along }
     }
 
-    private func meeting(_ closure: RoadClosure, isKnown: Bool) -> Double? {
+    private func meeting(_ closure: RoadClosure, isKnown: Bool) -> ClosedRange<Double>? {
         let tolerance = isKnown ? 150.0 : 20.0
         func agrees(_ position: Position) -> Bool {
             isKnown || Self.direction(closure.direction, allows: position.bearing)
         }
         switch closure.geometry {
         case let .point(point):
-            return position(of: point, within: tolerance).flatMap { agrees($0) ? $0.along : nil }
+            return position(of: point, within: tolerance).flatMap { agrees($0) ? $0.along ... $0.along : nil }
         case let .lines(lines):
-            var first: Double?
+            var part: ClosedRange<Double>?
             for line in lines {
                 let samples = Self.samples(of: line)
                 let matches = samples.compactMap { position(of: $0, within: tolerance) }.filter(agrees)
                 guard let start = matches.map(\.along).min(), let end = matches.map(\.along).max() else { continue }
                 let lineLength = RouteLine(line).length
                 let follows = end - start >= min(60, lineLength / 2) && matches.count * 2 >= min(samples.count, 6)
-                if isKnown || follows { first = min(first ?? start, start) }
+                if isKnown || follows { part = min(part?.lowerBound ?? start, start) ... max(part?.upperBound ?? end, end) }
             }
-            return first
+            return part
         }
     }
 
@@ -169,10 +170,10 @@ public struct ClosureAlerts: Sendable {
 
     public init() {}
 
-    /// The closure to show now, if any: the nearest one ahead that is close enough.
+    /// The closure to show now, if any: the nearest one that is close ahead or being driven through.
     public func current(_ closures: [ClosureOnRoute], travelled: Double) -> ClosureOnRoute? {
         closures.first {
-            $0.closure.severity != .info && $0.along >= travelled && $0.along - travelled <= Self.warningDistance
+            $0.closure.severity != .info && $0.end >= travelled && $0.along - travelled <= Self.warningDistance
         }
     }
 

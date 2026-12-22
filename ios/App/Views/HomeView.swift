@@ -14,7 +14,7 @@ struct HomeView: View {
     var body: some View {
         ZStack {
             MapView(
-                content: mapContent, camera: model.camera, bottomInset: panelHeight,
+                content: mapContent, camera: model.camera, bottomInset: isDriving ? 110 : panelHeight,
                 onFollowingChange: { model.isFollowing = $0 },
                 onClosureTap: { id in
                     model.selectedClosure = id.flatMap { id in model.closures.closures.first { $0.id == id } }

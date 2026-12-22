@@ -34,7 +34,6 @@ struct MapView: UIViewRepresentable {
         // The credits are always visible in `MapCredit` instead of behind a button.
         map.attributionButton.isHidden = true
         map.compassViewPosition = .topRight
-        map.compassViewMargins = CGPoint(x: 12, y: 76)
         map.maximumZoomLevel = 19
         map.accessibilityIdentifier = "map"
         context.coordinator.addGestures(to: map)
@@ -50,6 +49,7 @@ struct MapView: UIViewRepresentable {
         private var view: MapView
         private var shown: Content?
         private var lastCamera: CameraRequest?
+        private var lastInset: CGFloat = 0
         private var pin: MLNPointAnnotation?
 
         private static let closureLayers: Set<String> = ["closure-lines", "closure-points"]
@@ -84,10 +84,17 @@ struct MapView: UIViewRepresentable {
             if new.destination != shown?.destination { movePin(to: new.destination, on: map) }
             shown = new
 
-            if view.camera != lastCamera, map.bounds.width > 0 {
+            // The panel grows after the routes arrive, and would cover part of a route that was fitted before.
+            let oldInset = lastInset
+            lastInset = view.bottomInset
+            var mustRefit = false
+            if case .fit = view.camera.target { mustRefit = oldInset != view.bottomInset && map.userTrackingMode == .none }
+            if view.camera != lastCamera || mustRefit, map.bounds.width > 0 {
                 lastCamera = view.camera
                 move(map, to: view.camera.target)
             }
+            // Below the search field, or below the taller banner with the next turn.
+            map.compassViewMargins = CGPoint(x: 12, y: new.isDriving ? 190 : 76)
         }
 
         // MARK: Camera
@@ -116,7 +123,11 @@ struct MapView: UIViewRepresentable {
             case let .fit(coordinates):
                 guard !coordinates.isEmpty else { return }
                 map.setUserTrackingMode(.none, animated: false, completionHandler: nil)
-                let insets = UIEdgeInsets(top: 90, left: 40, bottom: view.bottomInset + 40, right: 40)
+                // Room for the search field or the banner above, and for the panel below.
+                let insets = UIEdgeInsets(
+                    top: map.safeAreaInsets.top + (view.content.isDriving ? 160 : 110), left: 40,
+                    bottom: map.safeAreaInsets.bottom + view.bottomInset + 40, right: 40
+                )
                 let points = coordinates.map(\.cl)
                 map.setVisibleCoordinates(points, count: UInt(points.count), edgePadding: insets, animated: true)
             }

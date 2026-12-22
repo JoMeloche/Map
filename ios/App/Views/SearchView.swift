@@ -22,6 +22,7 @@ struct SearchView: View {
                 }
                 ForEach(results) { place in
                     Button { onChoose(place) } label: { row(place) }
+                        .buttonStyle(.plain)
                         .accessibilityIdentifier("result")
                 }
             }
@@ -71,7 +72,6 @@ struct SearchView: View {
                     .font(.subheadline).foregroundStyle(.secondary)
             }
         }
-        .foregroundStyle(.primary)
         .contentShape(.rect)
     }
 }

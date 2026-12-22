@@ -24,7 +24,9 @@ final class TripTests: XCTestCase {
         XCTAssertTrue(field.waitForExistence(timeout: 10))
         field.tap()
         field.typeText("city")
-        tap(app.buttons["result"].firstMatch)
+        XCTAssertTrue(app.buttons["result"].firstMatch.waitForExistence(timeout: 15))
+        screenshot("2 Search")
+        app.buttons["result"].firstMatch.tap()
         tap(app.buttons["directions"])
         XCTAssertTrue(app.buttons["start"].waitForExistence(timeout: 20))
         XCTAssertTrue(app.buttons["route-1"].exists, "an alternative route")
@@ -34,7 +36,6 @@ final class TripTests: XCTestCase {
         app.buttons["simulate"].tap()
         XCTAssertTrue(app.buttons["next-turn"].waitForExistence(timeout: 10))
         XCTAssertTrue(app.buttons["closure-alert"].waitForExistence(timeout: 10), "the lane closure on Bay Street")
-        sleep(2)
         screenshot("4 Driving")
         XCTAssertTrue(app.buttons["done"].waitForExistence(timeout: 90), "arrival")
         screenshot("5 Arrived")
@@ -44,17 +45,20 @@ final class TripTests: XCTestCase {
 
     /// The test server's map style names a foreign host. The map library must not reach it.
     func testForeignHostIsRefused() {
+        XCUIDevice.shared.appearance = .dark
+        addTeardownBlock { XCUIDevice.shared.appearance = .light }
         launch(language: "fr", region: "CA")
         app.buttons["continue"].tap()
         allowLocation()
         sleep(3)
+        screenshot("6 Map in the dark")
         tap(app.buttons["Réglages"])
-        screenshot("6 Settings in French")
+        screenshot("7 Settings in French")
         tap(app.buttons["Ce qui quitte ce téléphone"])
         let refused = app.staticTexts["tiles.example.com"]
         for _ in 0 ..< 8 where !refused.exists { app.swipeUp() }
         XCTAssertTrue(refused.exists)
-        screenshot("7 Privacy in French")
+        screenshot("8 Privacy in French")
     }
 
     // MARK: -

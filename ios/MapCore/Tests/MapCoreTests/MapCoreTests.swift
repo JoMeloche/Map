@@ -37,6 +37,7 @@ final class GeometryTests: XCTestCase {
         let nearby = closure("parallel", [(43.6500, -79.3810), (43.6520, -79.3810)])
         XCTAssertEqual(route.closures([crossing, along, nearby]).map(\.id), ["along"])
         XCTAssertEqual(route.closures([along])[0].along, 556, accuracy: 5)
+        XCTAssertEqual(route.closures([along])[0].end, 778, accuracy: 5)
     }
 
     func testShortClosureAlongRouteIsFound() {
@@ -62,11 +63,12 @@ final class GeometryTests: XCTestCase {
     }
 
     func testAlertsWarnOnceAndOnlyAhead() {
-        let near = ClosureOnRoute(closure: closure("near", []), along: 5000)
+        let near = ClosureOnRoute(closure: closure("near", []), along: 5000, end: 5300)
         var alerts = ClosureAlerts()
         XCTAssertNil(alerts.current([near], travelled: 1000))
         XCTAssertEqual(alerts.current([near], travelled: 3500)?.id, "near")
-        XCTAssertNil(alerts.current([near], travelled: 5001))
+        XCTAssertEqual(alerts.current([near], travelled: 5200)?.id, "near", "still inside it")
+        XCTAssertNil(alerts.current([near], travelled: 5301))
         XCTAssertTrue(alerts.shouldAnnounce(near))
         XCTAssertFalse(alerts.shouldAnnounce(near))
     }

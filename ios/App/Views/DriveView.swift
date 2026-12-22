@@ -58,6 +58,7 @@ struct DriveView: View {
                 }
                 Spacer(minLength: 0)
             }
+            .multilineTextAlignment(.leading)
             .padding(16)
             .foregroundStyle(.white)
             .background(Color(red: 0.05, green: 0.3, blue: 0.2), in: .rect(cornerRadius: 20))

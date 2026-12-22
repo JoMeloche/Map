@@ -57,6 +57,7 @@ struct PlacePanel: View {
     @ViewBuilder private func routes(_ plan: RoutePlan) -> some View {
         ForEach(plan.routes.indices, id: \.self) { index in
             Button { model.selectedRoute = index } label: { row(plan.routes[index], isSelected: index == model.selectedRoute) }
+                .buttonStyle(.plain)
                 .accessibilityIdentifier("route-\(index)")
                 .accessibilityAddTraits(index == model.selectedRoute ? .isSelected : [])
         }
@@ -99,7 +100,6 @@ struct PlacePanel: View {
         .padding(12)
         .background(isSelected ? Color.accentColor.opacity(0.18) : .clear, in: .rect(cornerRadius: 12))
         .contentShape(.rect)
-        .foregroundStyle(.primary)
     }
 }
 
