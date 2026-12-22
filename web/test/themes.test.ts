@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { cssVariables, themeById, themes } from '../src/themes'
+import { cssVariables, markerGroups, markers, themeById, themes } from '../src/themes'
 
 const light = (hex: string) => {
   const [r, g, b] = [1, 3, 5].map((i) => {
@@ -28,6 +28,14 @@ test.each(themes.flatMap((theme) => [theme.light, theme.dark]).map((v) => [v.sty
 
 test('an unknown theme falls back to the classic look', () => {
   expect(themeById('from-the-future').id).toBe('classic')
+})
+
+test('every marker has a group and a colour in every theme', () => {
+  const groups = markerGroups.map(({ id }) => id)
+  for (const { id, group } of markers) {
+    expect(groups).toContain(group)
+    for (const theme of themes) for (const mode of ['light', 'dark'] as const) expect(theme[mode].colors.markers[id]).toMatch(/^#[0-9a-f]{6}$/)
+  }
 })
 
 test('names the style sheet variables', () => {

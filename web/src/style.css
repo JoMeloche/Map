@@ -576,13 +576,39 @@ dialog .chips {
   border-radius: calc(var(--radius-small) * 0.7);
   fill: none;
 }
-.markers {
-  margin-top: 22px;
+.marker-group {
+  border-bottom: 1px solid var(--line);
 }
-.markers legend {
-  padding: 0;
-  margin-bottom: 4px;
+.marker-group summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  cursor: pointer;
+}
+.marker-group summary::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  margin: 0 4px;
+  border: solid var(--muted);
+  border-width: 0 2px 2px 0;
+  transform: rotate(-45deg);
+}
+.marker-group[open] summary::before {
+  transform: rotate(45deg);
+}
+.marker-group summary span {
+  flex: 1;
+}
+.marker-group summary small {
+  color: var(--accent);
   font-weight: 650;
+}
+.markers {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  padding: 0 0 8px 4px;
 }
 .markers label {
   min-height: 44px;

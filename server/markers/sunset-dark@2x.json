@@ -6,7 +6,7 @@
   "height": 60,
   "pixelRatio": 2
  },
- "marker-gas": {
+ "marker-restaurant": {
   "x": 60,
   "y": 0,
   "width": 60,
@@ -20,8 +20,99 @@
   "height": 60,
   "pixelRatio": 2
  },
- "marker-restaurant": {
+ "marker-coffee": {
   "x": 180,
+  "y": 0,
+  "width": 60,
+  "height": 60,
+  "pixelRatio": 2
+ },
+ "marker-gas": {
+  "x": 240,
+  "y": 0,
+  "width": 60,
+  "height": 60,
+  "pixelRatio": 2
+ },
+ "marker-ev_charging": {
+  "x": 300,
+  "y": 0,
+  "width": 60,
+  "height": 60,
+  "pixelRatio": 2
+ },
+ "marker-parking": {
+  "x": 360,
+  "y": 0,
+  "width": 60,
+  "height": 60,
+  "pixelRatio": 2
+ },
+ "marker-rest_area": {
+  "x": 420,
+  "y": 0,
+  "width": 60,
+  "height": 60,
+  "pixelRatio": 2
+ },
+ "marker-car_repair": {
+  "x": 480,
+  "y": 0,
+  "width": 60,
+  "height": 60,
+  "pixelRatio": 2
+ },
+ "marker-car_wash": {
+  "x": 540,
+  "y": 0,
+  "width": 60,
+  "height": 60,
+  "pixelRatio": 2
+ },
+ "marker-hospital": {
+  "x": 600,
+  "y": 0,
+  "width": 60,
+  "height": 60,
+  "pixelRatio": 2
+ },
+ "marker-pharmacy": {
+  "x": 660,
+  "y": 0,
+  "width": 60,
+  "height": 60,
+  "pixelRatio": 2
+ },
+ "marker-washroom": {
+  "x": 720,
+  "y": 0,
+  "width": 60,
+  "height": 60,
+  "pixelRatio": 2
+ },
+ "marker-atm": {
+  "x": 780,
+  "y": 0,
+  "width": 60,
+  "height": 60,
+  "pixelRatio": 2
+ },
+ "marker-hotel": {
+  "x": 840,
+  "y": 0,
+  "width": 60,
+  "height": 60,
+  "pixelRatio": 2
+ },
+ "marker-campground": {
+  "x": 900,
+  "y": 0,
+  "width": 60,
+  "height": 60,
+  "pixelRatio": 2
+ },
+ "marker-sight": {
+  "x": 960,
   "y": 0,
   "width": 60,
   "height": 60,

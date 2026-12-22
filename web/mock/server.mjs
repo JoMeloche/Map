@@ -102,13 +102,13 @@ function route({ locations, language, alternates = 0, costing = 'auto' }) {
   }
 }
 
-const shops = [['gas', 'Sample Gas', -79.3835, 43.6475], ['grocery', 'Sample Grocer', -79.379, 43.648], ['fast_food', 'Sample Burgers', -79.3775, 43.6462], ['restaurant', 'Sample Bistro', -79.3822, 43.6438]]
+const shops = [['gas', 'Sample Gas', -79.3835, 43.6475], ['grocery', 'Sample Grocer', -79.379, 43.648], ['fast_food', 'Sample Burgers', -79.3775, 43.6462], ['restaurant', 'Sample Bistro', -79.3822, 43.6438], ['ev_charging', 'Sample Chargers', -79.384, 43.6445, { plugs: 'CCS, CHAdeMO', power_kw: 150 }], ['parking', 'Sample Parking', -79.3765, 43.6445, { park_ride: true }]]
 
 const style = (colors) => ({
   version: 8,
   glyphs: '/map/fonts/{fontstack}/{range}.pbf',
   sources: {
-    places: { type: 'geojson', data: collection(shops.map(([kind, name, ...at]) => ({ type: 'Feature', geometry: point(...at), properties: { kind, name, address: '1 Sample Street' } }))) },
+    places: { type: 'geojson', data: collection(shops.map(([kind, name, lon, lat, more]) => ({ type: 'Feature', geometry: point(lon, lat), properties: { kind, name, address: '1 Sample Street', ...more } }))) },
   },
   layers: [
     { id: 'background', type: 'background', paint: { 'background-color': colors.land } },

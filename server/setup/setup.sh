@@ -81,11 +81,14 @@ routing() {
 
 places() {
   region
-  echo "Stores, gas stations and restaurants"
+  echo "Stores, gas stations and other marked places"
   mkdir -p "$DATA/map"
   # The kinds that src/places.ts shows.
   osmium tags-filter --overwrite -o "$DATA/osm/places.osm.pbf" "$DATA/osm/region.osm.pbf" \
-    nwr/shop=supermarket,grocery,greengrocer nwr/amenity=fuel,fast_food,restaurant
+    nwr/shop=supermarket,grocery,greengrocer,coffee,car_repair,tyres \
+    nwr/amenity=fuel,fast_food,restaurant,cafe,charging_station,parking,car_wash,hospital,pharmacy,toilets,atm,bank \
+    nwr/highway=rest_area,services \
+    nwr/tourism=hotel,motel,camp_site,caravan_site,attraction,museum,viewpoint,zoo,aquarium,theme_park
   osmium export --overwrite -f geojsonseq -x print_record_separator=false --add-unique-id=type_id \
     --geometry-types=point,polygon -o "$DATA/map/places.new" "$DATA/osm/places.osm.pbf"
   mv "$DATA/map/places.new" "$DATA/map/places.geojsonseq"

@@ -1,22 +1,15 @@
 import { useEffect, useRef } from 'preact/hooks'
 import { lang, t } from '../i18n'
 import { appearance, colors, dark, shownMarkers, themeId, themesOpen } from '../state'
-import { markers, themeById, themes, type MarkerKind, type Theme } from '../themes'
+import { markerGroups, markers, themeById, themes, type Marker, type Theme } from '../themes'
 import { Icon } from './icons'
 
-const signs: Record<MarkerKind, string> = {
-  grocery: 'M3 5h2.500l2 10h10L19.500 8H6.200M9 19v.1M16 19v.1',
-  gas: 'M5 20V6a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v14M3.500 20h12M7.500 7.500h4v3h-4zM14 12h1.500a1.500 1.500 0 0 1 1.500 1.500V16a1.600 1.600 0 0 0 3.200 0V9L17 6',
-  fast_food: 'M4 10a8 5.500 0 0 1 16 0zM4 14h16M5 17.500h14a3 3 0 0 1-3 2.500H8a3 3 0 0 1-3-2.500z',
-  restaurant: 'M8 3.500V20.500M5 3.500V8a3 3 0 0 0 6 0V3.500M16 20.500V3.500c2.500 1.500 3.500 5 3 9h-3',
-}
-
-function MarkerSign({ kind }: { kind: MarkerKind }) {
+function MarkerSign({ marker: { id, sign } }: { marker: Marker }) {
   const { markers: fill, markerSign } = colors.value
   return (
     <svg class="marker-sign" viewBox="-5 -5 34 34" aria-hidden="true">
-      <rect x="-5" y="-5" width="34" height="34" rx={Math.min(9, themeById(themeId.value).cornerRadius)} fill={fill[kind]} />
-      <path d={signs[kind]} stroke={markerSign} />
+      <rect x="-5" y="-5" width="34" height="34" rx={Math.min(9, themeById(themeId.value).cornerRadius)} fill={fill[id]} />
+      <path d={sign} stroke={markerSign} />
     </svg>
   )
 }
@@ -34,6 +27,32 @@ function Preview({ theme }: { theme: Theme }) {
       <rect x="35" y="8.500" width="10" height="8" rx={theme.cornerRadius / 6} fill={c.accent} />
       <circle cx="88" cy="34" r="6" fill={c.pin} stroke={c.panel} stroke-width="2.500" />
     </svg>
+  )
+}
+
+/** One heading that opens to its switches, and says how many are on while closed. */
+function MarkerGroup({ name, members }: { name: string; members: Marker[] }) {
+  const on = members.filter(({ id }) => shownMarkers.value[id]).length
+  return (
+    <details class="marker-group">
+      <summary>
+        <span>{name}</span>
+        {on > 0 && <small>{t().markersOn(on)}</small>}
+      </summary>
+      <div class="markers" role="group" aria-label={name}>
+        {members.map((marker) => (
+          <label key={marker.id}>
+            <input
+              type="checkbox"
+              checked={shownMarkers.value[marker.id] ?? false}
+              onChange={(e) => (shownMarkers.value = { ...shownMarkers.value, [marker.id]: e.currentTarget.checked })}
+            />
+            <MarkerSign marker={marker} />
+            {marker.name[lang.value]}
+          </label>
+        ))}
+      </div>
+    </details>
   )
 }
 
@@ -74,20 +93,8 @@ export function Themes() {
             </button>
           ))}
         </div>
-        <fieldset class="markers">
-          <legend>{t().alwaysShow}</legend>
-          {markers.map(({ id, name }) => (
-            <label key={id}>
-              <input
-                type="checkbox"
-                checked={shownMarkers.value[id] ?? false}
-                onChange={(e) => (shownMarkers.value = { ...shownMarkers.value, [id]: e.currentTarget.checked })}
-              />
-              <MarkerSign kind={id} />
-              {name[lang.value]}
-            </label>
-          ))}
-        </fieldset>
+        <h3>{t().alwaysShow}</h3>
+        {markerGroups.map(({ id, name }) => <MarkerGroup key={id} name={name[lang.value]} members={markers.filter((m) => m.group === id)} />)}
         <p class="missing">{t().alwaysShowHint}</p>
       </div>
     </dialog>

@@ -1,40 +1,130 @@
 import { createReadStream } from "node:fs";
 import { createInterface } from "node:readline";
 import { fromGeojsonVt } from "@maplibre/vt-pbf";
-import { PLACES_ZOOM } from "./themes.ts";
+import { type MarkerKind, PLACES_ZOOM } from "./themes.ts";
 
 const EXTENT = 4096;
 /** Below the deepest zoom, each tile keeps one place of each kind in every cell of this grid. */
 const CELLS = 8;
 
-type Kind = "grocery" | "gas" | "fast_food" | "restaurant";
-
 export interface MarkedPlace {
   id: string;
-  kind: Kind;
+  kind: MarkerKind;
   name?: string;
   address?: string;
+  /** What a charging station offers, and the power of its fastest plug. */
+  plugs?: string;
+  power_kw?: number;
+  park_ride?: true;
   /** Position on the world map, 0 to 1 from the north-west corner. */
   x: number;
   y: number;
 }
 
-const KINDS: Record<string, Kind> = {
+type Tags = Record<string, string>;
+
+/** Keep the tags in step with the places step of setup/setup.sh. The first kind that fits wins. */
+const KINDS: Record<string, MarkerKind> = {
   "shop=supermarket": "grocery",
   "shop=grocery": "grocery",
   "shop=greengrocer": "grocery",
+  "shop=coffee": "coffee",
+  "shop=car_repair": "car_repair",
+  "shop=tyres": "car_repair",
   "amenity=fuel": "gas",
-  "amenity=fast_food": "fast_food",
   "amenity=restaurant": "restaurant",
+  "amenity=fast_food": "fast_food",
+  "amenity=cafe": "coffee",
+  "amenity=charging_station": "ev_charging",
+  "amenity=parking": "parking",
+  "amenity=car_wash": "car_wash",
+  "amenity=hospital": "hospital",
+  "amenity=pharmacy": "pharmacy",
+  "amenity=toilets": "washroom",
+  "amenity=atm": "atm",
+  "amenity=bank": "atm",
+  "highway=rest_area": "rest_area",
+  "highway=services": "rest_area",
+  "tourism=hotel": "hotel",
+  "tourism=motel": "hotel",
+  "tourism=camp_site": "campground",
+  "tourism=caravan_site": "campground",
+  "tourism=attraction": "sight",
+  "tourism=museum": "sight",
+  "tourism=viewpoint": "sight",
+  "tourism=zoo": "sight",
+  "tourism=aquarium": "sight",
+  "tourism=theme_park": "sight",
 };
+const CLOSED_TO_PUBLIC = new Set(["private", "no", "employees", "residents", "permit"]);
+
+const yes = (value?: string) => value !== undefined && value !== "no";
+const isParkRide = (tags: Tags) => yes(tags.park_ride);
+
+function kindOf(tags: Tags): MarkerKind | null {
+  // Company pumps and staff canteens are of no use to a driver.
+  if (CLOSED_TO_PUBLIC.has(tags.access!)) return null;
+  const kind = ["shop", "amenity", "highway", "tourism"].map((key) => KINDS[`${key}=${tags[key]}`]).find(Boolean);
+  switch (kind) {
+    case "fast_food":
+      return tags.cuisine?.split(";").some((c) => c.trim() === "coffee_shop") ? "coffee" : kind;
+    case "atm":
+      return tags.amenity === "atm" || yes(tags.atm) ? kind : null;
+    case "washroom":
+      return tags.access === "customers" ? null : kind;
+    case "parking":
+      // The map holds tens of thousands of unmarked lots, mostly behind homes and offices.
+      if (isParkRide(tags)) return kind;
+      if (tags.access === "customers") return null;
+      return tags.name || yes(tags.fee) || ["yes", "public", "permissive"].includes(tags.access!) ? kind : null;
+    case "sight":
+      return tags.name ? kind : null;
+    default:
+      return kind ?? null;
+  }
+}
+
+const PLUGS: Record<string, string> = {
+  type1_combo: "CCS",
+  type2_combo: "CCS",
+  nacs: "NACS",
+  tesla_supercharger: "NACS",
+  tesla_destination: "NACS",
+  chademo: "CHAdeMO",
+  type1: "J1772",
+  type1_cable: "J1772",
+  type2: "Type 2",
+  type2_cable: "Type 2",
+};
+
+/** Volunteers write power as "50 kW", "7.2kW", "50000 W" or "50 kW;150 kW". A bare number is watts if it is large. */
+function kilowatts(text = ""): number[] {
+  return [...text.matchAll(/(\d+(?:[.,]\d+)?)\s*(kw|w)?(?![a-z\d.,]|\s*[va]\b)/gi)]
+    .map(([, number, unit]) => {
+      const value = Number(number!.replace(",", "."));
+      return unit?.toLowerCase() === "w" || (!unit && value >= 1000) ? value / 1000 : value;
+    })
+    .filter((power) => power >= 1 && power <= 1000);
+}
+
+function charging(tags: Tags): Pick<MarkedPlace, "plugs" | "power_kw"> {
+  const plugs = Object.keys(PLUGS).filter((plug) => yes(tags[`socket:${plug}`]) && tags[`socket:${plug}`] !== "0");
+  const power = Math.max(
+    0,
+    ...kilowatts(tags["charging_station:output"]),
+    ...plugs.flatMap((plug) => kilowatts(tags[`socket:${plug}:output`])),
+  );
+  return {
+    ...(plugs.length && { plugs: [...new Set(plugs.map((plug) => PLUGS[plug]))].join(", ") }),
+    ...(power && { power_kw: Math.round(power * 10) / 10 }),
+  };
+}
 
 /** Reads one line that osmium wrote. A place drawn as a building becomes the middle of its outline. */
 export function readPlace(line: string): MarkedPlace | null {
   const { id, geometry, properties: tags } = JSON.parse(line);
-  // A supermarket with its own pumps is a supermarket.
-  const kind = KINDS[`shop=${tags.shop}`] ?? KINDS[`amenity=${tags.amenity}`];
-  // Company pumps and staff canteens are of no use to a driver.
-  if (!kind || tags.access === "private" || tags.access === "no") return null;
+  const kind = kindOf(tags);
+  if (!kind) return null;
   const points: number[][] = geometry.type === "Point" ? [geometry.coordinates] : geometry.coordinates.flat(geometry.type === "MultiPolygon" ? 2 : 1);
   const middle = (axis: 0 | 1) => {
     const [low, high] = points.reduce(
@@ -52,6 +142,8 @@ export function readPlace(line: string): MarkedPlace | null {
     kind,
     ...(name && { name }),
     ...(address && { address }),
+    ...(kind === "ev_charging" && charging(tags)),
+    ...(kind === "parking" && isParkRide(tags) && { park_ride: true as const }),
     x: (middle(0) + 180) / 360,
     y: 0.5 - Math.log((1 + sin) / (1 - sin)) / (4 * Math.PI),
   };
@@ -66,7 +158,7 @@ function osmId(id: string): string {
 
 type Tiles = Map<string, { place: MarkedPlace; rank: number }[]>;
 
-/** The stores, gas stations and restaurants of the region, as map tiles made in memory. */
+/** The places that can be marked, for the whole region, as map tiles made in memory. */
 export class Places {
   private tiles: Promise<Tiles> | undefined;
   private readonly path: string;
@@ -93,10 +185,10 @@ export class Places {
   async tile(z: number, x: number, y: number): Promise<Buffer | null> {
     const found = (await this.load()).get(`${z}/${x}/${y}`);
     if (!found) return null;
-    const features = found.map(({ place: { id, kind, name, address, ...at }, rank }) => ({
+    const features = found.map(({ place: { x: worldX, y: worldY, ...tags }, rank }) => ({
       type: 1 as const,
-      tags: { id, kind, rank, ...(name && { name }), ...(address && { address }) },
-      geometry: [[Math.floor((at.x * 2 ** z - x) * EXTENT), Math.floor((at.y * 2 ** z - y) * EXTENT)]] as [number, number][],
+      tags: { ...tags, rank },
+      geometry: [[Math.floor((worldX * 2 ** z - x) * EXTENT), Math.floor((worldY * 2 ** z - y) * EXTENT)]] as [number, number][],
     }));
     return Buffer.from(fromGeojsonVt({ places: { features } }, { version: 2, extent: EXTENT }));
   }
