@@ -14,5 +14,5 @@ All names, colours and drawings are our own. Don't add game names, logos, fonts 
 
 - The colours in `themes.json` are for what the apps draw themselves: panels, routes, closures and pins.
 - The colours of the map itself are in `server/src/themes.ts`.
-- The marker pictures are drawn by `server/scripts/draw-markers.ts`. Run it again after changing a marker
-  colour: `npm run markers` in `server/`.
+- Each marker's symbol is its `sign`, an SVG path. The pictures are drawn by `server/scripts/draw-markers.ts`. Run it again after changing a marker
+  colour or symbol: `npm run markers` in `server/`.

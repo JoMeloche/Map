@@ -9,7 +9,7 @@ user's position, searches and trips never go to anyone else.
 | [Valhalla](https://github.com/valhalla/valhalla) | Directions | OpenStreetMap, from Geofabrik |
 | [Photon](https://github.com/komoot/photon) | Place and address search | OpenStreetMap, from GraphHopper |
 | [Protomaps](https://protomaps.com) file | The map itself | OpenStreetMap |
-| `places.geojsonseq` | The always-shown grocery stores, gas stations and restaurants | OpenStreetMap, from Geofabrik |
+| `places.geojsonseq` | The always-shown markers, from gas stations to campgrounds | OpenStreetMap, from Geofabrik |
 
 ## Run it
 

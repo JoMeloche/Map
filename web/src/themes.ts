@@ -5,7 +5,10 @@ export type Colors = Theme['light']['colors']
 export type MarkerKind = keyof Colors['markers']
 
 export const themes = list.themes
-export const markers = list.markers as (Omit<(typeof list.markers)[number], 'id'> & { id: MarkerKind })[]
+export type Marker = Omit<(typeof list.markers)[number], 'id'> & { id: MarkerKind }
+
+export const markerGroups = list.markerGroups
+export const markers = list.markers as Marker[]
 
 /** An id this version doesn't know, saved by another version, falls back to the classic look. */
 export const themeById = (id: string): Theme => themes.find((theme) => theme.id === id) ?? themes[0]!
