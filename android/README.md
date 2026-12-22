@@ -10,7 +10,6 @@ Needs JDK 17 or later and the Android SDK (Android Studio installs both).
 ```sh
 ./gradlew :app:installDebug                      # build and install on a connected phone or emulator
 ./gradlew check                                  # tests, lint and the check for tracking libraries
-./gradlew -PcoreOnly=true :core:test             # tests only, without the Android SDK
 ./gradlew :app:assembleRelease -PmapServer=https://map.example.org
 ```
 
