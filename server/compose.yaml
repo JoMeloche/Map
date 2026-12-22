@@ -1,0 +1,46 @@
+# First run:  docker compose run --rm setup     (downloads about 15 GB, then builds the road network)
+# Then:       docker compose up -d --build
+name: map
+
+services:
+  api:
+    build:
+      context: ..
+      dockerfile: server/Dockerfile
+    ports: ["${PORT:-8080}:8080"]
+    environment:
+      VALHALLA_URL: http://routing:8002
+      PHOTON_URL: http://search:2322
+      MAP_DIR: /data/map
+      PUBLIC_URL: ${PUBLIC_URL:-}
+      TRUST_PROXY: ${TRUST_PROXY:-false}
+      ONTARIO511_KEY: ${ONTARIO511_KEY:-}
+    volumes: ["data:/data:ro"]
+    restart: unless-stopped
+    # Docker keeps what a container prints. The server prints no requests, and this caps the rest.
+    logging: &logs
+      driver: local
+      options: { max-size: 5m, max-file: "2" }
+
+  # The routing and search engines get coordinates, so nothing they print is kept, and only the
+  # api container can reach them.
+  routing:
+    image: ghcr.io/valhalla/valhalla:3.9.3
+    command: ["valhalla_service", "/data/valhalla/valhalla.json", "${ROUTING_THREADS:-2}"]
+    volumes: ["data:/data:ro"]
+    restart: unless-stopped
+    logging: { driver: none }
+
+  search:
+    build: search
+    volumes: ["data:/data"]
+    restart: unless-stopped
+    logging: { driver: none }
+
+  setup:
+    build: setup
+    profiles: ["setup"]
+    volumes: ["data:/data"]
+
+volumes:
+  data:

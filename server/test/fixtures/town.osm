@@ -1,0 +1,30 @@
+<?xml version="1.0"?>
+<osm version="0.6">
+  <node id="1" version="1" lat="44.2300" lon="-76.5000"/>
+  <node id="2" version="1" lat="44.2300" lon="-76.4975"/>
+  <node id="3" version="1" lat="44.2300" lon="-76.4950"/>
+  <node id="4" version="1" lat="44.2300" lon="-76.4925"/>
+  <node id="5" version="1" lat="44.2300" lon="-76.4900"/>
+  <node id="6" version="1" lat="44.2300" lon="-76.4875"/>
+  <node id="11" version="1" lat="44.2318" lon="-76.5000"/>
+  <node id="12" version="1" lat="44.2318" lon="-76.4975"/>
+  <node id="13" version="1" lat="44.2318" lon="-76.4950"/>
+  <node id="14" version="1" lat="44.2318" lon="-76.4925"/>
+  <node id="15" version="1" lat="44.2318" lon="-76.4900"/>
+  <node id="16" version="1" lat="44.2318" lon="-76.4875"/>
+  <node id="21" version="1" lat="44.2336" lon="-76.5000"/>
+  <node id="22" version="1" lat="44.2336" lon="-76.4975"/>
+  <node id="23" version="1" lat="44.2336" lon="-76.4950"/>
+  <node id="24" version="1" lat="44.2336" lon="-76.4925"/>
+  <node id="25" version="1" lat="44.2336" lon="-76.4900"/>
+  <node id="26" version="1" lat="44.2336" lon="-76.4875"/>
+  <way id="101" version="1"><nd ref="1"/><nd ref="2"/><nd ref="3"/><nd ref="4"/><nd ref="5"/><nd ref="6"/><tag k="highway" v="residential"/><tag k="name" v="South Street"/><tag k="maxspeed" v="50"/></way>
+  <way id="102" version="1"><nd ref="11"/><nd ref="12"/><nd ref="13"/><nd ref="14"/><nd ref="15"/><nd ref="16"/><tag k="highway" v="secondary"/><tag k="name" v="Main Street"/><tag k="maxspeed" v="50"/></way>
+  <way id="103" version="1"><nd ref="21"/><nd ref="22"/><nd ref="23"/><nd ref="24"/><nd ref="25"/><nd ref="26"/><tag k="highway" v="residential"/><tag k="name" v="North Street"/><tag k="maxspeed" v="50"/></way>
+  <way id="104" version="1"><nd ref="1"/><nd ref="11"/><nd ref="21"/><tag k="highway" v="residential"/><tag k="name" v="First Avenue"/><tag k="maxspeed" v="50"/></way>
+  <way id="105" version="1"><nd ref="2"/><nd ref="12"/><nd ref="22"/><tag k="highway" v="residential"/><tag k="name" v="Second Avenue"/><tag k="maxspeed" v="50"/></way>
+  <way id="106" version="1"><nd ref="3"/><nd ref="13"/><nd ref="23"/><tag k="highway" v="residential"/><tag k="name" v="Third Avenue"/><tag k="maxspeed" v="50"/></way>
+  <way id="107" version="1"><nd ref="4"/><nd ref="14"/><nd ref="24"/><tag k="highway" v="residential"/><tag k="name" v="Fourth Avenue"/><tag k="maxspeed" v="50"/></way>
+  <way id="108" version="1"><nd ref="5"/><nd ref="15"/><nd ref="25"/><tag k="highway" v="residential"/><tag k="name" v="Fifth Avenue"/><tag k="maxspeed" v="50"/></way>
+  <way id="109" version="1"><nd ref="6"/><nd ref="16"/><nd ref="26"/><tag k="highway" v="residential"/><tag k="name" v="Sixth Avenue"/><tag k="maxspeed" v="50"/></way>
+</osm>
