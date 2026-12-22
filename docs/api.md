@@ -161,7 +161,7 @@ on screen or a trip is running.
 
 | Property | Values |
 | --- | --- |
-| `source` | `ontario511`, `quebec511`, `montreal`, `toronto` |
+| `source` | `ontario511`, `quebec511`, `montreal`, `toronto`, `ottawa`, `gatineau` |
 | `severity` | `closed` (no traffic can pass; routes avoid it), `partial` (some lanes), `info` |
 | `cause` | `construction`, `incident`, `event`, `weather`, `other` |
 | `direction` | `N`, `S`, `E`, `W`, `both` or `unknown` |
@@ -169,7 +169,7 @@ on screen or a trip is running.
 
 The geometry is a `Point`, `LineString` or `MultiLineString`. Text is in the publisher's language, so it
 can be French for an English user. A source's `status` is `ok`, `stale` (showing older data) or
-`disabled` (for example, no API key). Show each closure's source and age, because the publishers don't
+`disabled` (no API key, or no public feed, as for `gatineau`). Show each closure's source and age, because the publishers don't
 guarantee accuracy.
 
 ## Speed and red-light cameras
