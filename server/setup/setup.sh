@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
 # Downloads the map and builds the routing data. Every step can be run again on its own:
-#   docker compose run --rm setup [map] [routing]
+#   docker compose run --rm setup [map] [routing] [search]
 set -euo pipefail
 
 DATA=${DATA:-/data}
 # Ontario and Quebec. The same bounds as REGION in src/config.ts.
 BBOX=${BBOX:--95.2,41.6,-57.0,62.7}
-EXTRACTS=${EXTRACTS:-ontario quebec}
+# Road data, one OpenStreetMap extract per word. Point this at a mirror if Geofabrik is unreachable.
+GEOFABRIK=https://download.geofabrik.de/north-america/canada
+EXTRACTS=${EXTRACTS:-$GEOFABRIK/ontario-latest.osm.pbf $GEOFABRIK/quebec-latest.osm.pbf}
 fetch() { curl -fsSL --retry 5 --retry-delay 5 "$@"; }
 
 map() {
@@ -44,11 +46,12 @@ map() {
 
 routing() {
   mkdir -p "$DATA/osm" "$DATA/valhalla"
-  local files=()
-  for name in $EXTRACTS; do
-    echo "Roads: $name"
-    fetch -o "$DATA/osm/$name.osm.pbf" "https://download.geofabrik.de/north-america/canada/$name-latest.osm.pbf"
-    files+=("$DATA/osm/$name.osm.pbf")
+  local files=() file
+  for url in $EXTRACTS; do
+    echo "Roads: $url"
+    file="$DATA/osm/${#files[@]}.osm.pbf"
+    fetch -o "$file" "$url"
+    files+=("$file")
   done
   # Roads on the border are in both files, so they have to be merged first.
   osmium merge --overwrite -o "$DATA/osm/region.osm.pbf" "${files[@]}"
@@ -64,6 +67,20 @@ routing() {
   rm -rf "$out/tiles" "$DATA/osm"
 }
 
-for step in "${@:-map routing}"; do
-  for s in $step; do "$s"; done
+search() {
+  echo "Places and addresses"
+  rm -rf "$DATA/photon.new"
+  mkdir -p "$DATA/photon.new"
+  fetch https://download1.graphhopper.com/public/north-america/canada/photon-db-canada-1.0-latest.tar.bz2 |
+    lbzip2 -d | tar x -C "$DATA/photon.new"
+  rm -rf "$DATA/photon"
+  mv "$DATA/photon.new" "$DATA/photon"
+}
+
+[ $# -gt 0 ] || set -- map routing search
+for step in "$@"; do
+  case $step in
+    map | routing | search) "$step" ;;
+    *) echo "Unknown step: $step" >&2 && exit 2 ;;
+  esac
 done
