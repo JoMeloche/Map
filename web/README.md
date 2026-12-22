@@ -22,5 +22,6 @@ To use a real server, skip `npm run mock` and set its address: `MAP_SERVER=http:
 - **No browser location.** `navigator.geolocation` asks Google in Chrome and Apple in Safari, so using it
   would send them the user's position. People search for an address or click the map instead.
 - **No places in the address bar.** Browser history can be synced to Google or Apple.
-- **No places in browser storage.** Only the language, the appearance and the closure filter are saved.
+- **No places in browser storage.** Only the language, the theme, the appearance, the closure filter
+  and the marker choices are saved.
 - **No spell checking, autofill or page translation** on places, because browsers can send that text away.

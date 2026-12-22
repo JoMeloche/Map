@@ -1,4 +1,4 @@
-import { computed, effect, signal, untracked } from '@preact/signals'
+import { effect, signal, untracked } from '@preact/signals'
 import type { FeatureCollection } from 'geojson'
 import {
   Map as GlMap,
@@ -15,16 +15,21 @@ import { lang, t } from './i18n'
 import {
   activeStop,
   closureFile,
-  dark,
+  colors,
+  pickPlace,
   pickPoint,
+  placesFailed,
   routeIndex,
   routeLines,
   selected,
   selectedClosureId,
   shown,
+  shownMarkers,
   stops,
+  styleName,
   view,
 } from './state'
+import { markers } from './themes'
 import type { Severity } from './types'
 
 setWorkerUrl(workerUrl)
@@ -39,16 +44,10 @@ export const bearing = signal(0)
 
 let map: GlMap | null = null
 
-const palette = computed(() =>
-  dark.value
-    ? { route: '#9aa5ff', routeEdge: '#1b1d4d', other: '#6f7a86', otherEdge: '#20262c', closed: '#ff6b57', partial: '#ffb02e', info: '#8fb3c7', edge: '#14181b', land: '#1d2225' }
-    : { route: '#3d43cf', routeEdge: '#ffffff', other: '#8d98a5', otherEdge: '#ffffff', closed: '#c92a1c', partial: '#c96a00', info: '#4f7286', edge: '#ffffff', land: '#eceeea' },
-)
-
 const blankStyle = (): StyleSpecification => ({
   version: 8,
   sources: {},
-  layers: [{ id: 'background', type: 'background', paint: { 'background-color': palette.value.land } }],
+  layers: [{ id: 'background', type: 'background', paint: { 'background-color': colors.value.land } }],
 })
 
 const empty: FeatureCollection = { type: 'FeatureCollection', features: [] }
@@ -143,8 +142,8 @@ function resolve(url: string): string {
   return url.startsWith('/') ? location.origin + url : url
 }
 
-async function loadStyle(theme: 'light' | 'dark', language: string): Promise<StyleSpecification> {
-  const response = await fetch(`/map/style/${theme}.json?lang=${language}`)
+async function loadStyle(name: string, language: string): Promise<StyleSpecification> {
+  const response = await fetch(`/map/style/${name}.json?lang=${language}`)
   if (!response.ok) throw new Error(`Style: ${response.status}`)
   const style = (await response.json()) as StyleSpecification
   // MapLibre loads tiles in a worker, where a path without a host has no meaning.
@@ -162,11 +161,11 @@ const wide = (low: number, high: number): ExpressionSpecification => [
 ]
 
 function addOwnLayers(gl: GlMap) {
-  const colors = palette.peek()
+  const c = colors.peek()
   for (const severity of ['closed', 'partial', 'info'] as const) {
     const id = `closure-${severity}`
     if (gl.hasImage(id)) gl.removeImage(id)
-    gl.addImage(id, icon(severity, colors[severity], colors.edge), { pixelRatio: 2 })
+    gl.addImage(id, icon(severity, c[severity], c.signEdge), { pixelRatio: 2 })
   }
   for (const id of ['route', 'closure-lines', 'closure-points']) {
     gl.addSource(id, { type: 'geojson', data: empty })
@@ -176,13 +175,13 @@ function addOwnLayers(gl: GlMap) {
   const other: ExpressionSpecification = ['==', ['get', 'chosen'], false]
   const round = { 'line-cap': 'round', 'line-join': 'round' } as const
   const color: ExpressionSpecification = [
-    'match', ['get', 'severity'], 'closed', colors.closed, 'partial', colors.partial, colors.info,
+    'match', ['get', 'severity'], 'closed', c.closed, 'partial', c.partial, c.info,
   ]
   const lines: LayerSpecification[] = [
-    { id: 'route-other-edge', type: 'line', source: 'route', filter: other, layout: round, paint: { 'line-color': colors.otherEdge, 'line-width': wide(5, 12) } },
-    { id: 'route-other', type: 'line', source: 'route', filter: other, layout: round, paint: { 'line-color': colors.other, 'line-width': wide(3, 8) } },
-    { id: 'route-edge', type: 'line', source: 'route', filter: chosen, layout: round, paint: { 'line-color': colors.routeEdge, 'line-width': wide(7, 15) } },
-    { id: 'route', type: 'line', source: 'route', filter: chosen, layout: round, paint: { 'line-color': colors.route, 'line-width': wide(4.5, 10) } },
+    { id: 'route-other-edge', type: 'line', source: 'route', filter: other, layout: round, paint: { 'line-color': c.otherRouteEdge, 'line-width': wide(5, 12) } },
+    { id: 'route-other', type: 'line', source: 'route', filter: other, layout: round, paint: { 'line-color': c.otherRoute, 'line-width': wide(3, 8) } },
+    { id: 'route-edge', type: 'line', source: 'route', filter: chosen, layout: round, paint: { 'line-color': c.routeEdge, 'line-width': wide(7, 15) } },
+    { id: 'route', type: 'line', source: 'route', filter: chosen, layout: round, paint: { 'line-color': c.route, 'line-width': wide(4.5, 10) } },
     { id: 'closure-lines', type: 'line', source: 'closure-lines', minzoom: 8, layout: { 'line-join': 'round' }, paint: { 'line-color': color, 'line-width': wide(2, 6), 'line-dasharray': [1.5, 0.8] } },
   ]
   const firstLabel = gl.getStyle().layers.find((layer) => layer.type === 'symbol')?.id
@@ -234,6 +233,15 @@ function drawClosures(gl: GlMap) {
   })
 }
 
+/** The server's style holds the marker layers, hidden until someone asks for them. */
+function showMarkers(gl: GlMap) {
+  const visible = shownMarkers.value
+  for (const { id, layer } of markers) {
+    if (gl.getLayer(layer)) gl.setLayoutProperty(layer, 'visibility', visible[id] ? 'visible' : 'none')
+  }
+  if (!markers.some(({ id }) => visible[id])) placesFailed.value = false
+}
+
 function pin(kind: string, text = ''): HTMLElement {
   const element = document.createElement('div')
   element.className = `pin ${kind}`
@@ -268,7 +276,7 @@ function syncMarkers(gl: GlMap) {
   })
 }
 
-const HIT = ['closure-points', 'closure-lines', 'route-other']
+const HIT = ['closure-points', ...markers.map(({ layer }) => layer), 'closure-lines', 'route-other']
 
 function hit(gl: GlMap, { x, y }: { x: number; y: number }) {
   const layers = HIT.filter((id) => gl.getLayer(id))
@@ -301,14 +309,17 @@ export function startMap(container: HTMLElement) {
     untracked(() => {
       drawRoutes(gl)
       drawClosures(gl)
+      showMarkers(gl)
     })
   })
   // The style can load while its tiles don't, for example before the server has built its map.
   gl.on('error', (event) => {
     if ('sourceId' in event && event.sourceId === 'basemap') mapStatus.value = 'no-basemap'
+    if ('sourceId' in event && event.sourceId === 'places') placesFailed.value = true
   })
   gl.on('sourcedata', (event) => {
     if (event.sourceId === 'basemap' && event.tile) mapStatus.value = 'ready'
+    if (event.sourceId === 'places' && event.tile) placesFailed.value = false
   })
   gl.on('rotate', () => (bearing.value = gl.getBearing()))
 
@@ -320,6 +331,11 @@ export function startMap(container: HTMLElement) {
     const feature = hit(gl, event.point)
     if (feature?.layer.id === 'route-other') {
       routeIndex.value = Number(feature.properties.index)
+    } else if (feature?.source === 'places' && feature.geometry.type === 'Point') {
+      const { name, address = '', kind } = feature.properties
+      const category = markers.find(({ id }) => id === kind)?.name[lang.peek()] ?? ''
+      const [lon, lat] = feature.geometry.coordinates as [number, number]
+      pickPlace({ name: name ?? category, label: [name && category, address].filter(Boolean).join(', '), lat, lon })
     } else if (feature) {
       selectedClosureId.value = String(feature.properties.id)
     } else {
@@ -337,6 +353,7 @@ export function startMap(container: HTMLElement) {
   syncMarkers(gl)
   effect(() => drawRoutes(gl))
   effect(() => drawClosures(gl))
+  effect(() => showMarkers(gl))
 
   // Frame the trip once its route arrives, but don't move the map when only the chosen route changes.
   effect(() => {
@@ -347,7 +364,7 @@ export function startMap(container: HTMLElement) {
   let latest = 0
   effect(() => {
     const request = ++latest
-    loadStyle(dark.value ? 'dark' : 'light', lang.value).then(
+    loadStyle(styleName.value, lang.value).then(
       (style) => {
         if (request !== latest) return
         gl.setStyle(style, { diff: false })

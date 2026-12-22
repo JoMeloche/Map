@@ -1,5 +1,4 @@
 import { type FileHandle, open } from "node:fs/promises";
-import { layers, namedFlavor } from "@protomaps/basemaps";
 import { PMTiles, type RangeResponse, type Source } from "pmtiles";
 
 class LocalFile implements Source {
@@ -56,22 +55,4 @@ export class Basemap {
     const tile = await (await this.load()).getZxy(z, x, y);
     return tile ? Buffer.from(tile.data) : null;
   }
-}
-
-export function mapStyle(base: string, flavor: "light" | "dark", lang: "en" | "fr", maxZoom: number): unknown {
-  return {
-    version: 8,
-    glyphs: `${base}/map/fonts/{fontstack}/{range}.pbf`,
-    sprite: `${base}/map/sprites/${flavor}`,
-    sources: {
-      basemap: {
-        type: "vector",
-        tiles: [`${base}/map/tiles/{z}/{x}/{y}.mvt`],
-        minzoom: 0,
-        maxzoom: maxZoom,
-        attribution: '<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>',
-      },
-    },
-    layers: layers("basemap", namedFlavor(flavor), { lang }),
-  };
 }

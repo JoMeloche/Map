@@ -11,6 +11,8 @@ ENV NODE_ENV=production
 COPY server/package.json server/package-lock.json ./
 RUN npm ci --omit=dev
 COPY server/src ./src
+COPY server/markers ./markers
+COPY themes /app/themes
 COPY --from=web /app/web/dist /app/web/dist
 USER node
 EXPOSE 8080
