@@ -7,6 +7,10 @@ import SwiftUI
 struct MapView: UIViewRepresentable {
     struct Content: Equatable {
         var styleURL: URL
+        /// Take effect with a new style, and every theme has its own.
+        var colors = MapColors.classic
+        /// The categories that always show.
+        var markers: [MarkerCategory] = []
         /// The selected route comes first.
         var routes: [[Coordinate]] = []
         var closures: [RoadClosure] = []
@@ -20,6 +24,7 @@ struct MapView: UIViewRepresentable {
     var bottomInset: CGFloat
     var onFollowingChange: (Bool) -> Void
     var onClosureTap: (String?) -> Void
+    var onMarkerTap: (Place) -> Void
     var onLongPress: (Coordinate) -> Void
 
     func makeCoordinator() -> Coordinator { Coordinator(self) }
@@ -38,7 +43,12 @@ struct MapView: UIViewRepresentable {
         #if DEBUG
         // The test machines draw the map without a graphics card. At full speed, nothing else gets a turn.
         let frames = UserDefaults.standard.integer(forKey: "mapFrameRate")
-        if frames > 0 { map.preferredFramesPerSecond = MLNMapViewPreferredFramesPerSecond(rawValue: frames) }
+        if frames > 0 {
+            map.preferredFramesPerSecond = MLNMapViewPreferredFramesPerSecond(rawValue: frames)
+            // For VoiceOver, the map looks up every street and place it shows. The tests would wait for that each
+            // time they look for a button.
+            map.accessibilityElementsHidden = true
+        }
         #endif
         map.accessibilityIdentifier = "map"
         context.coordinator.addGestures(to: map)
@@ -74,6 +84,7 @@ struct MapView: UIViewRepresentable {
             self.view = view
             let new = view.content
 
+            if new.colors != shown?.colors { map.tintColor = new.colors.position }
             if new.location != shown?.location, let location = new.location {
                 locations.location = location
                 if !map.showsUserLocation { map.showsUserLocation = true }
@@ -85,8 +96,9 @@ struct MapView: UIViewRepresentable {
             } else if let style = map.style {
                 if new.routes != shown?.routes { drawRoutes(new.routes, in: style) }
                 if new.closures != shown?.closures { drawClosures(new.closures, in: style) }
+                if new.markers != shown?.markers { showMarkers(new.markers, in: style) }
             }
-            if new.destination != shown?.destination { movePin(to: new.destination, on: map) }
+            if new.destination != shown?.destination || new.colors.pin != shown?.colors.pin { movePin(to: new.destination, on: map) }
             shown = new
 
             // The panel grows after the routes arrive, and would cover part of a route that was fitted before.
@@ -154,10 +166,19 @@ struct MapView: UIViewRepresentable {
             addLayers(to: style)
             drawRoutes(view.content.routes, in: style)
             drawClosures(view.content.closures, in: style)
+            showMarkers(view.content.markers, in: style)
+        }
+
+        /// The server's style brings the markers, hidden.
+        private func showMarkers(_ shown: [MarkerCategory], in style: MLNStyle) {
+            for category in ThemeCatalog.bundled.markers {
+                style.layer(withIdentifier: category.layer)?.isVisible = shown.contains(category)
+            }
         }
 
         /// Adds empty layers under the labels. `drawRoutes` and `drawClosures` fill them.
         private func addLayers(to style: MLNStyle) {
+            let colors = view.content.colors
             let firstLabel = style.layers.first { $0 is MLNSymbolStyleLayer }
             func add(_ layer: MLNStyleLayer) {
                 if let firstLabel { style.insertLayer(layer, below: firstLabel) } else { style.addLayer(layer) }
@@ -179,12 +200,13 @@ struct MapView: UIViewRepresentable {
             let closurePoints = MLNShapeSource(identifier: "closure-spots", shape: nil, options: nil)
             for source in [alternatives, route, closures, closurePoints] { style.addSource(source) }
 
-            add(line("alternative-lines", alternatives, .systemGray, 5))
-            add(line("route-casing", route, UIColor(red: 0.05, green: 0.25, blue: 0.6, alpha: 1), 9))
-            add(line("route-line", route, UIColor(red: 0.2, green: 0.5, blue: 1, alpha: 1), 6))
+            if let edge = colors.otherRouteEdge { add(line("alternative-casing", alternatives, edge, 8)) }
+            add(line("alternative-lines", alternatives, colors.otherRoute, 5))
+            add(line("route-casing", route, colors.routeEdge, 9))
+            add(line("route-line", route, colors.route, 6))
 
             let color = NSExpression(mglJSONObject: [
-                "match", ["get", "severity"], "closed", "#d92020", "partial", "#f08c00", "#8a8f98",
+                "match", ["get", "severity"], "closed", colors.closed, "partial", colors.partial, colors.info,
             ] as [Any])
             let closureLines = line("closure-lines", closures, .systemRed, 5)
             closureLines.lineColor = color
@@ -196,7 +218,7 @@ struct MapView: UIViewRepresentable {
             points.circleRadius = NSExpression(mglJSONObject: [
                 "interpolate", ["linear"], ["zoom"], 7, 2, 11, 4, 15, 8,
             ] as [Any])
-            points.circleStrokeColor = NSExpression(forConstantValue: UIColor.white)
+            points.circleStrokeColor = NSExpression(forConstantValue: colors.closureEdge)
             points.circleStrokeWidth = NSExpression(forConstantValue: 1.5)
             points.minimumZoomLevel = 7
             add(points)
@@ -247,6 +269,30 @@ struct MapView: UIViewRepresentable {
             if let pin { map.addAnnotation(pin) }
         }
 
+        func mapView(_: MLNMapView, imageFor annotation: MLNAnnotation) -> MLNAnnotationImage? {
+            guard annotation === pin, let color = view.content.colors.pin else { return nil }
+            return MLNAnnotationImage(image: Self.pinImage(color), reuseIdentifier: "pin-\(color)")
+        }
+
+        /// The map puts the middle of the image on the place, so the lower half is empty.
+        private static func pinImage(_ color: UIColor) -> UIImage {
+            UIGraphicsImageRenderer(size: CGSize(width: 32, height: 80)).image { _ in
+                let tip = CGPoint(x: 16, y: 39)
+                let shape = UIBezierPath()
+                shape.addArc(withCenter: CGPoint(x: 16, y: 15), radius: 13, startAngle: .pi * 0.85,
+                             endAngle: .pi * 0.15, clockwise: true)
+                shape.addLine(to: tip)
+                shape.close()
+                color.setFill()
+                shape.fill()
+                UIColor.white.setStroke()
+                shape.lineWidth = 1.5
+                shape.stroke()
+                UIColor.white.setFill()
+                UIBezierPath(ovalIn: CGRect(x: 11, y: 10, width: 10, height: 10)).fill()
+            }
+        }
+
         // MARK: Touches
 
         @objc private func tapped(_ gesture: UITapGestureRecognizer) {
@@ -254,7 +300,37 @@ struct MapView: UIViewRepresentable {
             let point = gesture.location(in: map)
             let finger = CGRect(x: point.x - 16, y: point.y - 16, width: 32, height: 32)
             let features = map.visibleFeatures(in: finger, styleLayerIdentifiers: Self.closureLayers)
-            view.onClosureTap(features.first?.attribute(forKey: "id") as? String)
+            let closure = features.first?.attribute(forKey: "id") as? String
+            if closure == nil, let place = marker(in: finger, on: map) {
+                view.onMarkerTap(place)
+            } else {
+                view.onClosureTap(closure)
+            }
+        }
+
+        private func marker(in rect: CGRect, on map: MLNMapView) -> Place? {
+            let layers = Set(view.content.markers.map(\.layer))
+            // An empty set would also find the streets.
+            guard !layers.isEmpty,
+                  let feature = map.visibleFeatures(in: rect, styleLayerIdentifiers: layers).first(where: { $0 is MLNPointFeature }),
+                  let kind = feature.attribute(forKey: "kind") as? String,
+                  let category = view.content.markers.first(where: { $0.id == kind })
+            else { return nil }
+            let single = category.single.text(french: Preferences.isFrench)
+            let name = feature.attribute(forKey: "name") as? String
+            var lines: [String] = []
+            if name != nil { lines.append(single) }
+            if let address = feature.attribute(forKey: "address") as? String { lines.append(address) }
+            if let plugs = feature.attribute(forKey: "plugs") as? String { lines.append(plugs) }
+            if let power = feature.attribute(forKey: "power_kw") as? Double {
+                lines.append(String(localized: "Up to \(power.formatted()) kW"))
+            }
+            if feature.attribute(forKey: "park_ride") as? Bool == true { lines.append(String(localized: "Park and ride")) }
+            return Place(
+                id: feature.attribute(forKey: "id") as? String ?? kind, name: name ?? single,
+                label: lines.joined(separator: "\n"),
+                coordinate: Coordinate(latitude: feature.coordinate.latitude, longitude: feature.coordinate.longitude)
+            )
         }
 
         @objc private func pressed(_ gesture: UILongPressGestureRecognizer) {

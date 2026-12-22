@@ -5,6 +5,7 @@ import SwiftUI
 /// The chosen place, and the ways to get there.
 struct PlacePanel: View {
     @Bindable var model: AppModel
+    @Environment(\.look) private var look
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -34,7 +35,7 @@ struct PlacePanel: View {
             }
         }
         .padding(16)
-        .background(.regularMaterial, in: .rect(cornerRadius: 20))
+        .background(look.panel, in: .rect(cornerRadius: look.radius))
     }
 
     @ViewBuilder private var directions: some View {
@@ -42,6 +43,7 @@ struct PlacePanel: View {
             Button { model.planRoute() } label: {
                 Label("Directions", systemImage: "arrow.triangle.turn.up.right.diamond.fill")
                     .frame(maxWidth: .infinity)
+                    .foregroundStyle(look.onAccent)
             }
             .buttonStyle(.borderedProminent)
             .controlSize(.large)
@@ -65,7 +67,7 @@ struct PlacePanel: View {
             if !plan.closures.remaining.isEmpty {
                 Label("This route passes a closed road. There is no way around it.",
                       systemImage: "exclamationmark.octagon.fill")
-                    .foregroundStyle(.red)
+                    .foregroundStyle(look.closed)
             } else if !plan.closures.avoided.isEmpty {
                 Label("Goes around \(plan.closures.avoided.count) closed roads", systemImage: "checkmark.shield")
                     .foregroundStyle(.secondary)
@@ -73,7 +75,9 @@ struct PlacePanel: View {
         }
         Text("Times don’t include traffic.").font(.footnote).foregroundStyle(.secondary)
         Button { Task { await model.drive() } } label: {
-            Label("Start", systemImage: "location.north.fill").frame(maxWidth: .infinity)
+            Label("Start", systemImage: "location.north.fill")
+                .frame(maxWidth: .infinity)
+                .foregroundStyle(look.onAccent)
         }
         .buttonStyle(.borderedProminent)
         .controlSize(.large)
@@ -98,7 +102,7 @@ struct PlacePanel: View {
             Text(verbatim: model.settings.distance(route.distance))
         }
         .padding(12)
-        .background(isSelected ? Color.accentColor.opacity(0.18) : .clear, in: .rect(cornerRadius: 12))
+        .background(isSelected ? look.accent.opacity(0.18) : .clear, in: .rect(cornerRadius: min(look.radius, 12)))
         .contentShape(.rect)
     }
 }

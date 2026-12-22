@@ -344,6 +344,18 @@
      ],
      "via_waypoints": []
     }
+   ],
+   "cameras": [
+    {
+     "id": "toronto:1",
+     "kind": "red_light",
+     "name": "Queen Street West at Bay Street",
+     "distance": 1172,
+     "location": [
+      -79.3841,
+      43.6534
+     ]
+    }
    ]
   },
   {
@@ -689,7 +701,8 @@
      ],
      "via_waypoints": []
     }
-   ]
+   ],
+   "cameras": []
   }
  ],
  "waypoints": [

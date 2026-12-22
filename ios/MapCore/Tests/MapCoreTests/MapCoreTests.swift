@@ -173,11 +173,11 @@ final class ServerTests: XCTestCase {
     func testMapStyle() {
         let server = ServerAddress("https://map.example.ca")!
         XCTAssertEqual(
-            server.mapStyle(dark: true, language: "fr").absoluteString,
+            server.mapStyle("dark", language: "fr").absoluteString,
             "https://map.example.ca/map/style/dark.json?lang=fr"
         )
         XCTAssertEqual(
-            server.mapStyle(dark: false, language: "en").absoluteString,
+            server.mapStyle("light", language: "en").absoluteString,
             "https://map.example.ca/map/style/light.json"
         )
     }
@@ -271,5 +271,149 @@ extension URLSessionConfiguration {
         let configuration = URLSessionConfiguration.ephemeral
         configuration.protocolClasses = [Stub.self]
         return configuration
+    }
+}
+
+final class ThemeTests: XCTestCase {
+    func testReadsTheSharedThemes() throws {
+        // ios/MapCore/Tests/MapCoreTests/MapCoreTests.swift, five levels below the repository.
+        var root = URL(fileURLWithPath: #filePath)
+        for _ in 0 ..< 5 { root.deleteLastPathComponent() }
+        let catalog = try ThemeCatalog(json: Data(contentsOf: root.appendingPathComponent("themes/themes.json")))
+
+        XCTAssertEqual(catalog.themes.map(\.id), ["classic", "sunset", "circuit"])
+        XCTAssertEqual(catalog.theme("sunset").variant(dark: true).style, "sunset-dark")
+        XCTAssertEqual(catalog.theme("from-the-future").id, "classic")
+        XCTAssertEqual(catalog.theme(nil).id, "classic")
+        for id in ["grocery", "gas", "fast_food", "restaurant", "ev_charging"] {
+            XCTAssertTrue(catalog.markers.contains { $0.id == id }, id)
+        }
+        for marker in catalog.markers {
+            XCTAssertTrue(catalog.markerGroups.contains { $0.id == marker.group }, marker.id)
+            XCTAssertEqual(marker.layer, "marker-" + marker.id)
+            let sign = try XCTUnwrap(VectorPath(svg: marker.sign), marker.id)
+            for case let .line(point) in sign.elements {
+                XCTAssertTrue((0 ... 24).contains(point.x) && (0 ... 24).contains(point.y), marker.id)
+            }
+        }
+        for theme in catalog.themes {
+            for variant in [theme.light, theme.dark] {
+                XCTAssertEqual(Set(variant.colors.markers.keys), Set(catalog.markers.map(\.id)), theme.id)
+            }
+        }
+    }
+
+    func testColors() throws {
+        let color = try XCTUnwrap(HexColor("#ff8000"))
+        XCTAssertEqual(color.red, 1)
+        XCTAssertEqual(color.green, 0.502, accuracy: 0.001)
+        XCTAssertEqual(color.blue, 0)
+        for text in ["ff8000", "#ff80", "#ff800g", ""] { XCTAssertNil(HexColor(text), text) }
+    }
+}
+
+final class VectorPathTests: XCTestCase {
+    typealias Point = VectorPath.Point
+
+    func testLines() {
+        XCTAssertEqual(VectorPath(svg: "M1 2h3v-1L0,0zm1 1 2 2")?.elements, [
+            .move(Point(1, 2)), .line(Point(4, 2)), .line(Point(4, 1)), .line(Point(0, 0)), .close,
+            .move(Point(2, 3)), .line(Point(4, 5)),
+        ])
+        // Numbers that touch, and a command that repeats without its letter.
+        XCTAssertEqual(VectorPath(svg: "M.5.5c1-1 2-1 3 0 1 1 2 1 3 0")?.elements, [
+            .move(Point(0.5, 0.5)),
+            .curve(Point(1.5, -0.5), Point(2.5, -0.5), to: Point(3.5, 0.5)),
+            .curve(Point(4.5, 1.5), Point(5.5, 1.5), to: Point(6.5, 0.5)),
+        ])
+        for text in ["", "5 5", "L1 1", "M1", "M1 1Q2 2 3 3", "M1 1z4 4", "M1 1 x"] {
+            XCTAssertNil(VectorPath(svg: text), text)
+        }
+    }
+
+    func testArcs() throws {
+        // Clockwise on a screen, where y points down, is over the top.
+        try check("M0 0a3 3 0 0 1 6 0", passes: Point(3, -3))
+        try check("M0 0a3 3 0 0 0 6 0", passes: Point(3, 3))
+        try check("M0 0a3 3 0 1 1 3 3", passes: Point(3 + 3 * 0.5.squareRoot(), -3 * 0.5.squareRoot()))
+        // Too small to reach, so it grows. The flags touch the next number.
+        try check("M0 0a1 1 0 016 0", passes: Point(3, -3))
+        try check("M0 0a4 2 90 0 1 4 0", passes: Point(2, -4))
+    }
+
+    private func check(_ svg: String, passes target: Point, line: UInt = #line) throws {
+        var here = Point(0, 0), nearest = Double.infinity
+        for case let .curve(a, b, end) in try XCTUnwrap(VectorPath(svg: svg), line: line).elements {
+            for step in 0 ... 100 {
+                let t = Double(step) / 100, u = 1 - t
+                func mix(_ part: (Point) -> Double) -> Double {
+                    u * u * u * part(here) + 3 * u * u * t * part(a) + 3 * u * t * t * part(b) + t * t * t * part(end)
+                }
+                nearest = min(nearest, hypot(mix(\.x) - target.x, mix(\.y) - target.y))
+            }
+            here = end
+        }
+        XCTAssertLessThan(nearest, 0.05, line: line)
+    }
+}
+
+final class CameraTests: XCTestCase {
+    private let start = Date(timeIntervalSince1970: 1_000_000)
+
+    func testReadsTheCamerasOfEachRoute() {
+        let answer = """
+        {"code": "Ok", "routes": [
+          {"distance": 9, "cameras": [
+            {"id": "b", "kind": "mobile_speed", "name": "x", "distance": 700, "location": [-73, 45]},
+            {"id": "c", "kind": "laser", "name": "x", "distance": 300, "location": [-73, 45]},
+            {"id": "a", "kind": "red_light", "name": "x", "distance": 120.5, "location": [-73, 45]}]},
+          {"distance": 9, "cameras": []},
+          {"distance": 9}]}
+        """
+        XCTAssertEqual(RouteCamera.lists(routeResponse: Data(answer.utf8)), [
+            [RouteCamera(id: "a", kind: .redLight, distance: 120.5), RouteCamera(id: "b", kind: .mobileSpeed, distance: 700)],
+            [], [],
+        ])
+        XCTAssertEqual(RouteCamera.lists(routeResponse: Data("{}".utf8)), [])
+    }
+
+    func testWarnsFifteenSecondsAhead() {
+        for (speed, distance) in [(0.0, 200.0), (10, 200), (20, 300), (30, 450), (50, 500)] {
+            var alerts = CameraAlerts()
+            alerts.follow([RouteCamera(id: "a", kind: .speed, distance: 2000)])
+            XCTAssertNil(alerts.update(travelled: 2000 - distance - 1, speed: speed, at: start))
+            XCTAssertEqual(alerts.update(travelled: 2000 - distance, speed: speed, at: start)?.isNew, true)
+        }
+    }
+
+    func testShowsUntilPassedAndSpeaksOnce() {
+        var alerts = CameraAlerts()
+        alerts.follow([RouteCamera(id: "a", kind: .speed, distance: 1000)])
+        XCTAssertEqual(alerts.update(travelled: 600, speed: 30, at: start)?.isNew, true)
+        // Slower now, so the warning distance is shorter than what is left. The alert stays.
+        XCTAssertEqual(alerts.update(travelled: 610, speed: 5, at: start + 1)?.isNew, false)
+        XCTAssertEqual(alerts.update(travelled: 1000, speed: 5, at: start + 60)?.isNew, false)
+        XCTAssertNil(alerts.update(travelled: 1001, speed: 5, at: start + 61))
+    }
+
+    func testTwoCameras() {
+        var alerts = CameraAlerts()
+        let near = RouteCamera(id: "a", kind: .speed, distance: 1000)
+        alerts.follow([near, RouteCamera(id: "b", kind: .redLight, distance: 1020), RouteCamera(id: "c", kind: .speed, distance: 1300)])
+        XCTAssertEqual(alerts.update(travelled: 850, speed: 10, at: start)?.camera, near)
+        // b was due together with a, so it shows without a word. c wasn't.
+        let second = alerts.update(travelled: 1010, speed: 10, at: start + 16)
+        XCTAssertEqual(second?.camera.id, "b")
+        XCTAssertEqual(second?.isNew, false)
+        XCTAssertEqual(alerts.update(travelled: 1150, speed: 10, at: start + 30)?.isNew, true)
+    }
+
+    func testStaysQuietAfterANewRoute() {
+        var alerts = CameraAlerts()
+        alerts.follow([RouteCamera(id: "a", kind: .speed, distance: 100)])
+        XCTAssertEqual(alerts.update(travelled: 0, speed: 10, at: start)?.isNew, true)
+        alerts.follow([RouteCamera(id: "a", kind: .speed, distance: 90), RouteCamera(id: "a", kind: .speed, distance: 5000)])
+        XCTAssertEqual(alerts.update(travelled: 0, speed: 10, at: start + 5)?.isNew, false)
+        XCTAssertEqual(alerts.update(travelled: 4900, speed: 10, at: start + 500)?.isNew, true)
     }
 }

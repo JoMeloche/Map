@@ -27,13 +27,14 @@ final class TripTests: XCTestCase {
     }
 
     func testArrival() {
-        launch(language: "en", region: "CA", simulationSpeed: 2)
+        launch(language: "en", region: "CA", simulationSpeed: 1, theme: "circuit", appearance: "dark")
         chooseRoute(takingScreenshots: false)
         app.buttons["simulate"].tap()
         let lastStreet = app.buttons.matching(identifier: "next-turn")
             .matching(NSPredicate(format: "label CONTAINS 'arrived'")).firstMatch
-        XCTAssertTrue(lastStreet.waitForExistence(timeout: 180), "the turn")
-        sleep(3)
+        XCTAssertTrue(lastStreet.waitForExistence(timeout: 300), "the turn")
+        // The warning starts 200 m before the camera, some way past the turn.
+        XCTAssertTrue(app.descendants(matching: .any)["camera-alert"].waitForExistence(timeout: 60), "the red-light camera")
         screenshot("5 After the turn")
         XCTAssertTrue(app.buttons["done"].waitForExistence(timeout: 180), "arrival")
         sleep(3)
@@ -52,11 +53,42 @@ final class TripTests: XCTestCase {
         screenshot("7 Map in French")
         tap(app.buttons["Réglages"])
         screenshot("8 Settings in French")
-        tap(app.buttons["Ce qui quitte ce téléphone"])
+        // Below the themes and markers, and not there at all until it is close to the screen.
+        let privacy = app.buttons["Ce qui quitte ce téléphone"]
+        for _ in 0 ..< 5 where !(privacy.exists && privacy.isHittable) { app.swipeUp() }
+        tap(privacy)
         let refused = app.staticTexts["tiles.example.com"]
         for _ in 0 ..< 8 where !refused.exists { app.swipeUp() }
         XCTAssertTrue(refused.exists)
         screenshot("9 Privacy in French")
+    }
+
+    func testThemesAndMarkers() {
+        launch(language: "en", region: "CA", markers: "(ev_charging, grocery, restaurant)")
+        app.buttons["continue"].tap()
+        allowLocation()
+        tap(app.buttons["Settings"])
+        tap(app.buttons["theme-sunset"])
+        tap(app.staticTexts["markers-road"])
+        let gas = app.switches.matching(identifier: "marker-gas").firstMatch
+        XCTAssertTrue(gas.waitForExistence(timeout: 60))
+        // Only the switch at the end of the row reacts to a tap.
+        gas.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
+        XCTAssertEqual(gas.value as? String, "1")
+        // Together with the charging stations that were on from the start.
+        XCTAssertTrue(app.staticTexts["2 on"].waitForExistence(timeout: 30))
+        screenshot("A Settings in Sunset Coast")
+        app.buttons["Done"].tap()
+        sleep(3)
+        screenshot("B Map with markers")
+        // The charging station of the test server, 0.002 degrees east of the position in the middle of the map.
+        app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            .withOffset(CGVector(dx: 87, dy: 0)).tap()
+        XCTAssertTrue(app.staticTexts["Test Charger"].waitForExistence(timeout: 30))
+        tap(app.buttons["directions"])
+        XCTAssertTrue(app.buttons["start"].waitForExistence(timeout: 30))
+        sleep(2)
+        screenshot("C Directions to a marker")
     }
 
     // MARK: -
@@ -81,9 +113,13 @@ final class TripTests: XCTestCase {
         if takingScreenshots { screenshot("3 Routes") }
     }
 
-    private func launch(language: String, region: String, simulationSpeed: Double = 1) {
+    private func launch(language: String, region: String, simulationSpeed: Double = 1,
+                        theme: String = "classic", appearance: String = "device",
+                        markers: String = "()") {
         app.launchArguments = [
             "-hasReadNotice", "NO", "-simulationSpeed", "\(simulationSpeed)", "-mapFrameRate", "4",
+            // Whatever an earlier test chose.
+            "-theme", theme, "-appearance", appearance, "-markers", markers,
             "-AppleLanguages", "(\(language))", "-AppleLocale", "\(language)_\(region)",
         ]
         app.launch()

@@ -3,6 +3,7 @@ import SwiftUI
 /// Shown once, before the app asks for location.
 struct WelcomeView: View {
     let onContinue: () -> Void
+    @Environment(\.look) private var look
 
     var body: some View {
         NavigationStack {
@@ -17,8 +18,11 @@ struct WelcomeView: View {
                 }
                 .padding(24)
             }
+            .background(look.page ?? .clear)
             .safeAreaInset(edge: .bottom) {
-                Button(action: onContinue) { Text("Continue").frame(maxWidth: .infinity) }
+                Button(action: onContinue) {
+                    Text("Continue").frame(maxWidth: .infinity).foregroundStyle(look.onAccent)
+                }
                     .buttonStyle(.borderedProminent)
                     .controlSize(.large)
                     .padding(24)

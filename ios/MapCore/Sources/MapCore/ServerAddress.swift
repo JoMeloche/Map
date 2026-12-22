@@ -30,10 +30,8 @@ public struct ServerAddress: Hashable, Sendable {
 
     public func endpoint(_ path: String) -> URL { url.appendingPathComponent(path) }
 
-    public func mapStyle(dark: Bool, language: String) -> URL {
-        var parts = URLComponents(
-            url: endpoint("map/style/\(dark ? "dark" : "light").json"), resolvingAgainstBaseURL: false
-        )!
+    public func mapStyle(_ name: String, language: String) -> URL {
+        var parts = URLComponents(url: endpoint("map/style/\(name).json"), resolvingAgainstBaseURL: false)!
         if language == "fr" { parts.queryItems = [URLQueryItem(name: "lang", value: "fr")] }
         return parts.url!
     }

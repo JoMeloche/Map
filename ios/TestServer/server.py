@@ -84,9 +84,14 @@ def route_response(request):
     start, end = points[0], points[-1]
     side = "left" if end[1] < start[1] else "right"
     routes = [route(start, end, (end[0], start[1]), ("Bay Street", "Queen Street West"), side)]
+    # Only the first route has a camera, just before its end.
+    routes[0]["cameras"] = [{
+        "id": "toronto:1", "kind": "red_light", "name": "Queen Street West at Bay Street",
+        "distance": round(routes[0]["distance"]) - 10, "location": [end[1], end[0]]}]
     if request.get("alternates"):
         other = "right" if side == "left" else "left"
         routes.append(route(start, end, (start[0], end[1]), ("Front Street West", "University Avenue"), other))
+        routes[1]["cameras"] = []
     return {
         "code": "Ok", "routes": routes,
         "waypoints": [{"distance": 0, "name": "", "location": [lon, lat]} for lat, lon in (start, end)],
@@ -115,7 +120,47 @@ CLOSURES = {
 }
 
 
-def style(dark):
+MARKERS = [
+    ("grocery", 43.6470, -79.3790, {"name": "Test Grocery"}), ("restaurant", 43.6465, -79.3822, {}),
+    ("gas", 43.6440, -79.3820, {"name": "Test Gas"}),
+    ("ev_charging", 43.6453, -79.3786, {"name": "Test Charger", "plugs": "CCS, CHAdeMO", "power_kw": 150}),
+]
+# The second one stands on the street from the start position to the charger. The route has to stay visible.
+BUILDINGS = [(43.6462, -79.3798, 40), (43.6453, -79.3796, 25), (43.6445, -79.3790, 90), (43.6447, -79.3815, 15)]
+STYLES = {name + mode: colors for name, mode, colors in [
+    ("", "light", ("#eef0ea", "#ffffff")), ("", "dark", ("#22262b", "#3a4048")),
+    ("sunset-", "light", ("#fbe6dc", "#ffffff")), ("sunset-", "dark", ("#241238", "#4d2f66")),
+    ("circuit-", "light", ("#d9dcdd", "#ffffff")), ("circuit-", "dark", ("#0c1013", "#303a41")),
+]}
+
+
+def towers():
+    """The 3D buildings of the real server's Sunset Coast, with the same expressions."""
+    height = ["coalesce", ["get", "height"], 0]
+    grow = lambda to: ["interpolate", ["linear"], ["zoom"], 14, 0, 14.6, to]
+    colors = ["#c9b8d8", "#f0b6c4", "#a9c8dc"]
+    return {
+        "id": "buildings_3d", "type": "fill-extrusion", "source": "buildings", "minzoom": 14,
+        "filter": ["all", ["in", ["get", "kind"], ["literal", ["building", "building_part"]]], [">=", height, 12]],
+        "paint": {
+            "fill-extrusion-color": ["case", ["<", height, 20], "#dddddd", ["to-color", [
+                "at", ["%", ["round", ["/", height, 5]], len(colors)], ["literal", colors]]]],
+            "fill-extrusion-height": grow(height),
+            "fill-extrusion-base": grow(["coalesce", ["get", "min_height"], 0]),
+            "fill-extrusion-opacity": 0.9,
+        },
+    }
+
+
+def building(lat, lon, height):
+    south, north, west, east = lat - 0.0002, lat + 0.0002, lon - 0.0003, lon + 0.0003
+    return {"type": "Feature", "properties": {"kind": "building", "height": height}, "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[west, south], [east, south], [east, north], [west, north], [west, south]]]}}
+
+
+def style(name):
+    land, street = STYLES[name]
     streets = [[[-79.41 + i * 0.003, 43.63], [-79.41 + i * 0.003, 43.67]] for i in range(20)]
     streets += [[[-79.41, 43.63 + i * 0.0025], [-79.35, 43.63 + i * 0.0025]] for i in range(17)]
     return {
@@ -124,12 +169,23 @@ def style(dark):
             "streets": {"type": "geojson", "data": {
                 "type": "Feature", "properties": {}, "geometry": {"type": "MultiLineString", "coordinates": streets}}},
             "foreign": {"type": "vector", "tiles": ["https://tiles.example.com/{z}/{x}/{y}.mvt"], "maxzoom": 14},
+            "buildings": {"type": "geojson", "data": {
+                "type": "FeatureCollection", "features": [building(*place) for place in BUILDINGS]}},
+            "markers": {"type": "geojson", "data": {"type": "FeatureCollection", "features": [
+                {"type": "Feature", "geometry": {"type": "Point", "coordinates": [lon, lat]},
+                 "properties": {"id": "N-" + kind, "kind": kind, **more}}
+                for kind, lat, lon, more in MARKERS]}},
         },
         "layers": [
-            {"id": "land", "type": "background", "paint": {"background-color": "#22262b" if dark else "#eef0ea"}},
+            {"id": "land", "type": "background", "paint": {"background-color": land}},
+            *([towers()] if name.startswith("sunset") else []),
             {"id": "foreign", "type": "line", "source": "foreign", "source-layer": "roads"},
             {"id": "streets", "type": "line", "source": "streets",
-             "paint": {"line-color": "#3a4048" if dark else "#ffffff", "line-width": 6}},
+             "paint": {"line-color": street, "line-width": 6}},
+            # The real ones are pictures with a name. These are dots in the same layers.
+            *({"id": "marker-" + kind, "type": "circle", "source": "markers", "filter": ["==", ["get", "kind"], kind],
+               "layout": {"visibility": "none"}, "paint": {"circle-color": "#b0417a", "circle-radius": 9}}
+              for kind, *_ in MARKERS),
         ],
     }
 
@@ -146,8 +202,10 @@ class Handler(BaseHTTPRequestHandler):
                 self.answer(None, 304)
             else:
                 self.answer(CLOSURES)
-        elif path in ("/map/style/light.json", "/map/style/dark.json"):
-            self.answer(style("dark" in path))
+        elif path == "/api/cameras":
+            self.answer({"type": "FeatureCollection", "updated_at": NOW, "sources": CLOSURES["sources"], "features": []})
+        elif path.startswith("/map/style/") and path[11:-5] in STYLES:
+            self.answer(style(path[11:-5]))
         else:
             self.fail(404, "not_found")
 

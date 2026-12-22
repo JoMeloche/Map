@@ -6,6 +6,7 @@ import SwiftUI
 /// Everything over the map during a trip.
 struct DriveView: View {
     let model: AppModel
+    @Environment(\.look) private var look
     @State private var showsSteps = false
 
     private var navigator: Navigator { model.navigator }
@@ -34,7 +35,7 @@ struct DriveView: View {
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
-        .sheet(isPresented: $showsSteps) { StepsView(model: model) }
+        .sheet(isPresented: $showsSteps) { StepsView(model: model).themed(look) }
     }
 
     // MARK: Next turn
@@ -65,8 +66,8 @@ struct DriveView: View {
             }
             .multilineTextAlignment(.leading)
             .padding(16)
-            .foregroundStyle(.white)
-            .background(Color(red: 0.05, green: 0.3, blue: 0.2), in: .rect(cornerRadius: 20))
+            .foregroundStyle(look.onBanner)
+            .background(look.banner, in: .rect(cornerRadius: look.radius))
         }
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("next-turn")
@@ -80,6 +81,13 @@ struct DriveView: View {
         if navigator.didAvoidClosure {
             notice(Text("New route around a closed road"), "checkmark.shield.fill", .green)
         }
+        if let camera = navigator.camera, let distance = navigator.distanceToCamera {
+            notice(
+                Text(verbatim: "\(camera.kind.warning) · \(model.settings.distance(distance))"), "camera.fill", look.partial
+            )
+            .accessibilityElement(children: .combine)
+            .accessibilityIdentifier("camera-alert")
+        }
         if let alert = navigator.alert {
             let isClosed = alert.closure.severity == .closed
             Button { model.selectedClosure = alert.closure } label: {
@@ -87,7 +95,7 @@ struct DriveView: View {
                     Text(isClosed ? "Road closed ahead" : "Lane closure ahead")
                         + Text(verbatim: alert.closure.road.map { " · \($0)" } ?? ""),
                     isClosed ? "exclamationmark.octagon.fill" : "exclamationmark.triangle.fill",
-                    isClosed ? .red : .orange
+                    isClosed ? look.closed : look.partial
                 )
             }
             // Otherwise the text takes the accent colour.
@@ -102,7 +110,7 @@ struct DriveView: View {
             .foregroundStyle(.primary)
             .padding(12)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(.regularMaterial, in: .rect(cornerRadius: 14))
+            .background(look.panel, in: .rect(cornerRadius: min(look.radius, 14)))
     }
 
     // MARK: Controls and progress
@@ -141,14 +149,14 @@ struct DriveView: View {
                 .monospacedDigit()
             }
             Spacer()
-            Button("End", role: .destructive) { model.endDrive() }
+            Button(role: .destructive) { model.endDrive() } label: { Text("End").foregroundStyle(look.onClosed) }
                 .buttonStyle(.borderedProminent)
-                .tint(.red)
+                .tint(look.closed)
                 .controlSize(.large)
                 .accessibilityIdentifier("end")
         }
         .padding(16)
-        .background(.regularMaterial, in: .rect(cornerRadius: 20))
+        .background(look.panel, in: .rect(cornerRadius: look.radius))
     }
 
     private var arrived: some View {
@@ -156,14 +164,16 @@ struct DriveView: View {
             Image(systemName: "flag.checkered").font(.largeTitle)
             Text("You have arrived").font(.title2.bold())
             if let place = model.place { Text(verbatim: place.name) }
-            Button { model.endDrive() } label: { Text("Done").frame(maxWidth: .infinity) }
+            Button { model.endDrive() } label: {
+                Text("Done").frame(maxWidth: .infinity).foregroundStyle(look.onAccent)
+            }
                 .buttonStyle(.borderedProminent)
                 .controlSize(.large)
                 .accessibilityIdentifier("done")
         }
         .padding(20)
         .frame(maxWidth: .infinity)
-        .background(.regularMaterial, in: .rect(cornerRadius: 20))
+        .background(look.panel, in: .rect(cornerRadius: look.radius))
     }
 }
 
@@ -191,6 +201,7 @@ private struct SpeedLimitSign: View {
 private struct StepsView: View {
     let model: AppModel
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.look) private var look
 
     var body: some View {
         NavigationStack {
@@ -206,7 +217,9 @@ private struct StepsView: View {
                             .font(.subheadline).foregroundStyle(.secondary)
                     }
                 }
+                .listRowBackground(look.row)
             }
+            .themedPage(look)
             .navigationTitle("Steps")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }

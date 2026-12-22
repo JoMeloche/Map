@@ -25,6 +25,7 @@ final class RoutePlannerTests: XCTestCase {
         let plan = try await planner.plan(from: location(speed: 0), to: [destination], alternates: 2)
         XCTAssertEqual(plan.routes.count, 2)
         XCTAssertEqual(plan.closures.avoided, ["toronto:closed"])
+        XCTAssertEqual(plan.cameras.map { $0.map(\.id) }, [["toronto:1"], []])
         let route = plan.routes[0]
         XCTAssertEqual(route.distance, 1182, accuracy: 5)
         XCTAssertEqual(route.duration, 118, accuracy: 1)
@@ -64,7 +65,7 @@ final class RoutePlannerTests: XCTestCase {
         XCTAssertEqual(body["alternates"] as? Int, 0)
         start = try XCTUnwrap((body["locations"] as? [[String: Any]])?.first)
         XCTAssertEqual(start["heading"] as? Int, 90)
-        XCTAssertEqual(planner.latestClosures.avoided, ["toronto:closed"])
+        XCTAssertEqual(planner.latest?.closures.avoided, ["toronto:closed"])
     }
 
     private func location(speed: Double) -> UserLocation {

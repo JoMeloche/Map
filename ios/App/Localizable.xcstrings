@@ -1,6 +1,28 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "%lld on": {
+      "localizations": {
+        "fr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld activé"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld activés"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "About": {
       "localizations": {
         "fr": {
@@ -27,6 +49,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Adresse ou lieu"
+          }
+        }
+      }
+    },
+    "Always show on the map": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toujours afficher sur la carte"
           }
         }
       }
@@ -77,6 +109,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Avant de conduire"
+          }
+        }
+      }
+    },
+    "Camera alerts": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alertes de radars et caméras"
           }
         }
       }
@@ -167,6 +209,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Continuer"
+          }
+        }
+      }
+    },
+    "Dark": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sombre"
           }
         }
       }
@@ -361,6 +413,26 @@
         }
       }
     },
+    "Light": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clair"
+          }
+        }
+      }
+    },
+    "Light or dark": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clair ou sombre"
+          }
+        }
+      }
+    },
     "Map, search and routes": {
       "localizations": {
         "fr": {
@@ -491,6 +563,26 @@
         }
       }
     },
+    "Park and ride": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stationnement incitatif"
+          }
+        }
+      }
+    },
+    "Possible mobile speed camera ahead": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Radar photo mobile possible"
+          }
+        }
+      }
+    },
     "Privacy": {
       "localizations": {
         "fr": {
@@ -507,6 +599,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Les données publiques peuvent être fausses ou en retard. Suivez la signalisation routière."
+          }
+        }
+      }
+    },
+    "Red-light camera ahead": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Caméra de feu rouge devant"
           }
         }
       }
@@ -577,6 +679,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Avis de sécurité"
+          }
+        }
+      }
+    },
+    "Same as device": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comme l’appareil"
           }
         }
       }
@@ -711,6 +823,36 @@
         }
       }
     },
+    "Speed and red-light camera ahead": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Radar photo et caméra de feu rouge devant"
+          }
+        }
+      }
+    },
+    "Speed and red-light cameras": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Radars photo et caméras de feu rouge"
+          }
+        }
+      }
+    },
+    "Speed camera ahead": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Radar photo devant"
+          }
+        }
+      }
+    },
     "Speed limit %lld %@": {
       "localizations": {
         "fr": {
@@ -767,6 +909,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Le serveur a un problème. Réessayez plus tard."
+          }
+        }
+      }
+    },
+    "Theme": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thème"
           }
         }
       }
@@ -881,6 +1033,16 @@
         }
       }
     },
+    "Up to %@ kW": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jusqu’à %@ kW"
+          }
+        }
+      }
+    },
     "Updated": {
       "localizations": {
         "fr": {
@@ -917,6 +1079,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "N’utilise aucun service de carte, de recherche, d’adresses ou de circulation d’Apple ou de Google, ni aucun outil d’analyse."
+          }
+        }
+      }
+    },
+    "Warns you about speed and red-light cameras during a trip. The list isn’t complete.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vous avertit des radars photo et des caméras de feu rouge pendant un trajet. La liste n’est pas complète."
           }
         }
       }
@@ -977,6 +1149,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vous utilisez cette app de guidage routier en temps réel à vos propres risques. Les données de localisation peuvent être inexactes."
+          }
+        }
+      }
+    },
+    "Zoom in to a city to see them. Tap one for directions.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zoomez sur une ville pour les voir. Touchez un repère pour obtenir l’itinéraire."
           }
         }
       }

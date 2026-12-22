@@ -4,10 +4,13 @@ import CoreLocation
 import Foundation
 import MapCore
 
-/// Routes from our server, and what it says about the closures on the first one.
+/// Routes from our server, and what it says about them.
 struct RoutePlan: @unchecked Sendable {
     var routes: [Route]
+    /// On the first route only.
     var closures: RouteClosures
+    /// One list for each route.
+    var cameras: [[RouteCamera]]
 }
 
 extension Route {
@@ -28,7 +31,7 @@ final class RoutePlanner: CustomRouteProvider, @unchecked Sendable {
     private let lock = NSLock()
     private var _client: ServerClient
     private var _options = RouteOptions()
-    private var _latestClosures = RouteClosures.none
+    private var _latest: RoutePlan?
 
     init(client: ServerClient) { _client = client }
 
@@ -42,8 +45,8 @@ final class RoutePlanner: CustomRouteProvider, @unchecked Sendable {
         set { lock.withLock { _options = newValue } }
     }
 
-    /// The closures that came with the most recent reroute.
-    var latestClosures: RouteClosures { lock.withLock { _latestClosures } }
+    /// The answer to the most recent reroute.
+    var latest: RoutePlan? { lock.withLock { _latest } }
 
     func plan(from location: UserLocation, to waypoints: [Waypoint], alternates: Int) async throws -> RoutePlan {
         var location = location
@@ -61,13 +64,16 @@ final class RoutePlanner: CustomRouteProvider, @unchecked Sendable {
         let data = try await client.route(body: body)
         let routes = try adapter.parseResponse(response: data)
         guard !routes.isEmpty else { throw ServerError.noRoute }
-        return RoutePlan(routes: routes, closures: RouteClosures(routeResponse: data))
+        var cameras = RouteCamera.lists(routeResponse: data)
+        // No alert is better than one for another route.
+        if cameras.count != routes.count { cameras = routes.map { _ in [] } }
+        return RoutePlan(routes: routes, closures: RouteClosures(routeResponse: data), cameras: cameras)
     }
 
     /// Called by the navigation library when the driver leaves the route.
     func getRoutes(userLocation: UserLocation, waypoints: [Waypoint]) async throws -> [Route] {
         let plan = try await plan(from: userLocation, to: waypoints, alternates: 0)
-        lock.withLock { _latestClosures = plan.closures }
+        lock.withLock { _latest = plan }
         return plan.routes
     }
 }
