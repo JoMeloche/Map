@@ -65,21 +65,24 @@ final class TripTests: XCTestCase {
         allowLocation()
         tap(app.buttons["Settings"])
         tap(app.buttons["theme-sunset"])
-        for category in ["grocery", "gas", "fast_food", "restaurant"] {
-            let row = app.switches.matching(identifier: "marker-\(category)").firstMatch
-            for _ in 0 ..< 3 where !row.isHittable { app.swipeUp() }
-            // Only the switch at the end of the row reacts to a tap.
-            row.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
-            XCTAssertEqual(row.value as? String, "1", category)
+        for (group, categories) in [("road", ["gas", "ev_charging"]), ("food", ["grocery", "restaurant"])] {
+            tap(app.staticTexts["markers-\(group)"])
+            for category in categories {
+                let row = app.switches.matching(identifier: "marker-\(category)").firstMatch
+                XCTAssertTrue(row.waitForExistence(timeout: 30), category)
+                // Only the switch at the end of the row reacts to a tap.
+                row.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
+                XCTAssertEqual(row.value as? String, "1", category)
+            }
         }
         screenshot("A Settings in Sunset Coast")
         app.buttons["Done"].tap()
         sleep(3)
         screenshot("B Map with markers")
-        // The gas station of the test server, 0.002 degrees east of the position in the middle of the map.
+        // The charging station of the test server, 0.002 degrees east of the position in the middle of the map.
         app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
             .withOffset(CGVector(dx: 87, dy: 0)).tap()
-        XCTAssertTrue(app.staticTexts["Test Gas"].waitForExistence(timeout: 30))
+        XCTAssertTrue(app.staticTexts["Test Charger"].waitForExistence(timeout: 30))
         tap(app.buttons["directions"])
         XCTAssertTrue(app.buttons["start"].waitForExistence(timeout: 30))
         sleep(2)

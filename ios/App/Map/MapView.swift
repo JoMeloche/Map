@@ -304,18 +304,28 @@ struct MapView: UIViewRepresentable {
         }
 
         private func marker(in rect: CGRect, on map: MLNMapView) -> Place? {
-            for category in view.content.markers {
-                let features = map.visibleFeatures(in: rect, styleLayerIdentifiers: [category.layer])
-                guard let feature = features.first(where: { $0 is MLNPointFeature }) else { continue }
-                let kind = category.name.text(french: Preferences.isFrench)
-                let name = feature.attribute(forKey: "name") as? String
-                let place = Coordinate(latitude: feature.coordinate.latitude, longitude: feature.coordinate.longitude)
-                return Place(
-                    id: feature.attribute(forKey: "id") as? String ?? "marker", name: name ?? kind,
-                    label: feature.attribute(forKey: "address") as? String ?? (name == nil ? "" : kind), coordinate: place
-                )
+            let layers = Set(view.content.markers.map(\.layer))
+            // An empty set would also find the streets.
+            guard !layers.isEmpty,
+                  let feature = map.visibleFeatures(in: rect, styleLayerIdentifiers: layers).first(where: { $0 is MLNPointFeature }),
+                  let kind = feature.attribute(forKey: "kind") as? String,
+                  let category = view.content.markers.first(where: { $0.id == kind })
+            else { return nil }
+            let single = category.single.text(french: Preferences.isFrench)
+            let name = feature.attribute(forKey: "name") as? String
+            var lines: [String] = []
+            if name != nil { lines.append(single) }
+            if let address = feature.attribute(forKey: "address") as? String { lines.append(address) }
+            if let plugs = feature.attribute(forKey: "plugs") as? String { lines.append(plugs) }
+            if let power = feature.attribute(forKey: "power_kw") as? Double {
+                lines.append(String(localized: "Up to \(power.formatted()) kW"))
             }
-            return nil
+            if feature.attribute(forKey: "park_ride") as? Bool == true { lines.append(String(localized: "Park and ride")) }
+            return Place(
+                id: feature.attribute(forKey: "id") as? String ?? kind, name: name ?? single,
+                label: lines.joined(separator: "\n"),
+                coordinate: Coordinate(latitude: feature.coordinate.latitude, longitude: feature.coordinate.longitude)
+            )
         }
 
         @objc private func pressed(_ gesture: UILongPressGestureRecognizer) {

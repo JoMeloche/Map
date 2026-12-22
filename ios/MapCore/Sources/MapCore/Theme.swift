@@ -3,6 +3,7 @@ import Foundation
 /// The themes and marker categories in `themes/themes.json`, which the server, the web map and both apps share.
 public struct ThemeCatalog: Decodable, Sendable {
     public var themes: [Theme]
+    public var markerGroups: [MarkerGroup]
     public var markers: [MarkerCategory]
 
     public init(json: Data) throws { self = try JSONDecoder().decode(Self.self, from: json) }
@@ -36,12 +37,24 @@ public struct ThemeColors: Decodable, Hashable, Sendable {
     public var markerSign: HexColor
 }
 
+/// A heading over some of the categories.
+public struct MarkerGroup: Decodable, Identifiable, Hashable, Sendable {
+    public var id: String
+    public var name: LocalName
+}
+
 /// A kind of place that can always show on the map.
 public struct MarkerCategory: Decodable, Identifiable, Hashable, Sendable {
     public var id: String
     /// The layer in every map style that draws it, hidden until the app shows it.
     public var layer: String
+    /// The id of its `MarkerGroup`.
+    public var group: String
     public var name: LocalName
+    /// For one place, such as "Gas station".
+    public var single: LocalName
+    /// An SVG path on a 24 by 24 grid. See `VectorPath`.
+    public var sign: String
 }
 
 public struct LocalName: Decodable, Hashable, Sendable {

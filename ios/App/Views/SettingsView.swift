@@ -23,7 +23,7 @@ struct SettingsView: View {
                         .accessibilityIdentifier("appearance")
                     }
                     Section {
-                        ForEach(ThemeCatalog.bundled.markers) { markerRow($0) }
+                        ForEach(ThemeCatalog.bundled.markerGroups) { markerGroup($0) }
                     } header: {
                         Text("Always show on the map")
                     } footer: {
@@ -106,6 +106,21 @@ struct SettingsView: View {
         .accessibilityAddTraits(isChosen ? .isSelected : [])
     }
 
+    private func markerGroup(_ group: MarkerGroup) -> some View {
+        let categories = ThemeCatalog.bundled.markers.filter { $0.group == group.id }
+        let shown = categories.filter { model.settings.shownMarkers.contains($0.id) }.count
+        return DisclosureGroup {
+            ForEach(categories) { markerRow($0) }
+        } label: {
+            HStack {
+                Text(verbatim: group.name.text(french: Preferences.isFrench))
+                    .accessibilityIdentifier("markers-\(group.id)")
+                Spacer()
+                if shown > 0 { Text("\(shown) on").foregroundStyle(.secondary) }
+            }
+        }
+    }
+
     private func markerRow(_ category: MarkerCategory) -> some View {
         Toggle(isOn: Binding {
             model.settings.shownMarkers.contains(category.id)
@@ -117,9 +132,9 @@ struct SettingsView: View {
             Label {
                 Text(verbatim: category.name.text(french: Preferences.isFrench))
             } icon: {
-                Image(systemName: Self.markerImages[category.id] ?? "mappin")
-                    .font(.footnote)
-                    .foregroundStyle(look.markerSign)
+                MarkerSign(sign: VectorPath(svg: category.sign))
+                    .stroke(look.markerSign, style: StrokeStyle(lineWidth: 1.6, lineCap: .round, lineJoin: .round))
+                    .frame(width: 17, height: 17)
                     .frame(width: 28, height: 28)
                     .background(look.markers[category.id] ?? look.accent, in: .circle)
             }
@@ -127,13 +142,29 @@ struct SettingsView: View {
         .accessibilityIdentifier("marker-\(category.id)")
     }
 
-    private static let markerImages = [
-        "grocery": "cart.fill", "gas": "fuelpump.fill", "fast_food": "takeoutbag.and.cup.and.straw.fill",
-        "restaurant": "fork.knife",
-    ]
-
     private func saveAddress() {
         if let server = ServerAddress(address) { model.use(server) }
+    }
+}
+
+/// The symbol of a marker category, the same as on the map.
+private struct MarkerSign: Shape {
+    let sign: VectorPath?
+
+    func path(in rect: CGRect) -> Path {
+        func place(_ point: VectorPath.Point) -> CGPoint {
+            CGPoint(x: rect.minX + point.x / 24 * rect.width, y: rect.minY + point.y / 24 * rect.height)
+        }
+        var drawing = Path()
+        for element in sign?.elements ?? [] {
+            switch element {
+            case let .move(to): drawing.move(to: place(to))
+            case let .line(to): drawing.addLine(to: place(to))
+            case let .curve(a, b, to): drawing.addCurve(to: place(to), control1: place(a), control2: place(b))
+            case .close: drawing.closeSubpath()
+            }
+        }
+        return drawing
     }
 }
 

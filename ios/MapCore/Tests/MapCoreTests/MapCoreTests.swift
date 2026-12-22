@@ -285,7 +285,17 @@ final class ThemeTests: XCTestCase {
         XCTAssertEqual(catalog.theme("sunset").variant(dark: true).style, "sunset-dark")
         XCTAssertEqual(catalog.theme("from-the-future").id, "classic")
         XCTAssertEqual(catalog.theme(nil).id, "classic")
-        XCTAssertEqual(catalog.markers.map(\.id), ["grocery", "gas", "fast_food", "restaurant"])
+        for id in ["grocery", "gas", "fast_food", "restaurant", "ev_charging"] {
+            XCTAssertTrue(catalog.markers.contains { $0.id == id }, id)
+        }
+        for marker in catalog.markers {
+            XCTAssertTrue(catalog.markerGroups.contains { $0.id == marker.group }, marker.id)
+            XCTAssertEqual(marker.layer, "marker-" + marker.id)
+            let sign = try XCTUnwrap(VectorPath(svg: marker.sign), marker.id)
+            for case let .line(point) in sign.elements {
+                XCTAssertTrue((0 ... 24).contains(point.x) && (0 ... 24).contains(point.y), marker.id)
+            }
+        }
         for theme in catalog.themes {
             for variant in [theme.light, theme.dark] {
                 XCTAssertEqual(Set(variant.colors.markers.keys), Set(catalog.markers.map(\.id)), theme.id)
@@ -299,5 +309,50 @@ final class ThemeTests: XCTestCase {
         XCTAssertEqual(color.green, 0.502, accuracy: 0.001)
         XCTAssertEqual(color.blue, 0)
         for text in ["ff8000", "#ff80", "#ff800g", ""] { XCTAssertNil(HexColor(text), text) }
+    }
+}
+
+final class VectorPathTests: XCTestCase {
+    typealias Point = VectorPath.Point
+
+    func testLines() {
+        XCTAssertEqual(VectorPath(svg: "M1 2h3v-1L0,0zm1 1 2 2")?.elements, [
+            .move(Point(1, 2)), .line(Point(4, 2)), .line(Point(4, 1)), .line(Point(0, 0)), .close,
+            .move(Point(2, 3)), .line(Point(4, 5)),
+        ])
+        // Numbers that touch, and a command that repeats without its letter.
+        XCTAssertEqual(VectorPath(svg: "M.5.5c1-1 2-1 3 0 1 1 2 1 3 0")?.elements, [
+            .move(Point(0.5, 0.5)),
+            .curve(Point(1.5, -0.5), Point(2.5, -0.5), to: Point(3.5, 0.5)),
+            .curve(Point(4.5, 1.5), Point(5.5, 1.5), to: Point(6.5, 0.5)),
+        ])
+        for text in ["", "5 5", "L1 1", "M1", "M1 1Q2 2 3 3", "M1 1z4 4", "M1 1 x"] {
+            XCTAssertNil(VectorPath(svg: text), text)
+        }
+    }
+
+    func testArcs() throws {
+        // Clockwise on a screen, where y points down, is over the top.
+        try check("M0 0a3 3 0 0 1 6 0", passes: Point(3, -3))
+        try check("M0 0a3 3 0 0 0 6 0", passes: Point(3, 3))
+        try check("M0 0a3 3 0 1 1 3 3", passes: Point(3 + 3 * 0.5.squareRoot(), -3 * 0.5.squareRoot()))
+        // Too small to reach, so it grows. The flags touch the next number.
+        try check("M0 0a1 1 0 016 0", passes: Point(3, -3))
+        try check("M0 0a4 2 90 0 1 4 0", passes: Point(2, -4))
+    }
+
+    private func check(_ svg: String, passes target: Point, line: UInt = #line) throws {
+        var here = Point(0, 0), nearest = Double.infinity
+        for case let .curve(a, b, end) in try XCTUnwrap(VectorPath(svg: svg), line: line).elements {
+            for step in 0 ... 100 {
+                let t = Double(step) / 100, u = 1 - t
+                func mix(_ part: (Point) -> Double) -> Double {
+                    u * u * u * part(here) + 3 * u * u * t * part(a) + 3 * u * t * t * part(b) + t * t * t * part(end)
+                }
+                nearest = min(nearest, hypot(mix(\.x) - target.x, mix(\.y) - target.y))
+            }
+            here = end
+        }
+        XCTAssertLessThan(nearest, 0.05, line: line)
     }
 }

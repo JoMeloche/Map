@@ -116,8 +116,9 @@ CLOSURES = {
 
 
 MARKERS = [
-    ("grocery", "Test Grocery", 43.6470, -79.3790), ("gas", "Test Gas", 43.6453, -79.3786),
-    ("fast_food", "Test Burgers", 43.6440, -79.3820), ("restaurant", None, 43.6465, -79.3822),
+    ("grocery", 43.6470, -79.3790, {"name": "Test Grocery"}), ("restaurant", 43.6465, -79.3822, {}),
+    ("gas", 43.6440, -79.3820, {"name": "Test Gas"}),
+    ("ev_charging", 43.6453, -79.3786, {"name": "Test Charger", "plugs": "CCS, CHAdeMO", "power_kw": 150}),
 ]
 STYLES = {name + mode: colors for name, mode, colors in [
     ("", "light", ("#eef0ea", "#ffffff")), ("", "dark", ("#22262b", "#3a4048")),
@@ -138,8 +139,8 @@ def style(name):
             "foreign": {"type": "vector", "tiles": ["https://tiles.example.com/{z}/{x}/{y}.mvt"], "maxzoom": 14},
             "markers": {"type": "geojson", "data": {"type": "FeatureCollection", "features": [
                 {"type": "Feature", "geometry": {"type": "Point", "coordinates": [lon, lat]},
-                 "properties": {"id": "N-" + kind, "kind": kind, **({"name": name} if name else {})}}
-                for kind, name, lat, lon in MARKERS]}},
+                 "properties": {"id": "N-" + kind, "kind": kind, **more}}
+                for kind, lat, lon, more in MARKERS]}},
         },
         "layers": [
             {"id": "land", "type": "background", "paint": {"background-color": land}},
