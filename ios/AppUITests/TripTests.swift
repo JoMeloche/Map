@@ -1,0 +1,91 @@
+import CoreLocation
+import XCTest
+
+/// A whole trip against `ios/TestServer/server.py`, which has to be running on port 8080.
+final class TripTests: XCTestCase {
+    private var app: XCUIApplication!
+
+    override func setUp() {
+        continueAfterFailure = false
+        XCUIDevice.shared.location = XCUILocation(location: CLLocation(latitude: 43.6453, longitude: -79.3806))
+        app = XCUIApplication()
+        app.resetAuthorizationStatus(for: .location)
+    }
+
+    func testSearchRouteAndDrive() {
+        launch(language: "en", region: "CA")
+        screenshot("1 Welcome")
+        app.buttons["continue"].tap()
+        allowLocation()
+        screenshot("2 Map")
+
+        tap(app.buttons["search"])
+        let field = app.textFields["search-field"]
+        XCTAssertTrue(field.waitForExistence(timeout: 10))
+        field.tap()
+        field.typeText("city")
+        tap(app.buttons["result"].firstMatch)
+        tap(app.buttons["directions"])
+        XCTAssertTrue(app.buttons["start"].waitForExistence(timeout: 20))
+        XCTAssertTrue(app.buttons["route-1"].exists, "an alternative route")
+        sleep(2)
+        screenshot("3 Routes")
+
+        app.buttons["simulate"].tap()
+        XCTAssertTrue(app.buttons["next-turn"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["closure-alert"].waitForExistence(timeout: 10), "the lane closure on Bay Street")
+        sleep(2)
+        screenshot("4 Driving")
+        XCTAssertTrue(app.buttons["done"].waitForExistence(timeout: 90), "arrival")
+        screenshot("5 Arrived")
+        app.buttons["done"].tap()
+        XCTAssertTrue(app.buttons["search"].waitForExistence(timeout: 10))
+    }
+
+    /// The test server's map style names a foreign host. The map library must not reach it.
+    func testForeignHostIsRefused() {
+        launch(language: "fr", region: "CA")
+        app.buttons["continue"].tap()
+        allowLocation()
+        sleep(3)
+        tap(app.buttons["Réglages"])
+        screenshot("6 Settings in French")
+        tap(app.buttons["Ce qui quitte ce téléphone"])
+        let refused = app.staticTexts["tiles.example.com"]
+        for _ in 0 ..< 8 where !refused.exists { app.swipeUp() }
+        XCTAssertTrue(refused.exists)
+        screenshot("7 Privacy in French")
+    }
+
+    // MARK: -
+
+    private func launch(language: String, region: String) {
+        app.launchArguments = [
+            "-hasReadNotice", "NO", "-simulationSpeed", "5",
+            "-AppleLanguages", "(\(language))", "-AppleLocale", "\(language)_\(region)",
+        ]
+        app.launch()
+        XCTAssertTrue(app.buttons["continue"].waitForExistence(timeout: 30))
+    }
+
+    private func allowLocation() {
+        let alert = XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.firstMatch
+        XCTAssertTrue(alert.waitForExistence(timeout: 10), "the location question")
+        // Allow Once, Allow While Using App, Don't Allow
+        alert.buttons.element(boundBy: 1).tap()
+        XCTAssertTrue(app.buttons["search"].waitForExistence(timeout: 10))
+        sleep(2)
+    }
+
+    private func tap(_ element: XCUIElement, line: UInt = #line) {
+        XCTAssertTrue(element.waitForExistence(timeout: 15), "\(element) is missing", line: line)
+        element.tap()
+    }
+
+    private func screenshot(_ name: String) {
+        let attachment = XCTAttachment(screenshot: app.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+}

@@ -1,0 +1,282 @@
+import CoreLocation
+import MapCore
+import MapLibre
+import SwiftUI
+
+/// The map: tiles from our server, routes, closures and the driver's position. Drawn by MapLibre, not MapKit.
+struct MapView: UIViewRepresentable {
+    struct Content: Equatable {
+        var styleURL: URL
+        /// The selected route comes first.
+        var routes: [[Coordinate]] = []
+        var closures: [RoadClosure] = []
+        var destination: Coordinate?
+        var location: CLLocation?
+        var isDriving = false
+    }
+
+    var content: Content
+    var camera: CameraRequest
+    var bottomInset: CGFloat
+    var onFollowingChange: (Bool) -> Void
+    var onClosureTap: (String?) -> Void
+    var onLongPress: (Coordinate) -> Void
+
+    func makeCoordinator() -> Coordinator { Coordinator(self) }
+
+    func makeUIView(context: Context) -> MLNMapView {
+        let map = MLNMapView(frame: .zero, styleURL: content.styleURL)
+        map.delegate = context.coordinator
+        // Without this the map view would start its own CLLocationManager.
+        map.locationManager = context.coordinator.locations
+        map.shouldRequestAuthorizationToUseLocationServices = false
+        map.logoView.isHidden = true
+        // The credits are always visible in `MapCredit` instead of behind a button.
+        map.attributionButton.isHidden = true
+        map.compassViewPosition = .topRight
+        map.compassViewMargins = CGPoint(x: 12, y: 76)
+        map.maximumZoomLevel = 19
+        map.accessibilityIdentifier = "map"
+        context.coordinator.addGestures(to: map)
+        return map
+    }
+
+    func updateUIView(_ map: MLNMapView, context: Context) {
+        context.coordinator.update(map, with: self)
+    }
+
+    @MainActor final class Coordinator: NSObject, @preconcurrency MLNMapViewDelegate {
+        let locations = MapLocationFeed()
+        private var view: MapView
+        private var shown: Content?
+        private var lastCamera: CameraRequest?
+        private var pin: MLNPointAnnotation?
+
+        private static let closureLayers: Set<String> = ["closure-lines", "closure-points"]
+
+        init(_ view: MapView) { self.view = view }
+
+        func addGestures(to map: MLNMapView) {
+            let tap = UITapGestureRecognizer(target: self, action: #selector(tapped))
+            for case let recognizer as UITapGestureRecognizer in map.gestureRecognizers ?? [] {
+                tap.require(toFail: recognizer)
+            }
+            map.addGestureRecognizer(tap)
+            map.addGestureRecognizer(UILongPressGestureRecognizer(target: self, action: #selector(pressed)))
+        }
+
+        func update(_ map: MLNMapView, with view: MapView) {
+            self.view = view
+            let new = view.content
+
+            if new.location != shown?.location, let location = new.location {
+                locations.location = location
+                if !map.showsUserLocation { map.showsUserLocation = true }
+            } else if new.location == nil, map.showsUserLocation {
+                map.showsUserLocation = false
+            }
+            if map.styleURL != new.styleURL {
+                map.styleURL = new.styleURL
+            } else if let style = map.style {
+                if new.routes != shown?.routes { drawRoutes(new.routes, in: style) }
+                if new.closures != shown?.closures { drawClosures(new.closures, in: style) }
+            }
+            if new.destination != shown?.destination { movePin(to: new.destination, on: map) }
+            shown = new
+
+            if view.camera != lastCamera, map.bounds.width > 0 {
+                lastCamera = view.camera
+                move(map, to: view.camera.target)
+            }
+        }
+
+        // MARK: Camera
+
+        private func move(_ map: MLNMapView, to target: CameraRequest.Target) {
+            switch target {
+            case .region:
+                map.setCenter(CLLocationCoordinate2D(latitude: 45.2, longitude: -76.5), zoomLevel: 5, animated: false)
+            case .follow:
+                guard let location = view.content.location else { return }
+                let camera = MLNMapCamera(
+                    lookingAtCenter: location.coordinate, altitude: 3000, pitch: 0, heading: 0
+                )
+                map.setCamera(camera, animated: false)
+                map.setUserTrackingMode(.follow, animated: false, completionHandler: nil)
+            case .drive:
+                guard let location = view.content.location else { return }
+                let camera = MLNMapCamera(
+                    lookingAtCenter: location.coordinate, altitude: 700, pitch: 50, heading: max(location.course, 0)
+                )
+                map.setCamera(camera, animated: false)
+                map.setUserTrackingMode(.followWithCourse, animated: false, completionHandler: nil)
+            case let .place(coordinate):
+                map.setUserTrackingMode(.none, animated: false, completionHandler: nil)
+                map.setCenter(coordinate.cl, zoomLevel: max(map.zoomLevel, 14), direction: 0, animated: true)
+            case let .fit(coordinates):
+                guard !coordinates.isEmpty else { return }
+                map.setUserTrackingMode(.none, animated: false, completionHandler: nil)
+                let insets = UIEdgeInsets(top: 90, left: 40, bottom: view.bottomInset + 40, right: 40)
+                let points = coordinates.map(\.cl)
+                map.setVisibleCoordinates(points, count: UInt(points.count), edgePadding: insets, animated: true)
+            }
+        }
+
+        func mapView(_: MLNMapView, didChange mode: MLNUserTrackingMode, animated _: Bool) {
+            // Not during a view update, which is when this is called for our own requests.
+            Task { @MainActor in view.onFollowingChange(mode != .none) }
+        }
+
+        func mapViewUserLocationAnchorPoint(_ map: MLNMapView) -> CGPoint {
+            // While driving, the road ahead matters more than the road behind.
+            CGPoint(x: map.bounds.midX, y: map.bounds.height * (view.content.isDriving ? 0.68 : 0.5))
+        }
+
+        // MARK: Drawing
+
+        func mapView(_: MLNMapView, didFinishLoading style: MLNStyle) {
+            addLayers(to: style)
+            drawRoutes(view.content.routes, in: style)
+            drawClosures(view.content.closures, in: style)
+        }
+
+        /// Adds empty layers under the labels. `drawRoutes` and `drawClosures` fill them.
+        private func addLayers(to style: MLNStyle) {
+            let firstLabel = style.layers.first { $0 is MLNSymbolStyleLayer }
+            func add(_ layer: MLNStyleLayer) {
+                if let firstLabel { style.insertLayer(layer, below: firstLabel) } else { style.addLayer(layer) }
+            }
+            func line(_ id: String, _ source: MLNSource, _ color: UIColor, _ width: Double) -> MLNLineStyleLayer {
+                let layer = MLNLineStyleLayer(identifier: id, source: source)
+                layer.lineColor = NSExpression(forConstantValue: color)
+                layer.lineWidth = NSExpression(mglJSONObject: [
+                    "interpolate", ["exponential", 1.5], ["zoom"], 5, width / 2, 14, width, 18, width * 2.5,
+                ] as [Any])
+                layer.lineCap = NSExpression(forConstantValue: "round")
+                layer.lineJoin = NSExpression(forConstantValue: "round")
+                return layer
+            }
+
+            let alternatives = MLNShapeSource(identifier: "alternatives", shape: nil, options: nil)
+            let route = MLNShapeSource(identifier: "route", shape: nil, options: nil)
+            let closures = MLNShapeSource(identifier: "closures", shape: nil, options: nil)
+            let closurePoints = MLNShapeSource(identifier: "closure-spots", shape: nil, options: nil)
+            for source in [alternatives, route, closures, closurePoints] { style.addSource(source) }
+
+            add(line("alternative-lines", alternatives, .systemGray, 5))
+            add(line("route-casing", route, UIColor(red: 0.05, green: 0.25, blue: 0.6, alpha: 1), 9))
+            add(line("route-line", route, UIColor(red: 0.2, green: 0.5, blue: 1, alpha: 1), 6))
+
+            let color = NSExpression(mglJSONObject: [
+                "match", ["get", "severity"], "closed", "#d92020", "partial", "#f08c00", "#8a8f98",
+            ] as [Any])
+            let closureLines = line("closure-lines", closures, .systemRed, 5)
+            closureLines.lineColor = color
+            closureLines.minimumZoomLevel = 8
+            add(closureLines)
+
+            let points = MLNCircleStyleLayer(identifier: "closure-points", source: closurePoints)
+            points.circleColor = color
+            points.circleRadius = NSExpression(mglJSONObject: [
+                "interpolate", ["linear"], ["zoom"], 7, 2, 11, 4, 15, 8,
+            ] as [Any])
+            points.circleStrokeColor = NSExpression(forConstantValue: UIColor.white)
+            points.circleStrokeWidth = NSExpression(forConstantValue: 1.5)
+            points.minimumZoomLevel = 7
+            add(points)
+        }
+
+        private func drawRoutes(_ routes: [[Coordinate]], in style: MLNStyle) {
+            let lines = routes.map { MLNPolylineFeature($0) }
+            (style.source(withIdentifier: "route") as? MLNShapeSource)?.shape = lines.first
+            (style.source(withIdentifier: "alternatives") as? MLNShapeSource)?.shape =
+                MLNShapeCollectionFeature(shapes: Array(lines.dropFirst()))
+        }
+
+        private func drawClosures(_ closures: [RoadClosure], in style: MLNStyle) {
+            var lines: [MLNShape & MLNFeature] = [], points: [MLNShape & MLNFeature] = []
+            for closure in closures {
+                let attributes = ["id": closure.id, "severity": closure.severity.rawValue]
+                var middle: Coordinate?
+                switch closure.geometry {
+                case let .point(point): middle = point
+                case let .lines(parts):
+                    for part in parts where part.count > 1 {
+                        let line = MLNPolylineFeature(part)
+                        line.attributes = attributes
+                        lines.append(line)
+                    }
+                    middle = parts.first.flatMap { $0.isEmpty ? nil : $0[$0.count / 2] }
+                }
+                if let middle {
+                    let point = MLNPointFeature()
+                    point.coordinate = middle.cl
+                    point.attributes = attributes
+                    points.append(point)
+                }
+            }
+            (style.source(withIdentifier: "closures") as? MLNShapeSource)?.shape =
+                MLNShapeCollectionFeature(shapes: lines)
+            (style.source(withIdentifier: "closure-spots") as? MLNShapeSource)?.shape =
+                MLNShapeCollectionFeature(shapes: points)
+        }
+
+        private func movePin(to coordinate: Coordinate?, on map: MLNMapView) {
+            if let pin { map.removeAnnotation(pin) }
+            pin = coordinate.map {
+                let pin = MLNPointAnnotation()
+                pin.coordinate = $0.cl
+                return pin
+            }
+            if let pin { map.addAnnotation(pin) }
+        }
+
+        // MARK: Touches
+
+        @objc private func tapped(_ gesture: UITapGestureRecognizer) {
+            guard let map = gesture.view as? MLNMapView else { return }
+            let point = gesture.location(in: map)
+            let finger = CGRect(x: point.x - 16, y: point.y - 16, width: 32, height: 32)
+            let features = map.visibleFeatures(in: finger, styleLayerIdentifiers: Self.closureLayers)
+            view.onClosureTap(features.first?.attribute(forKey: "id") as? String)
+        }
+
+        @objc private func pressed(_ gesture: UILongPressGestureRecognizer) {
+            guard gesture.state == .began, let map = gesture.view as? MLNMapView else { return }
+            let coordinate = map.convert(gesture.location(in: map), toCoordinateFrom: map)
+            view.onLongPress(Coordinate(latitude: coordinate.latitude, longitude: coordinate.longitude))
+        }
+    }
+}
+
+private extension MLNPolylineFeature {
+    convenience init(_ line: [Coordinate]) {
+        let points = line.map(\.cl)
+        self.init(coordinates: points, count: UInt(points.count))
+    }
+}
+
+/// Passes the app's location to the map view, so that the map never asks iOS for it.
+final class MapLocationFeed: NSObject, MLNLocationManager {
+    weak var delegate: MLNLocationManagerDelegate?
+    var headingOrientation = CLDeviceOrientation.portrait
+    let authorizationStatus = CLAuthorizationStatus.authorizedWhenInUse
+
+    var location: CLLocation? { didSet { send() } }
+
+    func startUpdatingLocation() {
+        // The map view isn't ready for an answer while it is still making this call.
+        DispatchQueue.main.async { [weak self] in self?.send() }
+    }
+
+    private func send() {
+        if let location { delegate?.locationManager(self, didUpdate: [location]) }
+    }
+
+    func stopUpdatingLocation() {}
+    func startUpdatingHeading() {}
+    func stopUpdatingHeading() {}
+    func requestAlwaysAuthorization() {}
+    func requestWhenInUseAuthorization() {}
+    func dismissHeadingCalibrationDisplay() {}
+}

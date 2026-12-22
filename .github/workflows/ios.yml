@@ -1,0 +1,70 @@
+name: iPhone app
+
+on:
+  pull_request:
+    paths: ["ios/**", ".github/workflows/ios.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: macos-26
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: ios
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Test the shared logic
+        run: swift test --package-path MapCore
+
+      - name: Build
+        run: |
+          set -o pipefail
+          xcodebuild build-for-testing -project Map.xcodeproj -scheme Map \
+            -destination 'platform=iOS Simulator,name=iPhone 17' -derivedDataPath build \
+            -skipMacroValidation -skipPackagePluginValidation 2>&1 \
+            | tee build.log | grep -E "(error|warning: .*ios/|BUILD|\*\*)" || (tail -60 build.log; exit 1)
+
+      - name: Check that no Apple map framework is linked
+        run: |
+          app=build/Build/Products/Debug-iphonesimulator/Map.app
+          libraries=$(find "$app" -type f \( -name Map -o -name '*.dylib' -o -name MapLibre \) -exec otool -L {} +)
+          echo "$libraries"
+          ! grep -iE "MapKit|GeoServices|GoogleMaps|Firebase" <<< "$libraries"
+
+      - name: Test the app
+        run: |
+          python3 TestServer/server.py 2> requests.log &
+          # Every address that the app connects to while the tests run.
+          (while true; do lsof -nP -a -i -c Map -F n 2>/dev/null | grep '^n' || true; sleep 0.3; done > connections.log) &
+          set -o pipefail
+          xcodebuild test-without-building -project Map.xcodeproj -scheme Map \
+            -destination 'platform=iOS Simulator,name=iPhone 17' -derivedDataPath build \
+            -resultBundlePath Tests.xcresult 2>&1 | grep -E "(error|Test Case|Test Suite|\*\*|Failing)"
+
+      - name: Check that the app contacted only its own server
+        run: |
+          echo "Requests:"; cut -d'"' -f2 requests.log | sort | uniq -c
+          echo "Connections:"; sort connections.log | uniq -c
+          grep -q "127.0.0.1:8080\|\[::1\]:8080" connections.log
+          ! grep -vE ">(127\.0\.0\.1|\[::1\]):8080$" connections.log
+
+      - name: Collect the screenshots
+        if: always()
+        run: xcrun xcresulttool export attachments --path Tests.xcresult --output-path screenshots || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ios-tests
+          path: |
+            ios/screenshots
+            ios/*.log

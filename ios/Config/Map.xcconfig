@@ -1,0 +1,9 @@
+// The server that the app talks to. People can change it in the app's settings.
+// "//" starts a comment here, so an address needs "/$()/" in its place.
+MAP_SERVER_URL = http:/$()/localhost:8080
+
+// Change this to your own before you run the app on a phone: it must be unique across the App Store.
+PRODUCT_BUNDLE_IDENTIFIER = com.jomeloche.map
+
+MARKETING_VERSION = 0.1.0
+CURRENT_PROJECT_VERSION = 1
