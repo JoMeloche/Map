@@ -303,6 +303,13 @@ export function startMap(container: HTMLElement) {
       drawClosures(gl)
     })
   })
+  // The style can load while its tiles don't, for example before the server has built its map.
+  gl.on('error', (event) => {
+    if ('sourceId' in event && event.sourceId === 'basemap') mapStatus.value = 'no-basemap'
+  })
+  gl.on('sourcedata', (event) => {
+    if (event.sourceId === 'basemap' && event.tile) mapStatus.value = 'ready'
+  })
   gl.on('rotate', () => (bearing.value = gl.getBearing()))
 
   // A double click zooms. Wait to see whether a second click comes before placing a point.
