@@ -332,10 +332,11 @@ export function startMap(container: HTMLElement) {
     if (feature?.layer.id === 'route-other') {
       routeIndex.value = Number(feature.properties.index)
     } else if (feature?.source === 'places' && feature.geometry.type === 'Point') {
-      const { name, address = '', kind } = feature.properties
-      const category = markers.find(({ id }) => id === kind)?.name[lang.peek()] ?? ''
+      const { name, address = '', kind, plugs, power_kw, park_ride } = feature.properties
+      const category = markers.find(({ id }) => id === kind)?.single[lang.peek()] ?? ''
+      const note = [plugs, power_kw && t().upTo(power_kw), park_ride && t().parkRide].filter(Boolean).join(', ')
       const [lon, lat] = feature.geometry.coordinates as [number, number]
-      pickPlace({ name: name ?? category, label: [name && category, address].filter(Boolean).join(', '), lat, lon })
+      pickPlace({ name: name ?? category, label: [name && category, address].filter(Boolean).join(', '), ...(note && { note }), lat, lon })
     } else if (feature) {
       selectedClosureId.value = String(feature.properties.id)
     } else {

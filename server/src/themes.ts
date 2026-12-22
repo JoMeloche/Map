@@ -146,16 +146,23 @@ function mapLayers(style: string, lang: Lang): Layer[] {
   return all;
 }
 
+export type MarkerKind = keyof (typeof list.themes)[number]["light"]["colors"]["markers"];
+
+/** Which marker stays where two would overlap, first to last: what a driver can least do without. */
+const PRIORITY: MarkerKind[] = [
+  "hospital", "gas", "ev_charging", "rest_area", "washroom", "pharmacy", "car_repair", "campground", "grocery", "hotel",
+  "parking", "car_wash", "sight", "coffee", "fast_food", "restaurant", "atm",
+];
+
 export const PLACES_ZOOM = { min: 10, max: 14 };
 
 /** The always-shown markers. They come last, so they win over the map's own labels, and start hidden. */
 function markerLayers(style: string, lang: Lang): Layer[] {
   const { colors } = STYLES.get(style)!;
   const halo = LOOKS[style]?.halo ?? (iconSet(style) === "dark" ? "#14181b" : "#ffffff");
-  // The last layer is placed first. Fuel is what a driver can least do without.
-  const order = ["restaurant", "fast_food", "grocery", "gas"] as const;
-  return order.map((kind) => {
-    const { layer, name } = list.markers.find((m) => m.id === kind)!;
+  // The last layer is placed first.
+  return PRIORITY.toReversed().map((kind) => {
+    const { layer, single } = list.markers.find((m) => m.id === kind)!;
     return {
       id: layer,
       type: "symbol",
@@ -169,7 +176,7 @@ function markerLayers(style: string, lang: Lang): Layer[] {
         "icon-size": ["interpolate", ["linear"], ["zoom"], 10, 0.62, 14, 0.85, 17, 1.1],
         "icon-padding": 1,
         "symbol-sort-key": ["get", "rank"],
-        "text-field": ["step", ["zoom"], "", 15, ["coalesce", ["get", "name"], name[lang]]],
+        "text-field": ["step", ["zoom"], "", 15, ["coalesce", ["get", "name"], single[lang]]],
         "text-font": ["Noto Sans Medium"],
         "text-size": 12,
         "text-anchor": "top",

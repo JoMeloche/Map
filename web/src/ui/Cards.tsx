@@ -17,6 +17,7 @@ export function PlaceCard() {
         </button>
       </header>
       {place.label && <p>{place.label}</p>}
+      {place.note && <p>{place.note}</p>}
       <div class="actions">
         <button type="button" class="primary" onClick={() => openDirections(null, place)}>
           <Icon name="directions" />
