@@ -46,6 +46,10 @@ jobs:
           echo "$libraries"
           ! grep -iE "MapKit|GeoServices|GoogleMaps|Firebase" <<< "$libraries"
 
+      # A simulator's first start keeps the machine busy for minutes. Tests that start meanwhile time out.
+      - name: Start the simulator
+        run: xcrun simctl bootstatus "iPhone 17" -b
+
       - name: Test the app
         run: |
           python3 TestServer/server.py 2> requests.log &
@@ -54,7 +58,9 @@ jobs:
           set -o pipefail
           xcodebuild test-without-building -project Map.xcodeproj -scheme Map \
             -destination 'platform=iOS Simulator,name=iPhone 17' -derivedDataPath build \
-            -resultBundlePath Tests.xcresult 2>&1 | tee test.log | grep -E "( error: |Test Case|\*\*|^ +t = )"
+            -resultBundlePath Tests.xcresult 2>&1 \
+            | tee test.log | grep -E "( error: |Test Case|\*\*|^ +t = )" \
+            || (tail -80 test.log; exit 1)
 
       - name: Check that the app contacted only its own server
         run: |
