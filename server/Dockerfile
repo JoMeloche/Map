@@ -1,8 +1,9 @@
 # Built from the repository root, so that the web app can be included.
 FROM node:22-slim AS web
-WORKDIR /app/web
-COPY web/ ./
-RUN if [ -f package.json ]; then npm ci && npm run build; else mkdir -p dist; fi
+WORKDIR /app
+COPY . .
+# The server also runs without the web app.
+RUN mkdir -p web/dist && cd web && if [ -f package.json ]; then npm ci && npm run build; fi
 
 FROM node:22-slim
 WORKDIR /app/server
