@@ -8,18 +8,24 @@
   "scripts": {
     "start": "node src/main.ts",
     "dev": "node --watch src/main.ts",
+    "markers": "node scripts/draw-markers.ts",
     "check": "tsc --noEmit",
     "test": "node --test \"test/*.test.ts\""
   },
   "dependencies": {
     "@fastify/compress": "^9.4.2",
     "@fastify/static": "^11.0.0",
+    "@maplibre/vt-pbf": "^4.3.5",
     "@protomaps/basemaps": "^5.7.2",
     "fastify": "^5.12.10",
-    "pmtiles": "^4.5.0"
+    "pmtiles": "^4.5.0",
+    "pngjs": "^7.0.0"
   },
   "devDependencies": {
+    "@maplibre/maplibre-gl-style-spec": "^27.7.0",
+    "@resvg/resvg-js": "^2.6.2",
     "@types/node": "^22.20.8",
+    "@types/pngjs": "^6.0.5",
     "typescript": "^7.1.2"
   }
 }

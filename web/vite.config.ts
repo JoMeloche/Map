@@ -28,7 +28,8 @@ const proxy = { '/api': server, '/map': server }
 
 export default defineConfig({
   plugins: [contentSecurityPolicy],
-  server: { proxy },
+  // themes/ is next to this folder.
+  server: { proxy, fs: { allow: ['.', '../themes'] } },
   preview: { proxy },
   worker: { format: 'es' },
   build: { chunkSizeWarningLimit: 1200 },

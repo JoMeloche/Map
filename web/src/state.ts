@@ -3,6 +3,7 @@ import * as api from './api'
 import { decodePolyline } from './geo'
 import { lang, t } from './i18n'
 import { saved } from './saved'
+import { themeById, type MarkerKind } from './themes'
 import type { Avoid, Closure, ClosureFile, Costing, ErrorCode, Place, RouteResponse, Severity } from './types'
 
 export interface Stop {
@@ -17,6 +18,7 @@ const newStop = (place: Place | null = null): Stop => ({ key: nextKey++, place }
 
 export const view = signal<'explore' | 'directions'>('explore')
 export const aboutOpen = signal(false)
+export const themesOpen = signal(false)
 export const selected = signal<Place | null>(null)
 export const selectedClosureId = signal<string | null>(null)
 
@@ -41,13 +43,21 @@ export const routeLines = computed(() =>
   routing.value.status === 'ready' ? routing.value.response.routes.map((r) => decodePolyline(r.geometry)) : [],
 )
 
-export const theme = saved<'auto' | 'light' | 'dark'>('theme', 'auto')
+export const themeId = saved<string>('look', 'classic')
+// Saved as "theme" since before there were several looks.
+export const appearance = saved<'auto' | 'light' | 'dark'>('theme', 'auto')
+export const shownMarkers = saved<Partial<Record<MarkerKind, boolean>>>('markers', {})
+export const placesFailed = signal(false)
 export const shown = saved<Record<Severity, boolean>>('closures', { closed: true, partial: true, info: false })
 
 const darkQuery = matchMedia('(prefers-color-scheme: dark)')
 const deviceDark = signal(darkQuery.matches)
 darkQuery.addEventListener('change', (event) => (deviceDark.value = event.matches))
-export const dark = computed(() => (theme.value === 'auto' ? deviceDark.value : theme.value === 'dark'))
+export const dark = computed(() => (appearance.value === 'auto' ? deviceDark.value : appearance.value === 'dark'))
+const variant = computed(() => themeById(themeId.value)[dark.value ? 'dark' : 'light'])
+/** The map style to load, and the colours for everything this page draws itself. */
+export const styleName = computed(() => variant.value.style)
+export const colors = computed(() => variant.value.colors)
 
 export const closureFile = signal<ClosureFile | null>(null)
 export const closuresFailed = signal(false)
@@ -115,6 +125,12 @@ export function retryRoute() {
 }
 
 let naming: AbortController | null = null
+
+/** Opens a place tapped on the map, or fills the stop being edited with it. */
+export function pickPlace(place: Place) {
+  if (view.value === 'explore') selectPlace(place)
+  else if (activeStop.value !== null) setStop(activeStop.value, place)
+}
 
 /** Puts a pin where the map was clicked, then replaces its generic name once the address is known. */
 export async function pickPoint(lat: number, lon: number, key?: number) {
