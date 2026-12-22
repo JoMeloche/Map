@@ -72,7 +72,7 @@ export function roadKeys(name: string): string[] {
 
 const GENERIC = new Set(
   ("rue avenue av ave boulevard boul blvd chemin ch route rte autoroute aut a highway hwy street st " +
-    "road rd drive dr crescent court lane parkway pkwy expressway expy regional county " +
+    "road rd drive dr crescent cres court lane parkway pkwy expressway expy regional county " +
     "nord sud est ouest north south east west n s e w northbound southbound eastbound westbound " +
     "de du des la le les l d the to on qc")
     .split(" "),

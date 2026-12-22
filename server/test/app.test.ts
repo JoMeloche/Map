@@ -118,6 +118,12 @@ test("serves closures with an ETag", async () => {
   assert.equal(second.statusCode, 304);
 });
 
+test("serves cameras the same way", async () => {
+  const r = await app.inject("/api/cameras");
+  assert.deepEqual([r.statusCode, r.json().features], [200, []]);
+  assert.ok(r.headers.etag);
+});
+
 test("serves a style that points only at this server", async () => {
   const r = await app.inject({ url: "/map/style/dark.json?lang=fr", headers: { host: "map.test:8080" } });
   const hosts = r.body.match(/https?:\/\/[^/"\\]+/g)!.filter((h) => h !== "https://www.openstreetmap.org");
