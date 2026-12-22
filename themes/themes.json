@@ -1,0 +1,248 @@
+{
+  "themes": [
+    {
+      "id": "classic",
+      "name": {
+        "en": "Classic",
+        "fr": "Classique"
+      },
+      "cornerRadius": 14,
+      "light": {
+        "style": "light",
+        "colors": {
+          "panel": "#ffffff",
+          "ink": "#14201f",
+          "muted": "#55635f",
+          "line": "#d8dedb",
+          "hover": "#eef3f1",
+          "accent": "#0d5c63",
+          "onAccent": "#ffffff",
+          "route": "#3d43cf",
+          "routeEdge": "#ffffff",
+          "otherRoute": "#8d98a5",
+          "otherRouteEdge": "#ffffff",
+          "pin": "#0d5c63",
+          "position": "#3d43cf",
+          "closed": "#c92a1c",
+          "partial": "#c96a00",
+          "info": "#4f7286",
+          "closedSoft": "#fdecea",
+          "signEdge": "#ffffff",
+          "land": "#eceeea",
+          "markers": {
+            "grocery": "#2b7a45",
+            "gas": "#1f66ad",
+            "fast_food": "#b0417a",
+            "restaurant": "#7a4bb3"
+          },
+          "markerSign": "#ffffff"
+        }
+      },
+      "dark": {
+        "style": "dark",
+        "colors": {
+          "panel": "#182022",
+          "ink": "#e9efed",
+          "muted": "#a3b1ad",
+          "line": "#354145",
+          "hover": "#243033",
+          "accent": "#6cc5cb",
+          "onAccent": "#08282b",
+          "route": "#9aa5ff",
+          "routeEdge": "#1b1d4d",
+          "otherRoute": "#6f7a86",
+          "otherRouteEdge": "#20262c",
+          "pin": "#6cc5cb",
+          "position": "#9aa5ff",
+          "closed": "#ff6b57",
+          "partial": "#ffb02e",
+          "info": "#8fb3c7",
+          "closedSoft": "#3b1f1c",
+          "signEdge": "#14181b",
+          "land": "#1d2225",
+          "markers": {
+            "grocery": "#7ed39a",
+            "gas": "#7dbbf5",
+            "fast_food": "#f29ac4",
+            "restaurant": "#c7a6f2"
+          },
+          "markerSign": "#14181b"
+        }
+      }
+    },
+    {
+      "id": "sunset",
+      "name": {
+        "en": "Sunset Coast",
+        "fr": "Côte au couchant"
+      },
+      "cornerRadius": 22,
+      "light": {
+        "style": "sunset-light",
+        "colors": {
+          "panel": "#fff7f3",
+          "ink": "#3b1838",
+          "muted": "#7a4f6d",
+          "line": "#f0d5d3",
+          "hover": "#fde8e4",
+          "accent": "#b81670",
+          "onAccent": "#ffffff",
+          "route": "#6a22c9",
+          "routeEdge": "#ffffff",
+          "otherRoute": "#a98aa8",
+          "otherRouteEdge": "#fff7f3",
+          "pin": "#b81670",
+          "position": "#6a22c9",
+          "closed": "#c4241f",
+          "partial": "#b85c00",
+          "info": "#3f7488",
+          "closedSoft": "#fde3df",
+          "signEdge": "#ffffff",
+          "land": "#fbe6dc",
+          "markers": {
+            "grocery": "#1c7a5c",
+            "gas": "#0c6f92",
+            "fast_food": "#c2185b",
+            "restaurant": "#8a3bb0"
+          },
+          "markerSign": "#ffffff"
+        }
+      },
+      "dark": {
+        "style": "sunset-dark",
+        "colors": {
+          "panel": "#26123b",
+          "ink": "#fdeaf5",
+          "muted": "#cda8cc",
+          "line": "#4d2f66",
+          "hover": "#38204f",
+          "accent": "#ff7fbd",
+          "onAccent": "#3a0a2a",
+          "route": "#3df0dc",
+          "routeEdge": "#12203f",
+          "otherRoute": "#9a7fb0",
+          "otherRouteEdge": "#22103a",
+          "pin": "#ff7fbd",
+          "position": "#3df0dc",
+          "closed": "#ff6a5c",
+          "partial": "#ffb545",
+          "info": "#8cc3e0",
+          "closedSoft": "#4a1a34",
+          "signEdge": "#1c0c2e",
+          "land": "#241238",
+          "markers": {
+            "grocery": "#6fe3ae",
+            "gas": "#62cdf5",
+            "fast_food": "#ff9ac9",
+            "restaurant": "#d3a4ff"
+          },
+          "markerSign": "#1c0c2e"
+        }
+      }
+    },
+    {
+      "id": "circuit",
+      "name": {
+        "en": "Street Circuit",
+        "fr": "Circuit urbain"
+      },
+      "cornerRadius": 4,
+      "light": {
+        "style": "circuit-light",
+        "colors": {
+          "panel": "#ffffff",
+          "ink": "#14181b",
+          "muted": "#555e65",
+          "line": "#cfd4d7",
+          "hover": "#eceff0",
+          "accent": "#1b2024",
+          "onAccent": "#ffdd1a",
+          "route": "#0a55f0",
+          "routeEdge": "#ffffff",
+          "otherRoute": "#7f8a92",
+          "otherRouteEdge": "#ffffff",
+          "pin": "#1b2024",
+          "position": "#0a55f0",
+          "closed": "#cc2215",
+          "partial": "#b86200",
+          "info": "#476b80",
+          "closedSoft": "#fdeae7",
+          "signEdge": "#ffffff",
+          "land": "#d9dcdd",
+          "markers": {
+            "grocery": "#23713a",
+            "gas": "#14609f",
+            "fast_food": "#a93a6c",
+            "restaurant": "#6b45a8"
+          },
+          "markerSign": "#ffffff"
+        }
+      },
+      "dark": {
+        "style": "circuit-dark",
+        "colors": {
+          "panel": "#111619",
+          "ink": "#eef3f5",
+          "muted": "#9fabb3",
+          "line": "#303a41",
+          "hover": "#1f272c",
+          "accent": "#d4fb3a",
+          "onAccent": "#12170a",
+          "route": "#1fd0ff",
+          "routeEdge": "#03222e",
+          "otherRoute": "#6c7a84",
+          "otherRouteEdge": "#0c1013",
+          "pin": "#d4fb3a",
+          "position": "#1fd0ff",
+          "closed": "#ff5f4a",
+          "partial": "#ffac26",
+          "info": "#8db4c9",
+          "closedSoft": "#3a1a16",
+          "signEdge": "#0a0d0f",
+          "land": "#0c1013",
+          "markers": {
+            "grocery": "#63e08e",
+            "gas": "#6fb9ff",
+            "fast_food": "#ff8fbf",
+            "restaurant": "#c3a1ff"
+          },
+          "markerSign": "#0a0d0f"
+        }
+      }
+    }
+  ],
+  "markers": [
+    {
+      "id": "grocery",
+      "layer": "marker-grocery",
+      "name": {
+        "en": "Grocery stores",
+        "fr": "Épiceries"
+      }
+    },
+    {
+      "id": "gas",
+      "layer": "marker-gas",
+      "name": {
+        "en": "Gas stations",
+        "fr": "Stations-service"
+      }
+    },
+    {
+      "id": "fast_food",
+      "layer": "marker-fast_food",
+      "name": {
+        "en": "Fast food",
+        "fr": "Restauration rapide"
+      }
+    },
+    {
+      "id": "restaurant",
+      "layer": "marker-restaurant",
+      "name": {
+        "en": "Restaurants",
+        "fr": "Restaurants"
+      }
+    }
+  ]
+}

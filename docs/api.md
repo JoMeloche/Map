@@ -22,7 +22,7 @@ Conventions
 `200` when the server is up. Each part is `ok`, `degraded` or `down`.
 
 ```json
-{"status": "ok", "parts": {"routing": "ok", "search": "ok", "basemap": "ok", "closures": "ok"}}
+{"status": "ok", "parts": {"routing": "ok", "search": "ok", "basemap": "ok", "places": "ok", "closures": "ok"}}
 ```
 
 ## `POST /api/route`
@@ -172,16 +172,65 @@ can be French for an English user. A source's `status` is `ok`, `stale` (showing
 `disabled` (for example, no API key). Show each closure's source and age, because the publishers don't
 guarantee accuracy.
 
-## `GET /map/style/light.json` and `/map/style/dark.json`
+## `GET /map/style/{style}.json`
 
-A complete MapLibre style. Add `?lang=fr` for French labels. Give this URL to MapLibre and it loads the
-tiles, fonts and icons from the same server:
+A complete MapLibre style. Add `?lang=fr` for French labels. The styles are `light`, `dark`,
+`sunset-light`, `sunset-dark`, `circuit-light` and `circuit-dark`; see [Themes](#themes). An unknown style
+is a `404`. Give this URL to MapLibre and it loads the tiles, fonts and icons from the same server:
 
 - `/map/tiles/{z}/{x}/{y}.mvt`, zoom 0 to 15
+- `/map/places/{z}/{x}/{y}.mvt`, zoom 10 to 14, only while a marker layer is visible
 - `/map/fonts/{fontstack}/{range}.pbf`
-- `/map/sprites/{light|dark}.json` and `.png`, with `@2x`
+- `/map/icons/{style}.json` and `.png`, with `@2x`
 
-Draw your own route and closure layers below the first `symbol` layer so labels stay readable.
+Draw your own route and closure lines below the first `symbol` layer so labels stay readable. In every
+style, the marker layers come last, after all the labels.
+
+## Themes
+
+[`themes/themes.json`](../themes/themes.json) lists the themes and the marker categories. There is no
+request for it: each client includes the file, or a copy of it, when it is built, so the app has its
+colours before it reaches a server.
+
+- `themes[].id` is what to save as the user's choice: `classic` (the default), `sunset` or `circuit`. An
+  id you don't know means `classic`.
+- `themes[].name` is the name to show, in `en` and `fr`.
+- `themes[].light` and `themes[].dark` each have the `style` to load and the `colors` for what the client
+  draws itself. Every theme has both. Which one to use is a separate setting: same as device, light or dark.
+- `themes[].cornerRadius` is for panels, in px, pt or dp.
+
+| Colour | Use |
+| --- | --- |
+| `panel`, `ink`, `muted`, `line`, `hover` | Panel background, its text, its secondary text, dividers, pressed or subtle background |
+| `accent`, `onAccent` | Main button and links, and the text on that button |
+| `route`, `routeEdge`, `otherRoute`, `otherRouteEdge` | The chosen route and the others, each with its outline |
+| `pin`, `position` | The chosen place, and the user's own position |
+| `closed`, `partial`, `info`, `closedSoft`, `signEdge` | Closures by severity, the background of a warning, and the outline and symbol of a closure sign |
+| `land` | The plain background when the map can't load |
+| `markers`, `markerSign` | Marker colours by category, for the settings list. The map's own markers already have them |
+
+## Always-shown markers
+
+Every style has four more layers, all hidden to begin with. To show a category, set the `visibility` of
+its layer to `visible`, and do it again whenever a style has loaded. The server's style brings the data,
+pictures and label rules, so there is nothing else to draw.
+
+| Category | Layer | OpenStreetMap tags |
+| --- | --- | --- |
+| `grocery` | `marker-grocery` | `shop=supermarket`, `grocery` or `greengrocer` |
+| `gas` | `marker-gas` | `amenity=fuel` |
+| `fast_food` | `marker-fast_food` | `amenity=fast_food` |
+| `restaurant` | `marker-restaurant` | `amenity=restaurant` |
+
+- The markers show from zoom 10. Below zoom 14 the server sends a few per area, spread out; from zoom 14 it
+  sends all of them, and MapLibre leaves out the ones that would overlap.
+- To make them tappable, query the rendered features of the visible `marker-` layers. Each is a `Point`
+  with the properties `id` (such as `N123456`), `kind` (the category), `name` and `address`. `name` and
+  `address` are left out when unknown; show the category's name instead.
+- All four are off by default, and one choice applies to every theme. Save it on the device only.
+- The tiles are requested the same way as the map itself, so they tell the server nothing that
+  `/map/tiles` doesn't. The categories never appear in a request.
+- If the server has no place data yet, these tiles answer `502` and the rest of the map still works.
 
 ## Attribution
 
