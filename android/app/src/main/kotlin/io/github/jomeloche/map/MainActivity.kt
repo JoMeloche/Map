@@ -1,5 +1,6 @@
 package io.github.jomeloche.map
 
+import android.content.res.Configuration
 import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -23,6 +24,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Before the first frame, so that nothing flashes in the phone's own colours.
+        showSystemBars(model.settings.look.value.isDark(resources.configuration.isNightModeActive()))
         setContent {
             val look by model.settings.look.collectAsStateWithLifecycle()
             MapTheme(look) {
@@ -45,3 +48,6 @@ class MainActivity : ComponentActivity() {
         model.onLocationPermissionChanged()
     }
 }
+
+private fun Configuration.isNightModeActive(): Boolean =
+    uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES

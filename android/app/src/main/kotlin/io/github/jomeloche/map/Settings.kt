@@ -19,7 +19,13 @@ data class Look(
     val theme: Theme,
     val appearance: Appearance,
     val markers: Set<String>,
-)
+) {
+    fun isDark(isPhoneDark: Boolean): Boolean = when (appearance) {
+        Appearance.DEVICE -> isPhoneDark
+        Appearance.LIGHT -> false
+        Appearance.DARK -> true
+    }
+}
 
 /** Kept on this phone only. Holds no places, searches or trips. */
 class Settings(context: Context) {

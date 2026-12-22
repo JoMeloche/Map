@@ -24,7 +24,6 @@ import com.stadiamaps.ferrostar.composeui.theme.DefaultNavigationUITheme
 import com.stadiamaps.ferrostar.composeui.theme.NavigationUITheme
 import com.stadiamaps.ferrostar.composeui.theme.RoadNameViewTheme
 import com.stadiamaps.ferrostar.maplibreui.NavigationMapPuckStyle
-import io.github.jomeloche.map.Appearance
 import io.github.jomeloche.map.Look
 import io.github.jomeloche.map.core.Theme
 import io.github.jomeloche.map.core.ThemeColors
@@ -201,11 +200,7 @@ fun String.toColor() = Color(0xFF000000 or removePrefix("#").toLong(16))
 
 @Composable
 fun MapTheme(look: Look, content: @Composable () -> Unit) {
-    val isDark = when (look.appearance) {
-        Appearance.DEVICE -> isSystemInDarkTheme()
-        Appearance.LIGHT -> false
-        Appearance.DARK -> true
-    }
+    val isDark = look.isDark(isSystemInDarkTheme())
     val palette = remember(look.theme, isDark) { palette(look.theme, isDark) }
     CompositionLocalProvider(LocalPalette provides palette) {
         MaterialTheme(colorScheme = palette.scheme, content = content)
