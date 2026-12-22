@@ -8,7 +8,7 @@ import { after, test } from "node:test";
 import { buildApp } from "../src/app.ts";
 import { ClosureStore } from "../src/closures/store.ts";
 import { loadConfig } from "../src/config.ts";
-import { toPlace } from "../src/search.ts";
+import { bestAtAddress, bestNearby, toPlace } from "../src/search.ts";
 
 const seen: string[] = [];
 const photon = createServer((request, response) => {
@@ -55,6 +55,33 @@ test("searches and tidies the results", async () => {
 test("names a place that has only an address", () => {
   const place = toPlace({ geometry: null, properties: { housenumber: "12", street: "Main St", city: "Kingston" } });
   assert.deepEqual([place.properties.name, place.properties.label], ["12 Main St", "Kingston"]);
+});
+
+const found = (kind: string, properties: object, at = [-79.3806, 43.6453]) => {
+  const [osm_key, osm_value] = kind.split(":");
+  return { geometry: { coordinates: at }, properties: { osm_key, osm_value, type: osm_key === "highway" ? "street" : "house", ...properties } };
+};
+
+test("names a nearby place rather than a footway, a postcode or a far house", () => {
+  const path = found("highway:footway", { name: "PATH" });
+  const postcode = found("place:postcode", { name: "M5S 2C6", type: "other" });
+  const stand = found("amenity:bicycle_parking", { name: "Bikes" });
+  const station = found("railway:train_station_entrance", { name: "Union Station" });
+  const road = found("highway:residential", { name: "Main St" });
+  const far = found("place:house", { housenumber: "9" }, [-79.37, 43.6453]);
+  const at: [number, number] = [-79.3806, 43.6453];
+  assert.equal(bestNearby([path, postcode, stand, station], at), station);
+  assert.equal(bestNearby([path, road, far], at), road);
+  assert.equal(bestNearby([path], at), path);
+  assert.equal(bestNearby([], at), undefined);
+});
+
+test("puts the main place first at an address, without moving other towns up", () => {
+  const stand = found("amenity:bicycle_parking", { housenumber: "100", street: "Queen St W", city: "Toronto" });
+  const hall = found("amenity:townhall", { housenumber: "100", street: "Queen Street West", city: "Toronto" });
+  const elsewhere = found("place:house_number", { housenumber: "100", street: "Queen Street", city: "St. Catharines" });
+  assert.deepEqual(bestAtAddress([stand, elsewhere, hall]), [hall, elsewhere, stand]);
+  assert.deepEqual(bestAtAddress([]), []);
 });
 
 test("answers mistakes with the documented error body", async () => {

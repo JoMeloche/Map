@@ -115,7 +115,8 @@ them to two decimals before sending, which is precise enough for that. `limit` i
 
 ## `POST /api/reverse`
 
-`{"lat": 45.5001, "lon": -73.5665, "lang": "en"}` returns the same shape with at most one feature.
+`{"lat": 45.5001, "lon": -73.5665, "lang": "en"}` returns the same shape with at most one feature:
+the nearest place or address within 50 m, or else the road.
 
 ## `GET /api/closures`
 
