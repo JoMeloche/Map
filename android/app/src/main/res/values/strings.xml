@@ -74,6 +74,29 @@
     <string name="server_invalid">Enter an address that starts with https://</string>
     <string name="server_unreachable">No map server answered at this address.</string>
 
+    <string name="theme_title">Theme</string>
+    <string name="appearance_title">Light or dark</string>
+    <string name="appearance_device">Same as phone</string>
+    <string name="appearance_light">Light</string>
+    <string name="appearance_dark">Dark</string>
+    <string name="markers_title">Always show on the map</string>
+    <string name="markers_detail">Tap one on the map to get directions.</string>
+    <plurals name="markers_shown">
+        <item quantity="one">%d shown</item>
+        <item quantity="other">%d shown</item>
+    </plurals>
+    <string name="place_plugs">Plugs: %s</string>
+    <string name="place_power">Up to %s kW</string>
+    <string name="place_park_ride">Park and ride</string>
+    <string name="camera_red_light">Red-light camera ahead</string>
+    <string name="camera_speed">Speed camera ahead</string>
+    <string name="camera_speed_and_red_light">Speed and red-light camera ahead</string>
+    <string name="camera_mobile_speed">Possible mobile speed camera ahead</string>
+    <string name="driving_title">While driving</string>
+    <string name="camera_alerts">Camera alerts</string>
+    <string name="camera_alerts_detail">For speed and red-light cameras on your route. The list isn’t complete, so follow the signs and signals.</string>
+    <string name="data_cameras">Speed and red-light cameras</string>
+
     <string name="avoid_title">Avoid when possible</string>
     <string name="avoid_tolls">Tolls</string>
     <string name="avoid_highways">Highways</string>

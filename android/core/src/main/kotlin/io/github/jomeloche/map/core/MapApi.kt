@@ -61,6 +61,7 @@ data class RouteSummary(
     val durationSeconds: Double,
     /** The main roads, such as "Front Street West, Bay Street". May be empty. */
     val roads: String,
+    val cameras: List<RouteCamera> = emptyList(),
 )
 
 class RouteAnswer(
@@ -72,7 +73,17 @@ class RouteAnswer(
     val remainingClosureIds: List<String>,
 )
 
-data class Place(val id: String, val name: String, val label: String, val kind: String, val position: LatLng)
+data class Place(
+    val id: String,
+    val name: String,
+    val label: String,
+    val kind: String,
+    val position: LatLng,
+    /** For EV charging, such as "CCS, CHAdeMO", the same in both languages. */
+    val plugs: String? = null,
+    val powerKw: Double? = null,
+    val isParkAndRide: Boolean = false,
+)
 
 /** A client for the server contract in `docs/api.md`. */
 class MapApi(private val http: OkHttpClient, private val server: () -> ServerAddress?) {
@@ -93,6 +104,7 @@ class MapApi(private val http: OkHttpClient, private val server: () -> ServerAdd
                         distanceMeters = route.distance,
                         durationSeconds = route.duration,
                         roads = route.legs.mapNotNull { it.summary?.ifBlank { null } }.joinToString(),
+                        cameras = route.cameras.mapNotNull { it.toCamera() },
                     )
                 },
                 avoidedClosureIds = dto.closures.avoided,
@@ -130,24 +142,24 @@ class MapApi(private val http: OkHttpClient, private val server: () -> ServerAdd
         }
     }
 
+    /** Who publishes the camera list. The request says nothing about where the phone is. */
+    suspend fun cameraSources(): List<ClosureSource> {
+        val bytes = get("api/cameras")
+        return decoding { apiJson.decodeFromString<CameraListDto>(bytes.decodeToString()).sources }
+    }
+
     /** True when a compatible server answers, even if part of it is degraded. */
     suspend fun isServerUp(): Boolean {
         val bytes = get("api/health")
         return decoding { apiJson.decodeFromString<HealthDto>(bytes.decodeToString()).status != "down" }
     }
 
-    fun styleUrl(dark: Boolean, language: ApiLanguage): String {
-        val url = requireServer().resolve("map/style/${if (dark) "dark" else "light"}.json").newBuilder()
+    /** [name] comes from [ThemeLook.style]. */
+    suspend fun mapStyle(name: String, language: ApiLanguage): StyleDocument {
+        val url = requireServer().resolve("map/style/$name.json").newBuilder()
         if (language == ApiLanguage.FRENCH) url.addQueryParameter("lang", "fr")
-        return url.build().toString()
-    }
-
-    /** The label layer that routes and closures go under, so that street names stay readable. */
-    suspend fun firstLabelLayer(styleUrl: String): String? {
-        val bytes = execute(Request.Builder().url(styleUrl).build())
-        return decoding {
-            apiJson.decodeFromString<StyleDto>(bytes.decodeToString()).layers.firstOrNull { it.type == "symbol" }?.id
-        }
+        val bytes = execute(Request.Builder().url(url.build()).build())
+        return decoding { StyleDocument(apiJson.decodeFromString(bytes.decodeToString())) }
     }
 
     private suspend fun places(bytes: ByteArray): List<Place> = decoding {
@@ -191,7 +203,7 @@ class MapApi(private val http: OkHttpClient, private val server: () -> ServerAdd
     private suspend fun <T> decoding(block: () -> T): T = withContext(Dispatchers.Default) {
         try {
             block()
-        } catch (e: SerializationException) {
+        } catch (e: IllegalArgumentException) { // Includes SerializationException.
             throw ApiException(ApiErrorCode.UNEXPECTED, "Unreadable answer: ${e.message?.lineSequence()?.first()}")
         }
     }
@@ -269,7 +281,18 @@ private class RouteSummaryDto(
     val distance: Double,
     val duration: Double,
     val legs: List<LegDto> = emptyList(),
+    val cameras: List<CameraDto> = emptyList(),
 )
+
+@Serializable
+private class CameraDto(val id: String, val kind: String, val name: String = "", val distance: Double) {
+    /** Null for a kind that this version of the app doesn't know. */
+    fun toCamera(): RouteCamera? =
+        CameraKind.entries.firstOrNull { it.apiName == kind }?.let { RouteCamera(id, it, name, distance) }
+}
+
+@Serializable
+private class CameraListDto(val sources: List<ClosureSource> = emptyList())
 
 @Serializable
 private class LegDto(val summary: String? = null)
@@ -299,12 +322,6 @@ private class PlacePropertiesDto(
 
 @Serializable
 private class HealthDto(val status: String)
-
-@Serializable
-private class StyleDto(val layers: List<LayerDto> = emptyList())
-
-@Serializable
-private class LayerDto(val id: String, val type: String)
 
 @Serializable
 private class ErrorDto(val error: ErrorBodyDto)

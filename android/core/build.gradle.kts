@@ -26,3 +26,9 @@ dependencies {
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.okhttp.mockwebserver)
 }
+
+// The themes are shared with the server, the web map and the iPhone app.
+sourceSets.main {
+    resources.srcDir(rootDir.resolve("../themes"))
+    resources.include("themes.json")
+}

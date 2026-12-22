@@ -2,6 +2,7 @@ package io.github.jomeloche.map.trip
 
 import android.content.Context
 import android.util.Log
+import androidx.annotation.StringRes
 import com.stadiamaps.ferrostar.composeui.notification.DefaultForegroundNotificationBuilder
 import com.stadiamaps.ferrostar.core.AlternativeRouteProcessor
 import com.stadiamaps.ferrostar.core.CustomRouteProvider
@@ -15,6 +16,9 @@ import com.stadiamaps.ferrostar.ui.formatters.LocalizedDistanceFormatter
 import io.github.jomeloche.map.R
 import io.github.jomeloche.map.core.ApiErrorCode
 import io.github.jomeloche.map.core.ApiException
+import io.github.jomeloche.map.core.CameraAhead
+import io.github.jomeloche.map.core.CameraKind
+import io.github.jomeloche.map.core.CameraWatch
 import io.github.jomeloche.map.core.ClosureAhead
 import io.github.jomeloche.map.core.ClosureWatch
 import io.github.jomeloche.map.core.Place
@@ -44,6 +48,15 @@ import uniffi.ferrostar.WaypointAdvanceMode
 import uniffi.ferrostar.stepAdvanceDistanceEntryAndExit
 import uniffi.ferrostar.stepAdvanceDistanceToEndOfStep
 
+@get:StringRes
+val CameraKind.text: Int
+    get() = when (this) {
+        CameraKind.RED_LIGHT -> R.string.camera_red_light
+        CameraKind.SPEED -> R.string.camera_speed
+        CameraKind.SPEED_AND_RED_LIGHT -> R.string.camera_speed_and_red_light
+        CameraKind.MOBILE_SPEED -> R.string.camera_mobile_speed
+    }
+
 enum class TripNotice { REROUTED, NO_WAY_AROUND }
 
 sealed interface Trip {
@@ -52,6 +65,7 @@ sealed interface Trip {
     data class Active(
         val destination: Place,
         val closureAhead: ClosureAhead? = null,
+        val cameraAhead: CameraAhead? = null,
         val notice: TripNotice? = null,
     ) : Trip
 
@@ -66,6 +80,7 @@ class TripManager(
     private val closures: ClosureRepository,
     gps: GpsLocationProvider,
     private val voice: OfflineVoice,
+    private val cameraAlerts: StateFlow<Boolean>,
 ) {
     private val location = NavigationLocationProvider(gps, SimulatedLocationProvider())
 
@@ -106,6 +121,7 @@ class TripManager(
 
     private lateinit var current: PlannedRoute
     private lateinit var watch: ClosureWatch
+    private var cameras = CameraWatch(emptyList())
     private val knownClosures = mutableSetOf<String>()
     private val announced = mutableSetOf<String>()
 
@@ -120,6 +136,7 @@ class TripManager(
         voice.start()
         knownClosures += known
         announced.clear()
+        cameras = CameraWatch(emptyList())
         setRoute(route)
         core.startNavigation(route.route)
         _trip.value = Trip.Active(destination)
@@ -127,7 +144,10 @@ class TripManager(
         tripJob = scope.launch {
             combine(core.state, closures.closures, ::Pair).conflate().collect { (state, closures) ->
                 when (val tripState = state.tripState) {
-                    is TripState.Navigating -> onProgress(tripState, closures)
+                    is TripState.Navigating -> {
+                        watchCameras(tripState)
+                        onProgress(tripState, closures)
+                    }
                     is TripState.Complete -> onArrived()
                     // The user pressed Stop in the notification.
                     is TripState.Idle -> stop()
@@ -160,6 +180,7 @@ class TripManager(
         knownClosures += route.unavoidable
         current = route
         watch = ClosureWatch(route.line, knownClosures)
+        cameras = CameraWatch(route.summary.cameras, cameras.announced)
     }
 
     private fun switchTo(route: PlannedRoute) {
@@ -167,7 +188,7 @@ class TripManager(
         if (location.isSimulating.value) location.enableSimulationOn(route.route)
         core.replaceRoute(route.route)
         // Until the next position, this is about the old route.
-        _trip.update { if (it is Trip.Active) it.copy(closureAhead = null) else it }
+        _trip.update { if (it is Trip.Active) it.copy(closureAhead = null, cameraAhead = null) else it }
     }
 
     private fun followReroute(route: Route) {
@@ -175,6 +196,18 @@ class TripManager(
         val planned = offered.firstOrNull { it.route === route } ?: return
         detourJob?.cancel()
         switchTo(planned)
+    }
+
+    private fun watchCameras(state: TripState.Navigating) {
+        val status = cameras.update(
+            traveledMeters = current.summary.distanceMeters - state.progress.distanceRemaining,
+            speed = state.userLocation.speed?.value,
+            now = Instant.now(),
+        )
+        val isOn = cameraAlerts.value
+        _trip.update { if (it is Trip.Active) it.copy(cameraAhead = status.next.takeIf { isOn }) else it }
+        // The voice finishes a turn instruction first, and says nothing when it is muted.
+        if (isOn) status.toAnnounce?.let { voice.say(context.getString(it.kind.text)) }
     }
 
     private suspend fun onProgress(state: TripState.Navigating, closures: Closures) {

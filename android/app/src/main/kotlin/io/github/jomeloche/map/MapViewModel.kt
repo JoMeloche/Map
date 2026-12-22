@@ -11,11 +11,13 @@ import io.github.jomeloche.map.core.ApiErrorCode
 import io.github.jomeloche.map.core.ApiException
 import io.github.jomeloche.map.core.Closure
 import io.github.jomeloche.map.core.ClosureOnRoute
+import io.github.jomeloche.map.core.ClosureSource
 import io.github.jomeloche.map.core.LatLng
 import io.github.jomeloche.map.core.MapApi
 import io.github.jomeloche.map.core.Place
 import io.github.jomeloche.map.core.ServerAddress
 import io.github.jomeloche.map.core.Severity
+import io.github.jomeloche.map.core.StyleDocument
 import io.github.jomeloche.map.core.serverOnlyHttpClient
 import io.github.jomeloche.map.trip.PlannedRoute
 import io.github.jomeloche.map.trip.Trip
@@ -89,14 +91,14 @@ sealed interface MapStyle {
 
     data object Failed : MapStyle
 
-    /** [labelLayer] is the first layer with names. Routes and closures go below it. */
-    data class Ready(val url: String, val labelLayer: String?) : MapStyle
+    data class Ready(val document: StyleDocument) : MapStyle
 }
 
 enum class ServerCheck { IDLE, CHECKING, CONNECTED, INVALID, UNREACHABLE }
 
 class MapViewModel(private val services: Services) : ViewModel(), NavigationViewModel {
     val settings = services.settings
+    val language = services.language
     val closures = services.closures.closures
     val trip = services.trips.trip
     val voiceStatus = services.voice.status
@@ -129,6 +131,9 @@ class MapViewModel(private val services: Services) : ViewModel(), NavigationView
             if (ui.isNavigating()) ui else ui.copy(location = fix?.toUserLocation())
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(stopTimeoutMillis = 5_000), NavigationUiState.empty())
 
+    private val _cameraSources = MutableStateFlow<List<ClosureSource>>(emptyList())
+    val cameraSources: StateFlow<List<ClosureSource>> = _cameraSources.asStateFlow()
+
     private var searchJob: Job? = null
     private var previewJob: Job? = null
     private var styleJob: Job? = null
@@ -148,15 +153,25 @@ class MapViewModel(private val services: Services) : ViewModel(), NavigationView
         else -> null
     }
 
-    fun loadStyle(dark: Boolean) {
+    fun loadStyle(name: String) {
         styleJob?.cancel()
         _style.value = MapStyle.Loading
         styleJob = viewModelScope.launch {
             _style.value = try {
-                val url = services.api.styleUrl(dark, services.language)
-                MapStyle.Ready(url, services.api.firstLabelLayer(url))
+                MapStyle.Ready(services.api.mapStyle(name, services.language))
             } catch (_: IOException) {
                 MapStyle.Failed
+            }
+        }
+    }
+
+    /** For the page about the data. An older server has none. */
+    fun loadCameraSources() {
+        viewModelScope.launch {
+            try {
+                _cameraSources.value = services.api.cameraSources()
+            } catch (_: IOException) {
+                // The page shows the other sources, and asks again the next time it opens.
             }
         }
     }

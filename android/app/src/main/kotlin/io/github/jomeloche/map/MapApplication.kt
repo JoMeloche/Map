@@ -37,7 +37,7 @@ class Services(app: Application) {
     val closures = ClosureRepository(api, settings, scope)
     val voice = OfflineVoice(app, language)
     val planner = RoutePlanner(api, settings, language)
-    val trips = TripManager(app, scope, planner, closures, gps, voice)
+    val trips = TripManager(app, scope, planner, closures, gps, voice, settings.cameraAlerts)
 
     init {
         // The map renderer must use the client that refuses every host but the server.

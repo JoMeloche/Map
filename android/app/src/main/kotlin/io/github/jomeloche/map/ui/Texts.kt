@@ -3,6 +3,7 @@ package io.github.jomeloche.map.ui
 import android.content.Context
 import android.text.format.DateUtils
 import androidx.annotation.StringRes
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import io.github.jomeloche.map.Problem
 import io.github.jomeloche.map.R
@@ -35,10 +36,10 @@ val Severity.text: Int
     }
 
 val Severity.color: Color
-    get() = when (this) {
-        Severity.CLOSED -> MapColors.Closed
-        Severity.PARTIAL -> MapColors.Partial
-        Severity.INFO -> MapColors.Info
+    @Composable get() = when (this) {
+        Severity.CLOSED -> LocalPalette.current.closed
+        Severity.PARTIAL -> LocalPalette.current.partial
+        Severity.INFO -> LocalPalette.current.info
     }
 
 /** For the middle of a sentence. Android starts it with a capital, which is wrong there in French. */

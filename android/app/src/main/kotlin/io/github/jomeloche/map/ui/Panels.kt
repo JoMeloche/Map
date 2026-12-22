@@ -24,14 +24,12 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -73,6 +71,7 @@ import io.github.jomeloche.map.Panel
 import io.github.jomeloche.map.Problem
 import io.github.jomeloche.map.R
 import io.github.jomeloche.map.RouteOption
+import io.github.jomeloche.map.core.CameraAhead
 import io.github.jomeloche.map.core.Closure
 import io.github.jomeloche.map.core.ClosureAhead
 import io.github.jomeloche.map.core.ClosureSource
@@ -82,10 +81,11 @@ import io.github.jomeloche.map.core.formatDuration
 import io.github.jomeloche.map.trip.Trip
 import io.github.jomeloche.map.trip.TripNotice
 import io.github.jomeloche.map.trip.VoiceStatus
+import io.github.jomeloche.map.trip.text
+import java.text.NumberFormat
 import java.util.Date
 import kotlin.math.roundToInt
 
-private val PanelShape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
 
 @Composable
 private fun currentLocale() = LocalConfiguration.current.locales[0]
@@ -119,7 +119,7 @@ fun SearchPanel(
 ) {
     Surface(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(28.dp),
+        shape = LocalPalette.current.searchShape,
         shadowElevation = 6.dp,
     ) {
         if (panel == null) {
@@ -210,7 +210,7 @@ fun BottomPanel(
         trip is Trip.Arrived -> Sheet {
             Text(stringResource(R.string.trip_arrived), style = MaterialTheme.typography.titleLarge)
             Detail(trip.destination.title())
-            Button(onClick = model::stopNavigation, modifier = Modifier.fillMaxWidth()) {
+            MainButton(onClick = model::stopNavigation, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.trip_done))
             }
         }
@@ -218,7 +218,12 @@ fun BottomPanel(
         panel is Panel.PlaceDetails -> Sheet {
             Heading(panel.place.title(), onClose = model::goBack)
             if (panel.place.label.isNotEmpty()) Detail(panel.place.label)
-            Button(onClick = { model.previewRoutes(panel.place) }, modifier = Modifier.fillMaxWidth()) {
+            panel.place.plugs?.let { Detail(stringResource(R.string.place_plugs, it)) }
+            panel.place.powerKw?.let {
+                Detail(stringResource(R.string.place_power, NumberFormat.getInstance(currentLocale()).format(it)))
+            }
+            if (panel.place.isParkAndRide) Detail(stringResource(R.string.place_park_ride))
+            MainButton(onClick = { model.previewRoutes(panel.place) }, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.directions))
             }
         }
@@ -243,7 +248,7 @@ fun BottomPanel(
 
         isMapMissing -> Sheet {
             Text(stringResource(R.string.error_network), style = MaterialTheme.typography.titleMedium)
-            Button(onClick = onRetryMap) { Text(stringResource(R.string.retry)) }
+            MainButton(onClick = onRetryMap) { Text(stringResource(R.string.retry)) }
         }
 
         areClosuresStale -> Sheet { Detail(stringResource(R.string.closures_stale)) }
@@ -254,7 +259,7 @@ fun BottomPanel(
 private fun Sheet(footer: (@Composable () -> Unit)? = null, content: @Composable () -> Unit) {
     // At most half of the screen, so that the map above stays useful.
     val maxHeight = (LocalConfiguration.current.screenHeightDp * 0.5f).dp
-    Surface(Modifier.fillMaxWidth(), shape = PanelShape, shadowElevation = 12.dp) {
+    Surface(Modifier.fillMaxWidth(), shape = LocalPalette.current.sheetShape, shadowElevation = 12.dp) {
         Column(Modifier.heightIn(max = maxHeight).padding(horizontal = 20.dp)) {
             Column(
                 Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())
@@ -308,17 +313,17 @@ fun RoutePreview(
     if (panel.problem != null) {
         Text(stringResource(panel.problem.text))
         when (panel.problem) {
-            Problem.GPS_PERMISSION -> Button(onClick = { onSolve(panel.problem) }) {
+            Problem.GPS_PERMISSION -> MainButton(onClick = { onSolve(panel.problem) }) {
                 Text(stringResource(R.string.allow_location))
             }
 
             Problem.GPS_OFF -> Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Button(onClick = { onSolve(panel.problem) }) { Text(stringResource(R.string.open_location_settings)) }
-                OutlinedButton(onClick = onRetry) { Text(stringResource(R.string.retry)) }
+                MainButton(onClick = { onSolve(panel.problem) }) { Text(stringResource(R.string.open_location_settings)) }
+                OtherButton(onClick = onRetry) { Text(stringResource(R.string.retry)) }
             }
 
             Problem.OUTSIDE_REGION, Problem.NO_ROUTE -> Unit
-            else -> Button(onClick = onRetry) { Text(stringResource(R.string.retry)) }
+            else -> MainButton(onClick = onRetry) { Text(stringResource(R.string.retry)) }
         }
         return
     }
@@ -346,9 +351,9 @@ fun RoutePreview(
 private fun StartButtons(onStart: (simulate: Boolean) -> Unit) {
     val start = rememberStartWithNotification(onStart)
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Button(onClick = { start(false) }, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.route_start)) }
+        MainButton(onClick = { start(false) }, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.route_start)) }
         if (BuildConfig.DEBUG) {
-            OutlinedButton(onClick = { start(true) }) { Text(stringResource(R.string.route_simulate)) }
+            OtherButton(onClick = { start(true) }) { Text(stringResource(R.string.route_simulate)) }
         }
     }
 }
@@ -363,7 +368,7 @@ private fun RouteCard(option: RouteOption, isSelected: Boolean, onClick: () -> U
     Surface(
         selected = isSelected,
         onClick = onClick,
-        shape = RoundedCornerShape(16.dp),
+        shape = LocalPalette.current.cardShape,
         color = if (isSelected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surface,
         border = if (isSelected) null else BorderStroke(1.dp, MaterialTheme.colorScheme.surfaceVariant),
         modifier = Modifier.fillMaxWidth(),
@@ -378,10 +383,10 @@ private fun RouteCard(option: RouteOption, isSelected: Boolean, onClick: () -> U
             if (option.planned.avoidedCount > 0) Detail(stringResource(R.string.route_avoids))
             if (option.blocking.isNotEmpty()) {
                 val count = option.blocking.size
-                Warning(pluralStringResource(R.plurals.route_closed_ahead, count, count), MapColors.Closed)
+                Warning(pluralStringResource(R.plurals.route_closed_ahead, count, count), LocalPalette.current.closed)
             }
             if (option.disruptions > 0) {
-                Warning(pluralStringResource(R.plurals.route_disruptions, option.disruptions, option.disruptions), MapColors.Partial)
+                Warning(pluralStringResource(R.plurals.route_disruptions, option.disruptions, option.disruptions), LocalPalette.current.partial)
             }
         }
     }
@@ -422,12 +427,26 @@ fun TripAlerts(model: MapViewModel, isRecalculating: Boolean) {
 @Composable
 fun TripAlerts(trip: Trip.Active, isRecalculating: Boolean, source: (String) -> ClosureSource?) {
     when {
-        isRecalculating -> Banner(stringResource(R.string.trip_recalculating), null, MapColors.Info)
-        trip.notice == TripNotice.REROUTED -> Banner(stringResource(R.string.trip_rerouted), null, MapColors.Pin)
+        isRecalculating -> Banner(stringResource(R.string.trip_recalculating), null, LocalPalette.current.info)
+        trip.notice == TripNotice.REROUTED -> Banner(stringResource(R.string.trip_rerouted), null, LocalPalette.current.pin)
         trip.notice == TripNotice.NO_WAY_AROUND ->
-            Banner(stringResource(R.string.trip_no_way_around), null, MapColors.Closed)
+            Banner(stringResource(R.string.trip_no_way_around), null, LocalPalette.current.closed)
     }
+    trip.cameraAhead?.let { CameraBanner(it) }
     trip.closureAhead?.let { ClosureBanner(it, source(it.closure.sourceId)) }
+}
+
+@Composable
+private fun CameraBanner(ahead: CameraAhead) {
+    val distance = formatDistance(ahead.distanceMeters, currentLocale())
+    Banner(
+        title = stringResource(ahead.camera.kind.text),
+        detail = listOf(distance, ahead.camera.name).filter { it.isNotBlank() }.joinToString(" · "),
+        color = LocalPalette.current.info,
+        icon = R.drawable.ic_camera,
+        // The distance changes every second, and a screen reader would read it each time.
+        isAnnounced = false,
+    )
 }
 
 @Composable
@@ -444,15 +463,15 @@ private fun ClosureBanner(ahead: ClosureAhead, source: ClosureSource?) {
 }
 
 @Composable
-private fun Banner(title: String, detail: String?, color: Color) {
+private fun Banner(title: String, detail: String?, color: Color, icon: Int = R.drawable.ic_warning, isAnnounced: Boolean = true) {
     Surface(
-        shape = RoundedCornerShape(16.dp),
+        shape = LocalPalette.current.cardShape,
         shadowElevation = 6.dp,
-        modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
+        modifier = Modifier.fillMaxWidth().semantics { if (isAnnounced) liveRegion = LiveRegionMode.Polite },
     ) {
         Row(Modifier.padding(14.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(36.dp).background(color, CircleShape), contentAlignment = Alignment.Center) {
-                Icon(painterResource(R.drawable.ic_warning), contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp))
+                Icon(painterResource(icon), contentDescription = null, tint = LocalPalette.current.signEdge, modifier = Modifier.size(20.dp))
             }
             Column {
                 Text(title, style = MaterialTheme.typography.titleMedium)
