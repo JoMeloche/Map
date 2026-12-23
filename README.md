@@ -41,7 +41,7 @@ Then open <http://localhost:5173>.
 
 ### Run the real server
 
-This needs Docker, about 16 GB of memory and 60 GB of free disk.
+This needs Docker, 8 GB of free memory and 60 GB of free disk.
 
 ```sh
 cd server
@@ -51,8 +51,9 @@ docker compose up -d --build
 
 Then open <http://localhost:8080>. The server includes the web map.
 
-Before you use it from a phone, put it behind a proxy with HTTPS and turn off the proxy's access log. Ontario's
-highway closures need a key. The [server guide](server/README.md) covers both, and data updates.
+Only the machine itself can open that address. The [server guide](server/README.md) shows how to reach it from a
+phone, privately with Tailscale or through a proxy. It also covers data updates and the key that Ontario's
+highway closures need.
 
 ### Build the phone apps
 

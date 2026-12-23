@@ -1,5 +1,8 @@
 # First run:  docker compose run --rm setup     (downloads about 15 GB, then builds the road network)
 # Then:       docker compose up -d --build
+#
+# Every part has a memory limit, so the machine's other services keep theirs: at most 7 GB together, or
+# 6 GB for setup. If one goes over, Docker ends that part alone. No part may use swap.
 name: map
 
 services:
@@ -7,7 +10,8 @@ services:
     build:
       context: ..
       dockerfile: server/Dockerfile
-    ports: ["${PORT:-8080}:8080"]
+    # Only this machine can connect unless ADDRESS says otherwise. Docker's ports bypass ufw.
+    ports: ["${ADDRESS:-127.0.0.1}:${PORT:-8080}:8080"]
     environment:
       VALHALLA_URL: http://routing:8002
       PHOTON_URL: http://search:2322
@@ -15,8 +19,10 @@ services:
       PUBLIC_URL: ${PUBLIC_URL:-}
       TRUST_PROXY: ${TRUST_PROXY:-false}
       ONTARIO511_KEY: ${ONTARIO511_KEY:-}
-    volumes: ["data:/data:ro"]
+    volumes: ["${DATA_DIR:-data}:/data:ro"]
     restart: unless-stopped
+    mem_limit: 1g
+    memswap_limit: 1g
     # Docker keeps what a container prints. The server prints no requests, and this caps the rest.
     logging: &logs
       driver: local
@@ -27,20 +33,27 @@ services:
   routing:
     image: ghcr.io/valhalla/valhalla:3.9.3
     command: ["valhalla_service", "/data/valhalla/valhalla.json", "${ROUTING_THREADS:-2}"]
-    volumes: ["data:/data:ro"]
+    volumes: ["${DATA_DIR:-data}:/data:ro"]
     restart: unless-stopped
+    mem_limit: 2g
+    memswap_limit: 2g
     logging: { driver: none }
 
   search:
     build: search
-    volumes: ["data:/data"]
+    volumes: ["${DATA_DIR:-data}:/data"]
     restart: unless-stopped
+    # Its Java heap is 2 GB, see search/Dockerfile.
+    mem_limit: 4g
+    memswap_limit: 4g
     logging: { driver: none }
 
   setup:
     build: setup
     profiles: ["setup"]
-    volumes: ["data:/data"]
+    mem_limit: 6g
+    memswap_limit: 6g
+    volumes: ["${DATA_DIR:-data}:/data"]
 
 volumes:
   data:
