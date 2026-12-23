@@ -19,9 +19,11 @@ directions on its own. It covers Ontario and Quebec, in English and French.
 | Driving directions with alternatives | ✓ | ✓ | ✓ |
 | Avoid tolls, highways or ferries | ✓ | ✓ | ✓ |
 | Road closures, and routes that go around them | ✓ | ✓ | ✓ |
-| Light and dark map | ✓ | ✓ | ✓ |
+| Three themes, each light and dark | ✓ | ✓ | ✓ |
+| Markers for gas, food, parking, washrooms and more | ✓ | ✓ | ✓ |
 | Turn-by-turn navigation with voice | | ✓ | ✓ |
 | Rerouting, and warnings about closures ahead | | ✓ | ✓ |
+| Speed and red-light camera alerts | | ✓ | ✓ |
 | Cycling and walking directions, and extra stops | ✓ | | |
 
 ## Quick start
@@ -110,14 +112,17 @@ now, the server looks for one that avoids it. If there is no way around, the app
 - **Closures can be missed.** The feeds can be wrong or late, and some describe a closure only in words. Follow the
   signs on the road.
 - **Only the recommended route is checked for closures**, not the alternatives.
-- **The phone apps have run only in simulators**, not with real GPS or in a car.
+- **Camera alerts are incomplete.** They cover Quebec's official list, and red-light cameras in Toronto, Ottawa, Peel
+  and York. Ontario ended municipal speed cameras in November 2025.
+- **The phone apps have run only in simulators**, not with real GPS or in a car. Spoken camera alerts haven't been
+  heard yet.
 - **The full Docker setup hasn't been run from start to finish.** Its images build in CI, and its parts have been run
   separately.
 
 ## Data
 
 Map, search and road data are © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), under the Open
-Database License. Closures come from:
+Database License. Closures and cameras come from:
 
 | Source | Licence |
 | --- | --- |
@@ -126,6 +131,8 @@ Database License. Closures come from:
 | [City of Toronto](https://open.toronto.ca/dataset/road-restrictions/) | Open Government Licence – Toronto |
 | [City of Ottawa](https://traffic.ottawa.ca/en/opendata) | Not named on the feed's page, still to confirm with the city |
 | [Ontario 511](https://511on.ca) | Open Government Licence – Ontario |
+| Region of Peel, cameras only | Open Data Licence for The Regional Municipality of Peel (Version 1.0) |
+| York Region, cameras only | The Regional Municipality of York's Open Data Licence |
 
 ## Licence
 
