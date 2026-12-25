@@ -13,7 +13,7 @@ user's position, searches and trips never go to anyone else.
 
 ## Run it
 
-You need Docker, about 16 GB of memory and 60 GB of free disk for Ontario and Quebec.
+You need Docker, 8 GB of free memory and 60 GB of free disk for Ontario and Quebec.
 
 ```sh
 cd server
@@ -27,6 +27,15 @@ Refresh the data every few weeks with the same `setup` command, or only one part
 place markers existed needs `setup places` once. Run `docker compose stop` first, because the
 engines keep their files open, and `docker compose up -d` afterwards.
 
+`compose.yaml` limits what each part can take from the machine:
+
+| Part | Limit | Measured on Ontario and Quebec in December 2026 |
+| --- | --- | --- |
+| API | 1 GB | 0.3 GB |
+| Directions | 2 GB | 0.9 GB after 90 long trips |
+| Search | 4 GB | Not measured. Its Java heap is capped at 2 GB |
+| Setup, only while it runs | 6 GB | 4 GB, with four threads |
+
 Settings go in `server/.env`, which git ignores:
 
 | Setting | Meaning |
@@ -35,8 +44,32 @@ Settings go in `server/.env`, which git ignores:
 | `PUBLIC_URL` | Address the apps use, such as `https://map.example.org`. Needed behind a proxy |
 | `TRUST_PROXY` | `true` only behind a proxy that sets `X-Forwarded-For`; rate limits then see real clients |
 | `PORT` | Default 8080 |
+| `ADDRESS` | Which of the machine's addresses to listen on. Default `127.0.0.1`: this machine only. Docker's ports bypass ufw, so `0.0.0.0` opens the server to the whole network |
+| `DATA_DIR` | Folder for the data, such as `/srv/map`. Default: a Docker volume |
 
-Put a proxy with HTTPS in front before using it from a phone, and **turn off or strip its access log**.
+## Reach it from your phones
+
+The phone apps need an `https` address.
+
+**Privately, with Tailscale.** This doesn't touch a web server that already uses ports 80 and 443.
+
+1. On the [DNS page](https://login.tailscale.com/admin/dns) of Tailscale's admin console, turn on MagicDNS and
+   HTTPS certificates. The machine's name and your tailnet's name then appear in a public list of certificates.
+2. On the server, run `sudo tailscale serve --bg --https=8443 http://127.0.0.1:8080`. It prints the address, and
+   it comes back by itself after a restart. Don't use `tailscale funnel`, which makes the server public.
+3. Put that address in `server/.env`, then run `docker compose up -d`:
+
+   ```sh
+   PUBLIC_URL=https://your-server.your-tailnet.ts.net:8443
+   TRUST_PROXY=true
+   ```
+
+4. With Tailscale on, open the address in the phone's browser, then enter it in the app's settings, port included.
+
+`tailscale serve status` shows what is shared, and `sudo tailscale serve --https=8443 off` stops it.
+
+**Through a proxy**, such as nginx: send it to `http://127.0.0.1:8080`, set `PUBLIC_URL` and `TRUST_PROXY`, and
+**turn off or strip its access log**.
 
 ## Speed and red-light cameras
 

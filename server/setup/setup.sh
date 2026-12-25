@@ -67,7 +67,8 @@ routing() {
   mkdir -p "$DATA/valhalla"
   local out=$DATA/valhalla
   rm -rf "$out/tiles"
-  valhalla_build_config --mjolnir-tile-dir "$out/tiles" --mjolnir-tile-extract "$out/tiles.tar" \
+  # Each thread needs memory, and compose.yaml allows 6 GB. Four threads peak at 4 GB.
+  valhalla_build_config --mjolnir-concurrency 4 --mjolnir-tile-dir "$out/tiles" --mjolnir-tile-extract "$out/tiles.tar" \
     --mjolnir-admin "$out/admins.sqlite" --mjolnir-timezone "" --mjolnir-traffic-extract "" \
     --service-limits-max-exclude-locations 1000 --logging-type "" >"$out/valhalla.json"
   # Tells the engine which country it is in, and so which side of the road to drive on. The errors
